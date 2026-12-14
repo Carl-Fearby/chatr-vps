@@ -2,16 +2,27 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { getApiBase } from '@/lib/api';
+import { useWebSocket } from '@/contexts/WebSocketContext';
 import styles from './admin.module.css';
 
 interface WidgetContact {
   id: string;
   name: string;
   contactEmail: string | null;
+  phoneNumber?: string | null;
   createdAt: string;
   hasConversation: boolean;
   totalMessages: number;
+  online: boolean;
+  status: 'online' | 'away' | 'offline';
   firstMessage: { content: string; createdAt: string } | null;
+  currentPage: string | null; pageTitle: string | null; pathHistory: { url: string; title?: string | null; at?: string }[];
+  sessionStartedAt: string; lastSeen: string | null; browser: string | null; operatingSystem: string | null;
+  userAgent: string | null; screen: string | null; language: string | null; timezone: string | null; referrer: string | null;
+  entryUrl?: string | null; entryAt?: string | null; landingReferrer?: string | null; utm?: Record<string, string> | null;
+  returningVisitor: boolean; detailsEntered: boolean; detailsRequested?: boolean; conversationStatus?: string; visitCount: number;
+  location: { ipAddress: string | null; countryCode: string | null; country: string | null; region: string | null; city: string | null };
+  mergedSessionCount?: number;
 }
 
 interface MessageDetail {
@@ -24,48 +35,127 @@ interface MessageDetail {
   sender: { displayName: string; isGuest: boolean; isSupport: boolean };
 }
 
+interface VisitorEventDetail {
+  id: string;
+  type: string;
+  pageUrl: string | null;
+  pageTitle: string | null;
+  metadata: Record<string, any> | null;
+  occurredAt: string;
+}
+
+const CANNED_REPLIES = [
+  ['How can we assist you today?', 'How can we assist you today?'],
+  ['Welcome and discover needs', 'Welcome — what brings you here today?'],
+  ['Ask what they are looking for', 'What information can I help you find?'],
+  ['Offer help choosing', 'Would you like help finding the right option for you?'],
+  ['Ask about a product or service', 'Is there a particular product or service you would like to know more about?'],
+  ['Offer pricing help', 'Would you like me to talk you through our pricing and options?'],
+  ['Offer a demonstration', 'Would you like to arrange a demonstration or a quick chat with our team?'],
+  ['Invite questions', 'Please let me know if you have any questions — I’m happy to help.'],
+  ['Offer follow-up', 'Would you like us to follow up with you after this conversation?'],
+  ['Ask about their goal', 'What would you like to achieve today?'],
+  ['Ask about their business', 'Could you tell me a little about your business and what you are looking for?'],
+  ['Ask about their project', 'What are you working on at the moment?'],
+  ['Ask what matters most', 'What is most important to you when choosing a solution?'],
+  ['Ask about priorities', 'Which features or benefits are your top priorities?'],
+  ['Ask about timing', 'Are you looking to get started soon, or are you still exploring your options?'],
+  ['Ask about team size', 'How many people would be using the service?'],
+  ['Ask about current solution', 'Are you currently using another solution, or starting from scratch?'],
+  ['Ask about challenges', 'What challenge are you hoping we can help you solve?'],
+  ['Ask about experience', 'Have you used a service like this before?'],
+  ['Explain how we can help', 'I would be happy to explain how we can help with that.'],
+  ['Share more information', 'I can share some more information to help you make a decision.'],
+  ['Offer a quick overview', 'Would you like a quick overview of how it works?'],
+  ['Offer a tailored recommendation', 'If you tell me a little more about your needs, I can suggest the best option.'],
+  ['Ask what they have seen', 'Was there anything specific on our website that caught your attention?'],
+  ['Ask about a feature', 'Is there a particular feature you would like me to explain?'],
+  ['Ask about integrations', 'Would you like to know more about how this connects with your existing tools?'],
+  ['Ask about support', 'Would it be helpful to explain the support available to you?'],
+  ['Ask about setup', 'Would you like to know what getting started involves?'],
+  ['Explain the next step', 'I can talk you through the next steps whenever you are ready.'],
+  ['Offer to answer questions', 'I’m here to answer any questions you have.'],
+  ['Offer a personal walkthrough', 'Would you like me to walk you through the options?'],
+  ['Offer a consultation', 'Would a short consultation with someone from our team be useful?'],
+  ['Ask for preferred contact', 'What is the best way for us to contact you?'],
+  ['Ask for preferred time', 'Is there a convenient time for us to follow up with you?'],
+  ['Reassure while exploring', 'There is no pressure — I’m happy to help you explore your options.'],
+  ['Acknowledge interest', 'Thanks for your interest — I’d be glad to help you find the right fit.'],
+  ['Invite them to continue', 'Whenever you are ready, tell me a little more about what you need.'],
+  ['Check for anything else', 'Is there anything else you would like to know before we continue?'],
+  ['Warm welcome', 'It is great to have you here — how can our team help?'],
+] as const;
+
 export default function AdminPage() {
+  type ResizeColumn = 'list' | 'details';
   const [contacts, setContacts] = useState<WidgetContact[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedGuest, setSelectedGuest] = useState<string | null>(null);
   const [messages, setMessages] = useState<MessageDetail[]>([]);
+  const [visitorEvents, setVisitorEvents] = useState<VisitorEventDetail[]>([]);
+  const [metrics, setMetrics] = useState<{ visitors: number; activeVisitors: number; chatsStarted: number; chatConversionRate: number; pageViews: number; messagesSent: number } | null>(null);
   const [guestInfo, setGuestInfo] = useState<{ displayName: string; contactEmail: string | null; widgetContext?: Record<string, any> | null } | null>(null);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [sending, setSending] = useState(false);
+  const [requestingDetails, setRequestingDetails] = useState(false);
+  const [cannedRepliesOpen, setCannedRepliesOpen] = useState(false);
   const [token, setToken] = useState<string | null>(null);
-  const [listWidth, setListWidth] = useState(240);
-  const dragging = useRef(false);
-  const layoutRef = useRef<HTMLDivElement>(null);
+  const [listWidth, setListWidth] = useState(340);
+  const [detailsWidth, setDetailsWidth] = useState(440);
+  const resizeRef = useRef<{ column: ResizeColumn; startX: number; startWidth: number } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const cannedRepliesRef = useRef<HTMLDivElement>(null);
+  const { socket } = useWebSocket();
+  const selectedContact = contacts.find((contact) => contact.id === selectedGuest) || null;
+
+  useEffect(() => {
+    if (!cannedRepliesOpen) return;
+    const closeMenu = (event: MouseEvent) => {
+      if (!cannedRepliesRef.current?.contains(event.target as Node)) setCannedRepliesOpen(false);
+    };
+    document.addEventListener('mousedown', closeMenu);
+    return () => document.removeEventListener('mousedown', closeMenu);
+  }, [cannedRepliesOpen]);
+
+  const startResize = useCallback((column: ResizeColumn, event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    resizeRef.current = {
+      column,
+      startX: event.clientX,
+      startWidth: column === 'list' ? listWidth : detailsWidth,
+    };
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }, [listWidth, detailsWidth]);
+
+  useEffect(() => {
+    const handlePointerMove = (event: PointerEvent) => {
+      const resize = resizeRef.current;
+      if (!resize) return;
+      const nextWidth = resize.startWidth + event.clientX - resize.startX;
+      if (resize.column === 'list') setListWidth(Math.max(220, Math.min(480, nextWidth)));
+      else setDetailsWidth(Math.max(300, Math.min(680, nextWidth)));
+    };
+    const stopResize = () => {
+      resizeRef.current = null;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', stopResize);
+    window.addEventListener('pointercancel', stopResize);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', stopResize);
+      window.removeEventListener('pointercancel', stopResize);
+    };
+  }, []);
 
   useEffect(() => {
     setToken(localStorage.getItem('token'));
-  }, []);
-
-  const handleMouseDown = useCallback(() => {
-    dragging.current = true;
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-
-    const onMouseMove = (e: MouseEvent) => {
-      if (!dragging.current || !layoutRef.current) return;
-      const rect = layoutRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      setListWidth(Math.max(180, Math.min(x, rect.width - 200)));
-    };
-
-    const onMouseUp = () => {
-      dragging.current = false;
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseUp);
-    };
-
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
   }, []);
 
   const fetchContacts = useCallback(async () => {
@@ -97,10 +187,88 @@ export default function AdminPage() {
   }, [token]);
 
   useEffect(() => {
-    if (token) fetchContacts();
+    if (!token) return;
+    fetch(`${getApiBase()}/api/admin/widget-metrics?days=30`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => data && setMetrics(data))
+      .catch(() => undefined);
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) return;
+    fetchContacts();
+    const timer = window.setInterval(fetchContacts, 10000);
+    return () => window.clearInterval(timer);
   }, [token, fetchContacts]);
 
-  const loadMessages = async (guestId: string) => {
+  useEffect(() => {
+    if (!socket) return;
+    const onMessage = (data: any) => {
+      if (!selectedGuest || (data.senderId !== selectedGuest && data.recipientId !== selectedGuest)) return;
+      const message: MessageDetail = {
+        id: data.id || data.messageId,
+        content: data.content || '',
+        type: data.type || 'text',
+        senderId: data.senderId,
+        recipientId: data.recipientId,
+        createdAt: data.timestamp || data.createdAt || new Date().toISOString(),
+        sender: {
+          displayName: data.senderDisplayName || data.senderUsername || (data.senderId === selectedGuest ? 'Visitor' : 'Support'),
+          isGuest: data.senderIsGuest ?? data.senderId === selectedGuest,
+          isSupport: data.senderIsSupport ?? data.senderId !== selectedGuest,
+        },
+      };
+      setMessages((previous) => previous.some((item) => item.id === message.id) ? previous : [...previous, message]);
+      setContacts((previous) => previous.map((contact) => contact.id === selectedGuest ? { ...contact, hasConversation: true, totalMessages: contact.totalMessages + 1, ...(message.senderId === selectedGuest ? { conversationStatus: 'active' } : {}) } : contact));
+      setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+    };
+    socket.on('message:received', onMessage);
+    return () => { socket.off('message:received', onMessage); };
+  }, [socket, selectedGuest]);
+
+  useEffect(() => {
+    if (!socket) return;
+    const onGuestLeft = (data: { guestId: string; messageId?: string; message?: string }) => {
+      if (!selectedGuest || data.guestId !== selectedGuest) return;
+      const systemMessage: MessageDetail = {
+        id: data.messageId || `guest-left-${Date.now()}`,
+        content: data.message || 'The visitor ended the chat.',
+        type: 'system',
+        senderId: data.guestId,
+        recipientId: '',
+        createdAt: new Date().toISOString(),
+        sender: { displayName: 'System', isGuest: false, isSupport: false },
+      };
+      setMessages((previous) => previous.some((item) => item.id === systemMessage.id) ? previous : [...previous, systemMessage]);
+    };
+    socket.on('guest:left', onGuestLeft);
+    return () => { socket.off('guest:left', onGuestLeft); };
+  }, [socket, selectedGuest]);
+
+  useEffect(() => {
+    if (!socket) return;
+    const onVisitorContext = (event: { visitorId: string; context: Record<string, any> }) => {
+      setContacts((previous) => previous.map((contact) => contact.id !== event.visitorId ? contact : {
+        ...contact,
+        currentPage: event.context.pageUrl || contact.currentPage,
+        pageTitle: event.context.pageTitle || contact.pageTitle,
+        pathHistory: Array.isArray(event.context.pathHistory) ? event.context.pathHistory : contact.pathHistory,
+        sessionStartedAt: event.context.sessionStartedAt || contact.sessionStartedAt,
+        browser: event.context.browser || contact.browser,
+        operatingSystem: event.context.operatingSystem || contact.operatingSystem,
+        referrer: event.context.referrer || contact.referrer,
+        returningVisitor: !!event.context.returningVisitor,
+        visitCount: Number(event.context.visitCount || contact.visitCount),
+        detailsEntered: !!event.context.detailsEntered || !!contact.detailsEntered,
+        detailsRequested: !!event.context.detailsRequested,
+        conversationStatus: event.context.conversationStatus || contact.conversationStatus,
+      }));
+    };
+    socket.on('widget:visitor:context', onVisitorContext);
+    return () => { socket.off('widget:visitor:context', onVisitorContext); };
+  }, [socket]);
+
+  const loadMessages = useCallback(async (guestId: string) => {
     if (!token) return;
     setSelectedGuest(guestId);
     setMessagesLoading(true);
@@ -110,13 +278,24 @@ export default function AdminPage() {
       });
       const data = await res.json();
       setMessages(data.messages);
+      setVisitorEvents(data.events || []);
       setGuestInfo(data.guest);
     } catch {
       setMessages([]);
+      setVisitorEvents([]);
     } finally {
       setMessagesLoading(false);
     }
-  };
+  }, [token]);
+
+  // Allow the normal Chats list to deep-link directly to a visitor here.
+  // The contacts request may finish after the route loads, so wait for both.
+  useEffect(() => {
+    const guestId = new URLSearchParams(window.location.search).get('guestId');
+    if (!guestId || !token || !contacts.length || selectedGuest) return;
+    const contact = contacts.find((item) => item.id === guestId);
+    if (contact) loadMessages(contact.id);
+  }, [contacts, token, selectedGuest, loadMessages]);
 
   const deleteGuest = async (guestId: string) => {
     if (!token || !confirm('Delete this contact and all their messages?')) return;
@@ -144,6 +323,7 @@ export default function AdminPage() {
       if (res.ok) {
         const data = await res.json();
         setMessages((prev) => [...prev, data.message]);
+        setContacts((previous) => previous.map((contact) => contact.id === selectedGuest ? { ...contact, conversationStatus: 'waiting' } : contact));
         setReplyText('');
         setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
       }
@@ -152,10 +332,43 @@ export default function AdminPage() {
     }
   };
 
+  const requestDetails = async () => {
+    if (!token || !selectedGuest || requestingDetails) return;
+    setRequestingDetails(true);
+    try {
+      const res = await fetch(`${getApiBase()}/api/admin/widget-contacts/${selectedGuest}/request-details`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        setContacts((previous) => previous.map((contact) => contact.id === selectedGuest ? { ...contact, detailsRequested: true } : contact));
+      }
+    } finally {
+      setRequestingDetails(false);
+    }
+  };
+
   const formatDate = (iso: string) => {
     const d = new Date(iso);
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) +
       ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  };
+
+  const formatDuration = (start: string, end?: string | null) => {
+    const seconds = Math.max(0, Math.floor(((end ? new Date(end).getTime() : Date.now()) - new Date(start).getTime()) / 1000));
+    if (seconds < 60) return `${seconds}s`;
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+    return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`;
+  };
+
+  const siteName = (url: string | null | undefined) => {
+    if (!url) return null;
+    try { return new URL(url).host; } catch { return url; }
+  };
+
+  const pagePath = (url: string | null | undefined) => {
+    if (!url) return '';
+    try { return new URL(url).pathname || '/'; } catch { return url; }
   };
 
   if (error) {
@@ -173,7 +386,7 @@ export default function AdminPage() {
       <div className={styles.container}>
         <div className={styles.emptyState}>
           <i className="fas fa-inbox" />
-          <p className={styles.emptyTitle}>No widget contacts yet</p>
+          <p className={styles.emptyTitle}>No live visitors yet</p>
           <p className={styles.emptySubtitle}>Contacts will appear here when visitors use the chat widget</p>
         </div>
       </div>
@@ -182,8 +395,16 @@ export default function AdminPage() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.layout} ref={layoutRef}>
-        <div className={styles.list} style={{ width: listWidth, minWidth: listWidth, maxWidth: listWidth }}>
+      {metrics && <div className={styles.metricsBar}>
+        <span><strong>{metrics.activeVisitors}</strong> active</span>
+        <span><strong>{metrics.visitors}</strong> visitors</span>
+        <span><strong>{metrics.pageViews}</strong> page views</span>
+        <span><strong>{metrics.chatsStarted}</strong> chats</span>
+        <span><strong>{metrics.chatConversionRate}%</strong> conversion</span>
+        <span><strong>{metrics.messagesSent}</strong> messages</span>
+      </div>}
+      <div className={styles.layout} style={{ gridTemplateColumns: `${listWidth}px 9px ${detailsWidth}px 9px minmax(320px, 1fr)` }}>
+        <div className={styles.list}>
           {loading ? (
             <div className={styles.loading}>Loading contacts…</div>
           ) : (
@@ -193,15 +414,46 @@ export default function AdminPage() {
                 className={`${styles.card} ${selectedGuest === c.id ? styles.selected : ''}`}
                 onClick={() => loadMessages(c.id)}
               >
+                {(() => {
+                  const contactStatus = c.status || (c.online ? 'online' : 'offline');
+                  return (
                 <div className={styles.cardTop}>
-                  <div className={styles.cardName}>{c.name || 'Anonymous'}</div>
+                  <div className={styles.cardNameRow}>
+                    <div className={styles.cardName}>{c.name || 'Anonymous'}</div>
+                    <button
+                      type="button"
+                      className={`${styles.chatBubble} ${c.hasConversation ? styles.chatBubbleActive : ''}`}
+                      aria-label={`Open chat with ${c.name || 'visitor'}`}
+                      title={c.hasConversation ? 'Open live chat' : 'Start live chat'}
+                      onClick={(event) => { event.stopPropagation(); loadMessages(c.id); }}
+                    >
+                      <i className="fas fa-comment-dots" />
+                      {c.hasConversation && <span>{c.totalMessages}</span>}
+                    </button>
+                    <span className={`${styles.presence} ${styles[`presence${contactStatus[0].toUpperCase()}${contactStatus.slice(1)}`]}`}>
+                      <span className={styles.presenceDot} />
+                      {c.online ? 'Online' : contactStatus === 'away' ? 'Away' : 'Offline'}
+                    </span>
+                  </div>
                   <div className={styles.cardDate}>{formatDate(c.createdAt)}</div>
                 </div>
+                  );
+                })()}
                 {c.contactEmail && (
                   <div className={styles.cardEmail}>
                     <i className="fas fa-envelope" /> {c.contactEmail}
                   </div>
                 )}
+                {c.phoneNumber && (
+                  <div className={styles.cardEmail}>
+                    <i className="fas fa-phone" /> {c.phoneNumber}
+                  </div>
+                )}
+                <div className={styles.cardPage}>
+                  <i className="fas fa-globe" /> {siteName(c.currentPage) || 'Site not reported'}
+                  {c.currentPage && <a href={c.currentPage} target="_blank" rel="noreferrer" title={c.currentPage}>{c.pageTitle || pagePath(c.currentPage)}</a>}
+                </div>
+                <div className={styles.cardHistory}>{c.pathHistory?.length || 0} page{c.pathHistory?.length === 1 ? '' : 's'} viewed{(c.mergedSessionCount || 1) > 1 ? ` · ${c.mergedSessionCount} sessions merged` : ''}</div>
                 <div className={styles.cardMeta}>
                   {c.hasConversation ? (
                     <span className={styles.badge}>{c.totalMessages} message{c.totalMessages !== 1 ? 's' : ''}</span>
@@ -212,6 +464,10 @@ export default function AdminPage() {
                 {c.firstMessage && (
                   <div className={styles.cardPreview}>{c.firstMessage.content}</div>
                 )}
+                <div className={styles.cardMeta}>
+                  <span className={styles.badgeMuted}><i className="fas fa-clock" /> {formatDuration(c.sessionStartedAt, c.online ? null : c.lastSeen)}</span>
+                  <span className={styles.badgeMuted}><i className="fas fa-browser" /> {c.browser || 'Unknown'} · {c.operatingSystem || 'Unknown'}</span>
+                </div>
                 <button
                   className={styles.deleteBtn}
                   onClick={(e) => { e.stopPropagation(); deleteGuest(c.id); }}
@@ -224,114 +480,78 @@ export default function AdminPage() {
           )}
         </div>
 
-        <div className={styles.divider} onMouseDown={handleMouseDown} />
+        <div className={styles.divider} role="separator" aria-label="Resize visitor list" onPointerDown={(event) => startResize('list', event)} />
 
-        <div className={styles.detail}>
+        <aside className={styles.detailsPanel}>
+          {!selectedContact ? (
+            <div className={styles.placeholder}><i className="fas fa-chart-line" /><p>Select a visitor to see details</p></div>
+          ) : (
+            <>
+              <div className={styles.detailHeader}><div><h2>Visitor details</h2><div className={styles.detailSub}>{selectedContact.name || 'Anonymous visitor'}</div></div></div>
+              <div className={styles.detailsScroll}>
+                <div className={styles.infoSection}><div className={styles.infoTitle}>Current browsing</div>
+                  <div className={styles.infoLine}><span>Site</span><span>{siteName(selectedContact.currentPage) || 'Not reported'}</span></div>
+                  <div className={styles.infoLine}><span>Page</span><span className={styles.urlValue}>{selectedContact.currentPage || 'Not reported'}</span></div>
+                  <div className={styles.infoLine}><span>Entry page</span><span className={styles.urlValue}>{selectedContact.entryUrl || 'Not reported'}</span></div>
+                  <div className={styles.infoLine}><span>Referrer</span><span>{selectedContact.landingReferrer || selectedContact.referrer || 'Direct visit'}</span></div>
+                  <div className={styles.infoLine}><span>Campaign</span><span>{selectedContact.utm ? Object.entries(selectedContact.utm).map(([key, value]) => `${key.replace('utm_', '')}: ${value}`).join(' · ') : 'Organic / direct'}</span></div>
+                </div>
+                <div className={styles.infoSection}><div className={styles.infoTitle}>Session</div>
+                  <div className={styles.infoLine}><span>Status</span><strong className={selectedContact.online ? styles.onlineText : ''}>{selectedContact.status}</strong></div>
+                  <div className={styles.infoLine}><span>Time online</span><span>{formatDuration(selectedContact.sessionStartedAt, selectedContact.online ? null : selectedContact.lastSeen)}</span></div>
+                  <div className={styles.infoLine}><span>Visitor</span><span>{selectedContact.returningVisitor ? 'Returning' : 'New'} · {selectedContact.visitCount} page visits</span></div>
+                  <div className={styles.infoLine}><span>Details</span><span>{selectedContact.detailsEntered ? selectedContact.contactEmail || 'Entered' : 'Anonymous'}</span></div>
+                </div>
+                <div className={styles.infoSection}><div className={styles.infoTitle}>Device and location</div>
+                  <div className={styles.infoLine}><span>Browser</span><span>{selectedContact.browser || 'Unknown'}</span></div>
+                  <div className={styles.infoLine}><span>Operating system</span><span>{selectedContact.operatingSystem || 'Unknown'}</span></div>
+                  <div className={styles.infoLine}><span>Screen</span><span>{selectedContact.screen || 'Unknown'}</span></div>
+                  <div className={styles.infoLine}><span>Location</span><span>{[selectedContact.location?.city, selectedContact.location?.region, selectedContact.location?.countryCode].filter(Boolean).join(', ') || 'Unavailable'}</span></div>
+                  <div className={styles.infoLine}><span>Language / zone</span><span>{selectedContact.language || '—'} · {selectedContact.timezone || '—'}</span></div>
+                </div>
+                <div className={styles.infoSection}><div className={styles.infoTitle}>Site history</div>
+                  {selectedContact.pathHistory?.length ? <ol className={styles.historyList}>{selectedContact.pathHistory.map((path, index) => <li className={styles.historyEntry} key={`${path.url}-${index}`}><span className={styles.historyUrl}>{path.url}</span>{path.title && <span className={styles.historyTitleInline}>{path.title}</span>}{path.at && <span className={styles.historyTimestamp}>{formatDate(path.at)}</span>}</li>)}</ol> : <div className={styles.mutedText}>No page journey recorded yet.</div>}
+                </div>
+                <div className={styles.infoSection}><div className={styles.infoTitle}>Engagement timeline</div>
+                  {visitorEvents.length ? <ol className={styles.timelineList}>{visitorEvents.slice(-40).map((event) => <li key={event.id}><span className={styles.timelineType}>{event.type.replace(/_/g, ' ')}</span><span className={styles.timelineUrl}>{event.pageUrl || ''}</span><span className={styles.historyTimestamp}>{formatDate(event.occurredAt)}</span></li>)}</ol> : <div className={styles.mutedText}>No engagement events yet.</div>}
+                </div>
+              </div>
+            </>
+          )}
+        </aside>
+
+        <div className={styles.divider} role="separator" aria-label="Resize visitor details" onPointerDown={(event) => startResize('details', event)} />
+
+        <section className={styles.chatPanel}>
           {!selectedGuest ? (
-            <div className={styles.placeholder}>
-              <i className="fas fa-comments" />
-              <p>Select a contact to view their conversation</p>
-            </div>
+            <div className={styles.placeholder}><i className="fas fa-comments" /><p>Select a contact to open the live chat</p></div>
           ) : messagesLoading ? (
             <div className={styles.loading}>Loading messages…</div>
           ) : (
             <>
-              <div className={styles.detailHeader}>
-                <button
-                  className={styles.backBtn}
-                  onClick={() => { setSelectedGuest(null); setMessages([]); setGuestInfo(null); }}
-                >
-                  <i className="fas fa-arrow-left" />
-                </button>
-                <div>
-                  {guestInfo && (
-                    <>
-                      <h2>{guestInfo.displayName}</h2>
-                      {guestInfo.contactEmail && (
-                        <a href={`mailto:${guestInfo.contactEmail}`} className={styles.emailLink}>
-                          <i className="fas fa-envelope" /> {guestInfo.contactEmail}
-                        </a>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-              {guestInfo?.widgetContext && (
-                <div className={styles.contextBar}>
-                  {guestInfo.widgetContext.pageUrl && (
-                    <div className={styles.contextItem}>
-                      <i className="fas fa-link" />
-                      <a href={guestInfo.widgetContext.pageUrl as string} target="_blank" rel="noopener noreferrer">
-                        {(guestInfo.widgetContext.pageTitle as string) || (guestInfo.widgetContext.pageUrl as string)}
-                      </a>
-                    </div>
-                  )}
-                  {guestInfo.widgetContext.referrer && (
-                    <div className={styles.contextItem}>
-                      <i className="fas fa-arrow-right-to-bracket" />
-                      <span>{guestInfo.widgetContext.referrer as string}</span>
-                    </div>
-                  )}
-                  <div className={styles.contextRow}>
-                    {guestInfo.widgetContext.language && (
-                      <span className={styles.contextTag}>
-                        <i className="fas fa-globe" /> {guestInfo.widgetContext.language as string}
-                      </span>
-                    )}
-                    {guestInfo.widgetContext.timezone && (
-                      <span className={styles.contextTag}>
-                        <i className="fas fa-clock" /> {guestInfo.widgetContext.timezone as string}
-                      </span>
-                    )}
-                    {guestInfo.widgetContext.screenWidth && (
-                      <span className={styles.contextTag}>
-                        <i className="fas fa-display" /> {guestInfo.widgetContext.screenWidth as string}x{guestInfo.widgetContext.screenHeight as string}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
+              <div className={styles.detailHeader}><div><h2>Live chat</h2><div className={styles.detailSub}>{guestInfo?.displayName || selectedContact?.name || 'Visitor'} · {selectedContact?.online ? 'Online' : 'Offline'}</div></div></div>
               <div className={styles.messageList}>
-                {messages.length === 0 ? (
-                  <div className={styles.empty}>No messages</div>
-                ) : (
-                  messages.map((m) => (
-                    <div
-                      key={m.id}
-                      className={`${styles.msg} ${m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}
-                    >
-                      <div className={styles.msgSender}>{m.sender.displayName}</div>
-                      <div className={styles.msgContent}>
-                        {m.type === 'text' ? m.content : `[${m.type}] ${m.content || ''}`}
-                      </div>
-                      <div className={styles.msgTime}>{formatDate(m.createdAt)}</div>
-                    </div>
-                  ))
-                )}
+                {messages.length === 0 ? <div className={styles.empty}>No messages yet — send the first message.</div> : messages.map((m) => <div key={m.id} className={`${styles.msg} ${m.type === 'system' ? styles.msgSystem : m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}><div className={styles.msgSender}>{m.sender.displayName}</div><div className={styles.msgContent}>{m.type === 'text' ? m.content : m.type === 'system' ? m.content : `[${m.type}] ${m.content || ''}`}</div><div className={styles.msgTime}>{formatDate(m.createdAt)}</div></div>)}
                 <div ref={messagesEndRef} />
               </div>
-              <div className={styles.replyBar}>
-                <input
-                  type="text"
-                  className={styles.replyInput}
-                  placeholder="Type a reply…"
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); } }}
-                  disabled={sending}
-                />
-                <button
-                  className={styles.replyBtn}
-                  onClick={sendReply}
-                  disabled={sending || !replyText.trim()}
-                  title="Send reply"
-                >
-                  <i className="fas fa-paper-plane" />
+              {((selectedContact ? selectedContact.conversationStatus === 'resolved' : guestInfo?.widgetContext?.conversationStatus === 'resolved')) && <div className={styles.endedNotice}><i className="fas fa-check-circle" /> Visitor ended this chat</div>}
+              <div className={styles.chatActions} aria-label="Visitor actions">
+                <button className={styles.requestDetailsBtn} onClick={requestDetails} disabled={requestingDetails || selectedContact?.detailsEntered || selectedContact?.detailsRequested} title={selectedContact?.detailsEntered ? 'Visitor details already supplied' : selectedContact?.detailsRequested ? 'Waiting for visitor response' : 'Ask the visitor to fill in their details'}>
+                  <i className="fas fa-id-card" /> {selectedContact?.detailsEntered ? 'Details supplied' : selectedContact?.detailsRequested ? 'Details requested' : requestingDetails ? 'Requesting…' : 'Ask for details'}
                 </button>
+                <div className={styles.cannedReplyWrap} ref={cannedRepliesRef}>
+                  <button type="button" className={styles.cannedReplyTrigger} aria-label="Canned replies" aria-expanded={cannedRepliesOpen} onClick={() => setCannedRepliesOpen((open) => !open)}>
+                    <i className="fas fa-comment-alt" /> <span>Canned replies</span><span className={styles.cannedReplyChevron} />
+                  </button>
+                  {cannedRepliesOpen && <div className={styles.cannedReplyMenu} role="menu">
+                    {CANNED_REPLIES.map(([label, text]) => <button type="button" role="menuitem" key={label} className={styles.cannedReplyItem} onClick={() => { setReplyText(text); setCannedRepliesOpen(false); }}>{label}</button>)}
+                  </div>}
+                </div>
               </div>
+              <div className={styles.replyBar}><input type="text" className={styles.replyInput} placeholder="Type a reply…" value={replyText} onChange={(e) => setReplyText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); } }} disabled={sending} /><button className={styles.replyBtn} onClick={sendReply} disabled={sending || !replyText.trim()} title="Send a live reply"><i className="fas fa-paper-plane" /></button></div>
             </>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

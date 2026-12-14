@@ -3,6 +3,7 @@ import { isTestMode } from '../lib/testMode';
 /**
  * SMS Service for sending text messages
  * Provider: SMS Works (https://thesmsworks.co.uk)
+ * Local manual testing can be enabled with ENABLE_SMS=1.
  */
 
 interface SMSOptions {

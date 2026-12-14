@@ -335,7 +335,11 @@ export default function AuthPanel({ isOpen, onClose, initialView }: AuthPanelPro
         // Open login verification panel
         openPanel(
           'login-verification',
-          <EmailVerificationContent userId={data.userId} verificationType="login" />,
+          <EmailVerificationContent
+            userId={data.userId}
+            verificationType="login"
+            verificationMethod={data.verificationMethod === 'sms' ? 'sms' : 'email'}
+          />,
           'Verify Login',
           'center'
         );

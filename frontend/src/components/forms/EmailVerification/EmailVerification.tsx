@@ -18,9 +18,16 @@ interface EmailVerificationProps {
   email?: string;
   verificationCode?: string; // For demo purposes only
   verificationType?: 'email' | 'login' | 'phone'; // Type of verification
+  verificationMethod?: 'email' | 'sms';
 }
 
-export function EmailVerificationContent({ userId, email, verificationCode, verificationType = 'email' }: EmailVerificationProps) {
+export function EmailVerificationContent({
+  userId,
+  email,
+  verificationCode,
+  verificationType = 'email',
+  verificationMethod = 'email',
+}: EmailVerificationProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const { closeAllPanels, openPanel } = usePanels();
@@ -60,20 +67,22 @@ export function EmailVerificationContent({ userId, email, verificationCode, veri
   }, [resendCooldown, userId, verificationType, showToast]);
 
   const handleChange = (index: number, value: string) => {
-    // Only allow digits
-    if (value && !/^\d$/.test(value)) return;
+    const digits = value.replace(/\D/g, '').slice(0, 6 - index);
+    if (value && !digits) return;
 
     const newCode = [...code];
-    newCode[index] = value;
+    digits.split('').forEach((digit, offset) => {
+      newCode[index + offset] = digit;
+    });
     setCode(newCode);
 
     // Auto-focus next input
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
+    if (digits && index < 5) {
+      inputRefs.current[Math.min(index + digits.length, 5)]?.focus();
     }
 
     // Auto-submit when last digit is entered
-    if (value && index === 5) {
+    if (digits && (index + digits.length >= 6 || newCode.every(digit => digit !== ''))) {
       // Check if all digits are filled
       const isComplete = newCode.every(digit => digit !== '');
       if (isComplete) {
@@ -256,7 +265,9 @@ export function EmailVerificationContent({ userId, email, verificationCode, veri
       <div className={styles.intro}>
         <p className={styles.introText}>
           {verificationType === 'login'
-            ? 'We\'ve sent a 6-digit code to your email to verify this login attempt'
+            ? verificationMethod === 'sms'
+              ? 'We\'ve sent a 6-digit code via SMS to verify this login attempt'
+              : 'We\'ve sent a 6-digit code to your email to verify this login attempt'
             : verificationType === 'phone'
             ? 'We\'ve sent a 6-digit code via SMS to your phone number'
             : 'We\'ve sent a 6-digit code to'}
@@ -280,7 +291,8 @@ export function EmailVerificationContent({ userId, email, verificationCode, veri
                 }}
                 type="text"
                 inputMode="numeric"
-                maxLength={1}
+                maxLength={index === 0 ? 6 : 1}
+                autoComplete={index === 0 ? 'one-time-code' : 'off'}
                 value={digit}
                 onChange={(e) => handleChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}

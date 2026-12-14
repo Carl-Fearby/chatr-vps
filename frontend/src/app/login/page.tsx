@@ -153,7 +153,11 @@ export default function LoginPage() {
         localStorage.setItem("temp_login_password", password);
         openPanel(
           "login-verification",
-          <EmailVerificationContent userId={data.userId} verificationType="login" />,
+          <EmailVerificationContent
+            userId={data.userId}
+            verificationType="login"
+            verificationMethod={data.verificationMethod === "sms" ? "sms" : "email"}
+          />,
           "Verify Login",
           "center"
         );

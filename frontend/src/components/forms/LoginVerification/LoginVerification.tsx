@@ -57,16 +57,18 @@ export function LoginVerificationContent({ userId, email, password }: LoginVerif
   }, [resendCooldown, userId, showToast]);
 
   const handleChange = (index: number, value: string) => {
-    // Only allow digits
-    if (value && !/^\d$/.test(value)) return;
+    const digits = value.replace(/\D/g, '').slice(0, 6 - index);
+    if (value && !digits) return;
 
     const newCode = [...code];
-    newCode[index] = value;
+    digits.split('').forEach((digit, offset) => {
+      newCode[index + offset] = digit;
+    });
     setCode(newCode);
 
     // Auto-focus next input
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
+    if (digits && index < 5) {
+      inputRefs.current[Math.min(index + digits.length, 5)]?.focus();
     }
   };
 
@@ -177,7 +179,8 @@ export function LoginVerificationContent({ userId, email, password }: LoginVerif
                 ref={(el) => { inputRefs.current[index] = el; }}
                 type="text"
                 inputMode="numeric"
-                maxLength={1}
+                maxLength={index === 0 ? 6 : 1}
+                autoComplete={index === 0 ? 'one-time-code' : 'off'}
                 value={digit}
                 onChange={(e) => handleChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}

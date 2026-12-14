@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.63 — 2026-12-14
+
+**Commit:** `5559e70` — feat: improve live visitor chat and widget engagement
+
+---
+
 ## v0.1.62 — 2026-12-14
 
 **Commit:** `057ad59` — Replace Mailtrap with local email transport

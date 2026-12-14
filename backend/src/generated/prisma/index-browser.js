@@ -156,6 +156,9 @@ exports.Prisma.UserScalarFieldEnum = {
   isGuest: 'isGuest',
   contactEmail: 'contactEmail',
   widgetContext: 'widgetContext',
+  visitorAssignedToId: 'visitorAssignedToId',
+  visitorStatus: 'visitorStatus',
+  visitorTags: 'visitorTags',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -286,6 +289,25 @@ exports.Prisma.FriendshipScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.VisitorEventScalarFieldEnum = {
+  id: 'id',
+  visitorId: 'visitorId',
+  type: 'type',
+  pageUrl: 'pageUrl',
+  pageTitle: 'pageTitle',
+  metadata: 'metadata',
+  occurredAt: 'occurredAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VisitorNoteScalarFieldEnum = {
+  id: 'id',
+  visitorId: 'visitorId',
+  authorId: 'authorId',
+  body: 'body',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -324,7 +346,9 @@ exports.Prisma.ModelName = {
   Conversation: 'Conversation',
   ContactSubmission: 'ContactSubmission',
   Call: 'Call',
-  Friendship: 'Friendship'
+  Friendship: 'Friendship',
+  VisitorEvent: 'VisitorEvent',
+  VisitorNote: 'VisitorNote'
 };
 
 /**

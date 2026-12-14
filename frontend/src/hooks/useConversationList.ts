@@ -356,12 +356,14 @@ export function useConversationList() {
 
   // Local search: filter across all conversations by message content
   const q = search.trim().toLowerCase();
+  // Widget guests belong in Live Visitors, not ordinary direct chats.
+  const regularChats = sorted.filter(c => !c.isGuest);
   const displayList: ConversationUser[] = q
-    ? sorted.filter(c => {
+    ? regularChats.filter(c => {
         const msgContent = (c.lastMessage?.content || '').toLowerCase();
         return msgContent.includes(q);
       })
-    : sorted;
+    : regularChats;
 
   const clearUnread = useCallback((userId: string) => {
     setConversations(prev => {

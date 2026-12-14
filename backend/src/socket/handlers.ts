@@ -28,6 +28,8 @@ interface AuthenticatedSocket extends Socket {
   username?: string;
   displayName?: string | null;
   profileImage?: string | null;
+  isGuest?: boolean;
+  isSupport?: boolean;
 }
 
 export function setupSocketHandlers(io: Server) {
@@ -51,7 +53,7 @@ export function setupSocketHandlers(io: Server) {
 
       const user = await prisma.user.findUnique({
         where: { id: decoded.userId },
-        select: { id: true, username: true, email: true, profileImage: true, displayName: true }
+        select: { id: true, username: true, email: true, profileImage: true, displayName: true, isGuest: true, isSupport: true, contactEmail: true, widgetContext: true }
       });
 
       if (!user) {
@@ -63,6 +65,8 @@ export function setupSocketHandlers(io: Server) {
       socket.username = user.username;
       socket.displayName = user.displayName;
       socket.profileImage = user.profileImage;
+      socket.isGuest = user.isGuest;
+      socket.isSupport = user.isSupport;
 
       console.log(`✅ User authenticated via WebSocket: ${user.username} (${user.id})`);
       next();
@@ -105,6 +109,34 @@ export function setupSocketHandlers(io: Server) {
     // Join user to their personal room
     socket.join(`user:${userId}`);
 
+    // Notify connected support users once when a new anonymous visitor session
+    // first reaches the widget. Reconnects and page updates do not re-notify.
+    if (socket.isGuest) {
+      try {
+        const guest = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { displayName: true, contactEmail: true, widgetContext: true },
+        });
+        const context = guest?.widgetContext && typeof guest.widgetContext === 'object'
+          ? guest.widgetContext as Record<string, any> : {};
+        if (!context.visitorNotifiedAt) {
+          const notifiedAt = new Date().toISOString();
+          await prisma.user.update({ where: { id: userId }, data: { widgetContext: { ...context, visitorNotifiedAt: notifiedAt } } });
+          const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+          const event = {
+            visitorId: userId,
+            name: guest?.displayName || 'Anonymous visitor',
+            contactEmail: guest?.contactEmail || null,
+            context: { ...context, visitorNotifiedAt: notifiedAt },
+            createdAt: new Date().toISOString(),
+          };
+          for (const support of supportUsers) io.to(`user:${support.id}`).emit('widget:visitor:new', event);
+        }
+      } catch (err) {
+        console.error('❌ visitor notification error:', err);
+      }
+    }
+
     // Broadcast online status only to connected users (friends / conversations / pending recipients)
     // Exclude users to whom we only have a pending outgoing friend request
     // (recipient should not see requester's online status until accepted)
@@ -137,6 +169,51 @@ export function setupSocketHandlers(io: Server) {
     // Signal to clients (especially the widget) that the server-side setup is
     // complete and all event handlers are registered — safe to send first message.
     socket.emit('socket:ready', { userId });
+
+    // Widget visitors report the page they are currently viewing so support
+    // can see a short journey, not just whether the visitor is connected.
+    let contextUpdateQueue = Promise.resolve();
+    socket.on('visitor:context', (context: Record<string, any>) => {
+      if (!socket.isGuest || !context || typeof context !== 'object') return;
+      contextUpdateQueue = contextUpdateQueue.then(async () => {
+        const guest = await prisma.user.findUnique({ where: { id: userId }, select: { widgetContext: true } });
+        if (!guest) return;
+        const previous = (guest?.widgetContext && typeof guest.widgetContext === 'object')
+          ? guest.widgetContext as Record<string, any> : {};
+        const url = typeof context.pageUrl === 'string' ? context.pageUrl.slice(0, 1000) : null;
+        const history = Array.isArray(previous.pathHistory) ? previous.pathHistory : [];
+        const changedPage = !!url && history[history.length - 1]?.url !== url;
+        const nextHistory = changedPage
+          ? [...history, { url, title: context.pageTitle || null, at: new Date().toISOString() }].slice(-50)
+          : history;
+        const visitCount = Math.max(Number(previous.visitCount || 0), 1) + (changedPage ? 1 : 0);
+        const detailsEntered = !!previous.detailsEntered || !!context.detailsEntered;
+        const contextChanged = changedPage
+          || detailsEntered !== !!previous.detailsEntered
+          || context.pageTitle !== previous.pageTitle
+          || context.referrer !== previous.referrer;
+        if (!contextChanged) return;
+        const nextContext = {
+          ...previous,
+          ...context,
+          pageUrl: url || previous.pageUrl || null,
+          pathHistory: nextHistory,
+          visitCount,
+          returningVisitor: visitCount > 1,
+          detailsEntered,
+          sessionStartedAt: previous.sessionStartedAt || new Date().toISOString(),
+          lastContextAt: new Date().toISOString(),
+        };
+        await prisma.user.update({
+          where: { id: userId },
+          data: { widgetContext: nextContext },
+        });
+        const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+        for (const support of supportUsers) io.to(`user:${support.id}`).emit('widget:visitor:context', { visitorId: userId, context: nextContext });
+      }).catch((err) => {
+        if ((err as any)?.code !== 'P2025') console.error('❌ visitor:context error:', err);
+      });
+    });
 
     // ==================== MESSAGE HISTORY (via socket) ====================
 
@@ -378,6 +455,20 @@ export function setupSocketHandlers(io: Server) {
             },
             include: { sender: { select: { id: true, username: true, email: true } } }
           });
+        }
+
+        if (socket.isGuest) {
+          const guest = await prisma.user.findUnique({ where: { id: userId }, select: { widgetContext: true } });
+          const context = guest?.widgetContext && typeof guest.widgetContext === 'object' ? guest.widgetContext as Record<string, any> : {};
+          const nextContext = { ...context, conversationStatus: 'active', conversationReopenedAt: new Date().toISOString() };
+          await prisma.user.update({
+            where: { id: userId },
+            data: { widgetContext: nextContext },
+          });
+          const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+          for (const support of supportUsers) {
+            io.to(`user:${support.id}`).emit('widget:visitor:context', { visitorId: userId, context: nextContext });
+          }
         }
 
         // Invalidate conversation cache for both parties
@@ -1472,7 +1563,7 @@ export function setupSocketHandlers(io: Server) {
             data: { lastSeen: new Date() }
           });
         } catch (error) {
-          console.error('❌ Error updating last seen:', error);
+          if ((error as any)?.code !== 'P2025') console.error('❌ Error updating last seen:', error);
         }
       } catch (err) {
         console.error('❌ disconnect handler error:', err);

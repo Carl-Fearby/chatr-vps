@@ -6,6 +6,7 @@ import cors from 'cors';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { authenticateToken } from '../middleware/auth';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getPresence } from '../lib/redis';
@@ -20,6 +21,177 @@ export function setWidgetSocketIO(io: any) { _widgetIo = io; }
 const widgetCors = cors({ origin: '*', credentials: false });
 router.use(widgetCors);
 router.options('/{*splat}', widgetCors);
+
+function getVisitorServerContext(req: Request): Record<string, string | null> {
+  const forwarded = req.headers['x-forwarded-for'];
+  const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.ip) || null;
+  const header = (name: string) => {
+    const value = req.headers[name];
+    return typeof value === 'string' ? value.slice(0, 120) : null;
+  };
+  return {
+    ipAddress: ip,
+    countryCode: header('cf-ipcountry') || header('x-country-code') || header('x-vercel-ip-country'),
+    country: header('x-country-name') || header('x-vercel-ip-country-region'),
+    region: header('x-region') || header('x-vercel-ip-country-region'),
+    city: header('x-city') || header('x-vercel-ip-city'),
+  };
+}
+
+function mergeVisitorContext(previousValue: unknown, incoming: Record<string, any>, forceDetails = false): Record<string, any> {
+  const previous = previousValue && typeof previousValue === 'object' ? previousValue as Record<string, any> : {};
+  const url = typeof incoming.pageUrl === 'string' ? incoming.pageUrl.slice(0, 1000) : null;
+  const history = Array.isArray(previous.pathHistory) ? previous.pathHistory : [];
+  const changedPage = !!url && history[history.length - 1]?.url !== url;
+  const nextHistory = changedPage
+    ? [...history, { url, title: incoming.pageTitle || null, at: new Date().toISOString() }].slice(-50)
+    : history;
+  const visitCount = Math.max(Number(previous.visitCount || 0), 1) + (changedPage ? 1 : 0);
+  return {
+    ...previous,
+    ...incoming,
+    pageUrl: url || previous.pageUrl || null,
+    pathHistory: nextHistory,
+    visitCount,
+    returningVisitor: !!previous.returningVisitor || visitCount > 1,
+    detailsEntered: !!previous.detailsEntered || !!incoming.detailsEntered || forceDetails,
+    sessionStartedAt: previous.sessionStartedAt || incoming.sessionStartedAt || new Date().toISOString(),
+    lastContextAt: new Date().toISOString(),
+    conversationStatus: previous.conversationStatus === 'resolved' ? 'reopened' : (previous.conversationStatus || 'active'),
+    entryUrl: previous.entryUrl || incoming.pageUrl || null,
+    entryAt: previous.entryAt || new Date().toISOString(),
+    landingReferrer: previous.landingReferrer || incoming.referrer || null,
+    utm: previous.utm || incoming.utm || null,
+  };
+}
+
+// Creates an anonymous visitor record before the visitor submits the chat form.
+// The returned JWT is used only for the visitor's presence socket and can later
+// be upgraded by /guest-session when the visitor enters their details.
+router.post('/visitor-session', async (req: Request, res: Response) => {
+  try {
+    const incomingContext = req.body?.context && typeof req.body.context === 'object' ? req.body.context : {};
+    const context = {
+      ...incomingContext,
+      ...getVisitorServerContext(req),
+      sessionStartedAt: new Date().toISOString(),
+      visitCount: 1,
+      returningVisitor: false,
+    };
+
+    // The widget can call this endpoint again after a reload if its token was
+    // lost during a script/certificate failure. Reuse the visitor-keyed guest
+    // instead of creating another anonymous contact for the same browser.
+    const visitorKey = typeof incomingContext.visitorKey === 'string' ? incomingContext.visitorKey : null;
+    const browserFingerprint = [
+      context.ipAddress,
+      incomingContext.browser,
+      incomingContext.operatingSystem,
+      incomingContext.screenWidth,
+      incomingContext.screenHeight,
+      incomingContext.language,
+      incomingContext.timezone,
+    ].filter(Boolean).join('|');
+    if (visitorKey || browserFingerprint) {
+      const recentGuests = await prisma.user.findMany({
+        where: { isGuest: true },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        select: { id: true, widgetContext: true, createdAt: true },
+      });
+      const existing = recentGuests.find((guest) => {
+        const previous = guest.widgetContext && typeof guest.widgetContext === 'object' ? guest.widgetContext as Record<string, any> : null;
+        const previousFingerprint = previous ? [
+          previous.ipAddress,
+          previous.browser,
+          previous.operatingSystem,
+          previous.screenWidth,
+          previous.screenHeight,
+          previous.language,
+          previous.timezone,
+        ].filter(Boolean).join('|') : '';
+        return (visitorKey && previous?.visitorKey === visitorKey) ||
+          (!!browserFingerprint && previousFingerprint === browserFingerprint);
+      });
+      if (existing) {
+        const mergedContext = mergeVisitorContext(existing.widgetContext, context);
+        await prisma.user.update({ where: { id: existing.id }, data: { widgetContext: mergedContext } });
+        const token = jwt.sign({ userId: existing.id }, process.env.JWT_SECRET || 'your-secret-key', { expiresIn: '24h' });
+        return res.json({ token, guestId: existing.id, reused: true });
+      }
+    }
+
+    const slug = `widget_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const hashedPassword = await bcrypt.hash(slug + '_guest', 10);
+    const guest = await prisma.user.create({
+      data: {
+        username: slug,
+        displayName: 'Anonymous visitor',
+        email: null,
+        contactEmail: null,
+        password: hashedPassword,
+        emailVerified: true,
+        isGuest: true,
+        privacyOnlineStatus: 'nobody',
+        widgetContext: mergeVisitorContext({}, context),
+      },
+      select: { id: true },
+    });
+    const token = jwt.sign({ userId: guest.id }, process.env.JWT_SECRET || 'your-secret-key', { expiresIn: '24h' });
+    return res.json({ token, guestId: guest.id });
+  } catch (err) {
+    console.error('❌ widget/visitor-session error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Store meaningful engagement events in batches. Heartbeats and presence stay
+// in widgetContext; this table is reserved for analytics-worthy actions.
+router.post('/engagement-events', authenticateToken as any, async (req: any, res: Response) => {
+  try {
+    const visitorId = req.user?.userId;
+    if (!visitorId) return res.status(401).json({ error: 'Unauthorized' });
+    const visitor = await prisma.user.findFirst({ where: { id: visitorId, isGuest: true }, select: { id: true } });
+    if (!visitor) return res.status(403).json({ error: 'Guest session required' });
+
+    const allowed = new Set(['page_view', 'widget_open', 'chat_started', 'message_sent', 'contact_details_submitted', 'cta_clicked']);
+    const input = Array.isArray(req.body?.events) ? req.body.events.slice(0, 25) : [];
+    const events = input
+      .filter((event: any) => event && allowed.has(event.type))
+      .map((event: any) => ({
+        id: crypto.randomUUID(),
+        visitorId,
+        type: event.type,
+        pageUrl: typeof event.pageUrl === 'string' ? event.pageUrl.slice(0, 1000) : null,
+        pageTitle: typeof event.pageTitle === 'string' ? event.pageTitle.slice(0, 300) : null,
+        metadata: event.metadata && typeof event.metadata === 'object' ? event.metadata : undefined,
+        occurredAt: event.occurredAt ? new Date(event.occurredAt) : new Date(),
+      }));
+    if (events.length) await prisma.visitorEvent.createMany({ data: events });
+    return res.json({ accepted: events.length });
+  } catch (err) {
+    console.error('❌ widget/engagement-events error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Development-only reset for the current widget visitor. This is deliberately
+// unavailable in production so it cannot become a public guest-delete API.
+router.post('/reset-session', authenticateToken as any, async (req: any, res: Response) => {
+  if (process.env.NODE_ENV === 'production' && process.env.ENABLE_WIDGET_DEV_RESET !== '1') {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  try {
+    const guestId = req.user?.userId;
+    const guest = guestId ? await prisma.user.findFirst({ where: { id: guestId, isGuest: true }, select: { id: true } }) : null;
+    if (!guest) return res.status(404).json({ error: 'Guest session not found' });
+    await deleteGuestUser(guest.id);
+    return res.json({ success: true });
+  } catch (err) {
+    console.error('❌ widget/reset-session error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
 // ── Shared: delete a guest user and all their data ────────────────────────────
 export async function deleteGuestUser(guestId: string): Promise<void> {
@@ -39,15 +211,17 @@ export async function deleteGuestUser(guestId: string): Promise<void> {
   }
 }
 
-// ── Cleanup: delete guest users with no conversations older than 60 minutes ───
+// ── Cleanup: delete disposable anonymous guests older than 24 hours ───────────
 export async function cleanupStaleGuests(): Promise<void> {
   try {
-    const cutoff = new Date(Date.now() - 60 * 60 * 1000); // 60 minutes ago
+    // Match the widget's 24-hour local session token lifetime so a retained
+    // anonymous browser session is never pointed at a deleted guest record.
+    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
-    // Find all guest users created more than 60 minutes ago
+    // Find all guest users created more than 24 hours ago
     const staleGuests = await prisma.user.findMany({
       where: { isGuest: true, createdAt: { lt: cutoff } },
-      select: { id: true },
+      select: { id: true, contactEmail: true, widgetContext: true },
     });
 
     if (!staleGuests.length) return;
@@ -70,7 +244,20 @@ export async function cleanupStaleGuests(): Promise<void> {
       hasConvo.add(c.participantB);
     }
 
-    const toDelete = staleGuests.filter(g => !hasConvo.has(g.id));
+    const liveIds = new Set<string>();
+    await Promise.all(staleGuests.map(async (guest) => {
+      try {
+        const presence = await getPresence(guest.id);
+        if (presence?.status === 'online' || presence?.status === 'away') liveIds.add(guest.id);
+      } catch { /* Redis may be unavailable during startup */ }
+    }));
+
+    // Keep conversations and visitors who supplied contact details. Anonymous
+    // records with no conversation are disposable after the retention window.
+    const toDelete = staleGuests.filter(g => {
+      const context = g.widgetContext && typeof g.widgetContext === 'object' ? g.widgetContext as Record<string, any> : {};
+      return !hasConvo.has(g.id) && !liveIds.has(g.id) && !g.contactEmail && !context.detailsEntered;
+    });
     if (!toDelete.length) return;
 
     // Delete their messages first (safety), then users
@@ -207,6 +394,7 @@ router.post('/guest-session', async (req: Request, res: Response) => {
 
     const trimmedName = guestName.trim().slice(0, 60);
     const trimmedEmail = contactEmail?.trim().slice(0, 255) || null;
+    const enrichedContext: Record<string, any> | undefined = context ? { ...context, ...getVisitorServerContext(req), detailsEntered: true } : undefined;
 
     // Find support agent
     const agent = await prisma.user.findFirst({
@@ -224,7 +412,42 @@ router.post('/guest-session', async (req: Request, res: Response) => {
     if (guestId) {
       guestUser = await prisma.user.findFirst({
         where: { id: guestId, isGuest: true },
-        select: { id: true, username: true, displayName: true },
+        select: { id: true, username: true, displayName: true, widgetContext: true },
+      });
+    }
+
+    // If a refresh cleared the stored guest ID, recover the same anonymous
+    // visitor from the stable widget key/device fingerprint before creating
+    // anything new.
+    if (!guestUser && enrichedContext) {
+      const visitorKey = typeof enrichedContext.visitorKey === 'string' ? enrichedContext.visitorKey : null;
+      const fingerprint = [
+        enrichedContext.ipAddress,
+        enrichedContext.browser,
+        enrichedContext.operatingSystem,
+        enrichedContext.screenWidth,
+        enrichedContext.screenHeight,
+        enrichedContext.language,
+        enrichedContext.timezone,
+      ].filter(Boolean).join('|');
+      const recentGuests = await prisma.user.findMany({
+        where: { isGuest: true },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        select: { id: true, username: true, displayName: true, widgetContext: true },
+      });
+      guestUser = recentGuests.find((candidate) => {
+        const previous = candidate.widgetContext && typeof candidate.widgetContext === 'object' ? candidate.widgetContext as Record<string, any> : {};
+        const previousFingerprint = [
+          previous.ipAddress,
+          previous.browser,
+          previous.operatingSystem,
+          previous.screenWidth,
+          previous.screenHeight,
+          previous.language,
+          previous.timezone,
+        ].filter(Boolean).join('|');
+        return (visitorKey && previous.visitorKey === visitorKey) || (!!fingerprint && previousFingerprint === fingerprint);
       });
     }
 
@@ -243,7 +466,7 @@ router.post('/guest-session', async (req: Request, res: Response) => {
           emailVerified: true,
           isGuest: true,
           privacyOnlineStatus: 'nobody',
-          ...(context && { widgetContext: context }),
+          ...(enrichedContext && { widgetContext: mergeVisitorContext({}, enrichedContext, true) }),
         },
         select: { id: true, username: true, displayName: true },
       });
@@ -253,7 +476,7 @@ router.post('/guest-session', async (req: Request, res: Response) => {
         data: {
           displayName: trimmedName,
           ...(trimmedEmail && { contactEmail: trimmedEmail }),
-          ...(context && { widgetContext: context }),
+          ...(enrichedContext && { widgetContext: mergeVisitorContext(guestUser.widgetContext, enrichedContext, true) }),
         },
         select: { id: true, username: true, displayName: true },
       });
@@ -274,6 +497,73 @@ router.post('/guest-session', async (req: Request, res: Response) => {
     });
   } catch (err) {
     console.error('❌ widget/guest-session error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Save details requested by a support agent without creating a new account or
+// replacing the visitor's persistent guest conversation.
+router.patch('/guest-details', authenticateToken as any, async (req: any, res: Response) => {
+  try {
+    const guestId = req.user?.userId;
+    if (!guestId) return res.status(401).json({ error: 'Unauthorized' });
+    const guest = await prisma.user.findFirst({
+      where: { id: guestId, isGuest: true },
+      select: { id: true, widgetContext: true },
+    });
+    if (!guest) return res.status(403).json({ error: 'Guest session required' });
+
+    // The visitor can dismiss the request without changing their details.
+    if (req.body?.dismiss === true) {
+      const previous = guest.widgetContext && typeof guest.widgetContext === 'object'
+        ? guest.widgetContext as Record<string, any> : {};
+      const nextContext = {
+        ...previous,
+        detailsRequested: false,
+        detailsRequestDismissedAt: new Date().toISOString(),
+      };
+      await prisma.user.update({ where: { id: guestId }, data: { widgetContext: nextContext } });
+      if (_widgetIo) {
+        const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+        for (const support of supportUsers) _widgetIo.to(`user:${support.id}`).emit('widget:visitor:context', { visitorId: guestId, context: nextContext });
+      }
+      return res.json({ success: true, dismissed: true });
+    }
+
+    const firstName = typeof req.body?.firstName === 'string' ? req.body.firstName.trim().slice(0, 60) : '';
+    const contactEmail = typeof req.body?.email === 'string' ? req.body.email.trim().slice(0, 255) : '';
+    const phoneNumber = typeof req.body?.phoneNumber === 'string' ? req.body.phoneNumber.trim().slice(0, 40) : '';
+    if (!firstName) return res.status(400).json({ error: 'First name is required' });
+    if (!contactEmail && !phoneNumber) return res.status(400).json({ error: 'Email or phone number is required' });
+    if (contactEmail && !/^\S+@\S+\.\S+$/.test(contactEmail)) return res.status(400).json({ error: 'Enter a valid email address' });
+
+    const previous = guest.widgetContext && typeof guest.widgetContext === 'object'
+      ? guest.widgetContext as Record<string, any> : {};
+    const nextContext = {
+      ...previous,
+      detailsEntered: true,
+      detailsRequested: false,
+      detailsSubmittedAt: new Date().toISOString(),
+    };
+    const updated = await prisma.user.update({
+      where: { id: guestId },
+      data: {
+        displayName: firstName,
+        ...(contactEmail ? { contactEmail } : {}),
+        ...(phoneNumber ? { phoneNumber } : {}),
+        widgetContext: nextContext,
+      },
+      select: { id: true, displayName: true, contactEmail: true, phoneNumber: true, widgetContext: true },
+    });
+
+    if (_widgetIo) {
+      const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+      const event = { visitorId: guestId, context: nextContext };
+      for (const support of supportUsers) _widgetIo.to(`user:${support.id}`).emit('widget:visitor:context', event);
+    }
+    return res.json({ success: true, guest: updated });
+  } catch (err) {
+    console.error('❌ widget/guest-details error:', err);
     return res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -315,18 +605,14 @@ router.get('/history', authenticateToken as any, async (req: any, res: Response)
     });
     if (!guest?.isGuest) return res.status(403).json({ error: 'Not a guest session' });
 
-    const agent = await prisma.user.findFirst({
-      where: { isSupport: true, emailVerified: true },
-      select: { id: true },
-    });
-    if (!agent) return res.json({ messages: [] });
-
     const messages = await prisma.message.findMany({
       where: {
         type: { not: 'system' },
         OR: [
-          { senderId: guestId,  recipientId: agent.id },
-          { senderId: agent.id, recipientId: guestId },
+          // Keep the guest's complete persistent thread even if the assigned
+          // support agent changes between visits.
+          { senderId: guestId },
+          { recipientId: guestId },
         ],
       },
       orderBy: { createdAt: 'asc' },
@@ -592,7 +878,7 @@ router.post('/end-chat', authenticateToken as any, async (req: any, res: Respons
     // Verify this is actually a guest user
     const guest = await prisma.user.findUnique({
       where: { id: guestId },
-      select: { id: true, isGuest: true, displayName: true },
+      select: { id: true, isGuest: true, displayName: true, widgetContext: true },
     });
     if (!guest?.isGuest) return res.status(403).json({ error: 'Not a guest session' });
 
@@ -604,24 +890,38 @@ router.post('/end-chat', authenticateToken as any, async (req: any, res: Respons
 
     const guestName = guest.displayName || 'Guest';
 
+    const previousContext = guest.widgetContext && typeof guest.widgetContext === 'object' ? guest.widgetContext as Record<string, any> : {};
+    await prisma.user.update({
+      where: { id: guestId },
+      data: { widgetContext: { ...previousContext, conversationStatus: 'resolved', conversationResolvedAt: new Date().toISOString() } },
+    });
+
     if (agent) {
       // Send a system message so it's visible in chat history
-      await prisma.message.create({
+      const endedMessage = await prisma.message.create({
         data: {
           senderId: guestId,
           recipientId: agent.id,
-          content: `${guestName} has left the chat.`,
+          content: `The visitor ended the chat.`,
           type: 'system',
         },
       });
 
       // Emit real-time notification to the support agent
       if (_widgetIo) {
-        _widgetIo.to(`user:${agent.id}`).emit('guest:left', {
-          guestId,
-          guestName,
-          message: `${guestName} has left the chat.`,
-        });
+        const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+        for (const support of supportUsers) {
+          _widgetIo.to(`user:${support.id}`).emit('guest:left', {
+            guestId,
+            guestName,
+            messageId: endedMessage.id,
+            message: `The visitor ended the chat.`,
+          });
+          _widgetIo.to(`user:${support.id}`).emit('widget:visitor:context', {
+            visitorId: guestId,
+            context: { ...previousContext, conversationStatus: 'resolved', conversationResolvedAt: new Date().toISOString() },
+          });
+        }
       }
     }
 

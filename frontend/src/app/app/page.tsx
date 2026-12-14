@@ -19,11 +19,13 @@ import { useConfirmation } from "@/contexts/ConfirmationContext";
 import { useFriends } from "@/hooks/useFriends";
 import { useMessageToast } from "@/hooks/useMessageToast";
 import { useOpenUserProfile } from "@/hooks/useOpenUserProfile";
+import { useRouter } from "next/navigation";
 import { getApiBase } from '@/lib/api';
 const API = getApiBase();
 
 
 export default function AppPage() {
+  const router = useRouter();
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const {
@@ -299,6 +301,13 @@ export default function AppPage() {
     const blockedByMe = user?.blockedByMe ?? false;
     const isGuest = user?.isGuest ?? false;
 
+    // Anonymous widget visitors are handled in the live Widget Contacts view,
+    // where their site context and real-time chat are available to support.
+    if (isGuest) {
+      router.push(`/app/admin?guestId=${encodeURIComponent(id)}`);
+      return;
+    }
+
     // Ensure a stable ref exists for this user's nuke handler
     if (!nukeRefs.current[id]) {
       nukeRefs.current[id] = { current: null };
@@ -334,7 +343,7 @@ export default function AppPage() {
       undefined,
       isGuest,
     );
-  }, [conversations, clearUnread, openPanel, isDark, refresh, buildActionIcons]);
+  }, [conversations, clearUnread, openPanel, isDark, refresh, buildActionIcons, router]);
 
   /** Build action icons for a group panel */
   const buildGroupActionIcons = useCallback((groupId: string, memberCount: number): ActionIcon[] => {

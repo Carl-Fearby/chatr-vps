@@ -6,6 +6,7 @@ import { PrismaClient } from '@/generated/prisma/client';
 jest.mock('../lib/redis', () => ({
   checkRateLimit: jest.fn().mockResolvedValue({ allowed: true, remaining: 999, retryAfter: 0 }),
   isTokenBlacklisted: jest.fn().mockResolvedValue(false),
+  getPresence: jest.fn().mockResolvedValue(null),
 }));
 
 import adminRouter from '../routes/admin';

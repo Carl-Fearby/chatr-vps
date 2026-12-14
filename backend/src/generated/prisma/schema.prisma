@@ -43,22 +43,30 @@ model User {
   isGuest                 Boolean   @default(false)
   contactEmail            String?
   widgetContext           Json?
+  visitorAssignedToId     String?
+  visitorAssignedTo       User?     @relation("VisitorAssignee", fields: [visitorAssignedToId], references: [id], onDelete: SetNull)
+  assignedVisitors        User[]    @relation("VisitorAssignee")
+  visitorStatus           String    @default("open")
+  visitorTags             Json?
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt
 
-  sentMessages       Message[]            @relation("Sender")
-  receivedMessages   Message[]            @relation("Recipient")
-  groupMemberships   GroupMember[]
-  groupsOwned        Group[]
-  sentGroupMessages  GroupMessage[]       @relation("GroupSender")
-  messageReactions   MessageReaction[]
-  messageEdits       MessageEditHistory[]
-  friendRequestsSent Friendship[]         @relation("FriendRequests")
-  friendRequestsRcvd Friendship[]         @relation("FriendAddressees")
-  conversationsAsA   Conversation[]       @relation("ConversationUserA")
-  conversationsAsB   Conversation[]       @relation("ConversationUserB")
-  callsMade          Call[]               @relation("CallsMade")
-  callsReceived      Call[]               @relation("CallsReceived")
+  sentMessages         Message[]            @relation("Sender")
+  receivedMessages     Message[]            @relation("Recipient")
+  groupMemberships     GroupMember[]
+  groupsOwned          Group[]
+  sentGroupMessages    GroupMessage[]       @relation("GroupSender")
+  messageReactions     MessageReaction[]
+  messageEdits         MessageEditHistory[]
+  friendRequestsSent   Friendship[]         @relation("FriendRequests")
+  friendRequestsRcvd   Friendship[]         @relation("FriendAddressees")
+  conversationsAsA     Conversation[]       @relation("ConversationUserA")
+  conversationsAsB     Conversation[]       @relation("ConversationUserB")
+  visitorEvents        VisitorEvent[]
+  visitorNotes         VisitorNote[]
+  authoredVisitorNotes VisitorNote[]        @relation("VisitorNoteAuthor")
+  callsMade            Call[]               @relation("CallsMade")
+  callsReceived        Call[]               @relation("CallsReceived")
 }
 
 model Message {
@@ -262,4 +270,31 @@ model Friendship {
   @@unique([requesterId, addresseeId])
   @@index([requesterId])
   @@index([addresseeId])
+}
+
+model VisitorEvent {
+  id         String   @id @default(uuid())
+  visitorId  String
+  visitor    User     @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  type       String
+  pageUrl    String?
+  pageTitle  String?
+  metadata   Json?
+  occurredAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([visitorId, occurredAt(sort: Desc)])
+  @@index([type, occurredAt(sort: Desc)])
+}
+
+model VisitorNote {
+  id        String   @id @default(uuid())
+  visitorId String
+  visitor   User     @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation("VisitorNoteAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([visitorId, createdAt(sort: Desc)])
 }

@@ -8,6 +8,10 @@ import { getApiBase } from '@/lib/api';
 
 const API_URL = getApiBase();
 
+// Load the script through Next's same-origin proxy in local development so
+// an untrusted backend certificate cannot prevent the widget from executing.
+const WIDGET_SCRIPT_URL = '/widget/chatr.js';
+
 type WidgetTheme = 'auto' | 'dark' | 'light';
 
 interface Preset {
@@ -74,7 +78,7 @@ export default function WidgetDemoPage() {
     document.getElementById('chatr-widget-script')?.remove();
     const s = document.createElement('script');
     s.id = 'chatr-widget-script';
-    s.src = `${API_URL}/widget/chatr.js?t=${Date.now()}`;
+    s.src = `${WIDGET_SCRIPT_URL}?t=${Date.now()}`;
     s.setAttribute('data-accent-color', color1);
     s.setAttribute('data-accent-color-2', color2);
     s.setAttribute('data-theme', wTheme);
@@ -97,7 +101,7 @@ export default function WidgetDemoPage() {
     // Load directly from backend to bypass Next.js proxy cache
     const s = document.createElement('script');
     s.id = 'chatr-widget-script';
-    s.src = `${API_URL}/widget/chatr.js?t=${Date.now()}`;
+    s.src = `${WIDGET_SCRIPT_URL}?t=${Date.now()}`;
     s.setAttribute('data-accent-color', '#f97316');
     s.setAttribute('data-accent-color-2', '#c23000');
     s.setAttribute('data-theme', 'auto');
@@ -175,6 +179,19 @@ export default function WidgetDemoPage() {
           <span className={`${styles.modeBadge} ${isLocal ? styles.dev : styles.prod}`}>
             {isLocal ? '⚡ Dev' : '✓ Production'}
           </span>
+          {isLocal && (
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm('Reset this anonymous widget visitor and reload the demo?')) {
+                  window.dispatchEvent(new Event('chatr:nuke-self'));
+                }
+              }}
+              title="Development only: delete this widget visitor session"
+            >
+              Nuke self
+            </button>
+          )}
           <ThemeToggle showLabel={false} />
         </div>
       </header>

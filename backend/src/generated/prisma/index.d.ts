@@ -68,6 +68,16 @@ export type Call = $Result.DefaultSelection<Prisma.$CallPayload>
  * 
  */
 export type Friendship = $Result.DefaultSelection<Prisma.$FriendshipPayload>
+/**
+ * Model VisitorEvent
+ * 
+ */
+export type VisitorEvent = $Result.DefaultSelection<Prisma.$VisitorEventPayload>
+/**
+ * Model VisitorNote
+ * 
+ */
+export type VisitorNote = $Result.DefaultSelection<Prisma.$VisitorNotePayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -299,6 +309,26 @@ export class PrismaClient<
     * ```
     */
   get friendship(): Prisma.FriendshipDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.visitorEvent`: Exposes CRUD operations for the **VisitorEvent** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more VisitorEvents
+    * const visitorEvents = await prisma.visitorEvent.findMany()
+    * ```
+    */
+  get visitorEvent(): Prisma.VisitorEventDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.visitorNote`: Exposes CRUD operations for the **VisitorNote** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more VisitorNotes
+    * const visitorNotes = await prisma.visitorNote.findMany()
+    * ```
+    */
+  get visitorNote(): Prisma.VisitorNoteDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -756,7 +786,9 @@ export namespace Prisma {
     Conversation: 'Conversation',
     ContactSubmission: 'ContactSubmission',
     Call: 'Call',
-    Friendship: 'Friendship'
+    Friendship: 'Friendship',
+    VisitorEvent: 'VisitorEvent',
+    VisitorNote: 'VisitorNote'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -772,7 +804,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "message" | "messageEditHistory" | "messageReaction" | "groupMessage" | "group" | "groupMember" | "conversation" | "contactSubmission" | "call" | "friendship"
+      modelProps: "user" | "message" | "messageEditHistory" | "messageReaction" | "groupMessage" | "group" | "groupMember" | "conversation" | "contactSubmission" | "call" | "friendship" | "visitorEvent" | "visitorNote"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1590,6 +1622,154 @@ export namespace Prisma {
           }
         }
       }
+      VisitorEvent: {
+        payload: Prisma.$VisitorEventPayload<ExtArgs>
+        fields: Prisma.VisitorEventFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.VisitorEventFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.VisitorEventFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload>
+          }
+          findFirst: {
+            args: Prisma.VisitorEventFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.VisitorEventFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload>
+          }
+          findMany: {
+            args: Prisma.VisitorEventFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload>[]
+          }
+          create: {
+            args: Prisma.VisitorEventCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload>
+          }
+          createMany: {
+            args: Prisma.VisitorEventCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.VisitorEventCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload>[]
+          }
+          delete: {
+            args: Prisma.VisitorEventDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload>
+          }
+          update: {
+            args: Prisma.VisitorEventUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload>
+          }
+          deleteMany: {
+            args: Prisma.VisitorEventDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.VisitorEventUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.VisitorEventUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload>[]
+          }
+          upsert: {
+            args: Prisma.VisitorEventUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorEventPayload>
+          }
+          aggregate: {
+            args: Prisma.VisitorEventAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateVisitorEvent>
+          }
+          groupBy: {
+            args: Prisma.VisitorEventGroupByArgs<ExtArgs>
+            result: $Utils.Optional<VisitorEventGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.VisitorEventCountArgs<ExtArgs>
+            result: $Utils.Optional<VisitorEventCountAggregateOutputType> | number
+          }
+        }
+      }
+      VisitorNote: {
+        payload: Prisma.$VisitorNotePayload<ExtArgs>
+        fields: Prisma.VisitorNoteFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.VisitorNoteFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.VisitorNoteFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload>
+          }
+          findFirst: {
+            args: Prisma.VisitorNoteFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.VisitorNoteFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload>
+          }
+          findMany: {
+            args: Prisma.VisitorNoteFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload>[]
+          }
+          create: {
+            args: Prisma.VisitorNoteCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload>
+          }
+          createMany: {
+            args: Prisma.VisitorNoteCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.VisitorNoteCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload>[]
+          }
+          delete: {
+            args: Prisma.VisitorNoteDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload>
+          }
+          update: {
+            args: Prisma.VisitorNoteUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload>
+          }
+          deleteMany: {
+            args: Prisma.VisitorNoteDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.VisitorNoteUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.VisitorNoteUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload>[]
+          }
+          upsert: {
+            args: Prisma.VisitorNoteUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VisitorNotePayload>
+          }
+          aggregate: {
+            args: Prisma.VisitorNoteAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateVisitorNote>
+          }
+          groupBy: {
+            args: Prisma.VisitorNoteGroupByArgs<ExtArgs>
+            result: $Utils.Optional<VisitorNoteGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.VisitorNoteCountArgs<ExtArgs>
+            result: $Utils.Optional<VisitorNoteCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1724,6 +1904,8 @@ export namespace Prisma {
     contactSubmission?: ContactSubmissionOmit
     call?: CallOmit
     friendship?: FriendshipOmit
+    visitorEvent?: VisitorEventOmit
+    visitorNote?: VisitorNoteOmit
   }
 
   /* Types for Logging */
@@ -1804,6 +1986,7 @@ export namespace Prisma {
    */
 
   export type UserCountOutputType = {
+    assignedVisitors: number
     sentMessages: number
     receivedMessages: number
     groupMemberships: number
@@ -1815,11 +1998,15 @@ export namespace Prisma {
     friendRequestsRcvd: number
     conversationsAsA: number
     conversationsAsB: number
+    visitorEvents: number
+    visitorNotes: number
+    authoredVisitorNotes: number
     callsMade: number
     callsReceived: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    assignedVisitors?: boolean | UserCountOutputTypeCountAssignedVisitorsArgs
     sentMessages?: boolean | UserCountOutputTypeCountSentMessagesArgs
     receivedMessages?: boolean | UserCountOutputTypeCountReceivedMessagesArgs
     groupMemberships?: boolean | UserCountOutputTypeCountGroupMembershipsArgs
@@ -1831,6 +2018,9 @@ export namespace Prisma {
     friendRequestsRcvd?: boolean | UserCountOutputTypeCountFriendRequestsRcvdArgs
     conversationsAsA?: boolean | UserCountOutputTypeCountConversationsAsAArgs
     conversationsAsB?: boolean | UserCountOutputTypeCountConversationsAsBArgs
+    visitorEvents?: boolean | UserCountOutputTypeCountVisitorEventsArgs
+    visitorNotes?: boolean | UserCountOutputTypeCountVisitorNotesArgs
+    authoredVisitorNotes?: boolean | UserCountOutputTypeCountAuthoredVisitorNotesArgs
     callsMade?: boolean | UserCountOutputTypeCountCallsMadeArgs
     callsReceived?: boolean | UserCountOutputTypeCountCallsReceivedArgs
   }
@@ -1844,6 +2034,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the UserCountOutputType
      */
     select?: UserCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountAssignedVisitorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserWhereInput
   }
 
   /**
@@ -1921,6 +2118,27 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountConversationsAsBArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ConversationWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountVisitorEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VisitorEventWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountVisitorNotesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VisitorNoteWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountAuthoredVisitorNotesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VisitorNoteWhereInput
   }
 
   /**
@@ -2067,6 +2285,8 @@ export namespace Prisma {
     isSupport: boolean | null
     isGuest: boolean | null
     contactEmail: string | null
+    visitorAssignedToId: string | null
+    visitorStatus: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -2106,6 +2326,8 @@ export namespace Prisma {
     isSupport: boolean | null
     isGuest: boolean | null
     contactEmail: string | null
+    visitorAssignedToId: string | null
+    visitorStatus: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -2146,6 +2368,9 @@ export namespace Prisma {
     isGuest: number
     contactEmail: number
     widgetContext: number
+    visitorAssignedToId: number
+    visitorStatus: number
+    visitorTags: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -2187,6 +2412,8 @@ export namespace Prisma {
     isSupport?: true
     isGuest?: true
     contactEmail?: true
+    visitorAssignedToId?: true
+    visitorStatus?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -2226,6 +2453,8 @@ export namespace Prisma {
     isSupport?: true
     isGuest?: true
     contactEmail?: true
+    visitorAssignedToId?: true
+    visitorStatus?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -2266,6 +2495,9 @@ export namespace Prisma {
     isGuest?: true
     contactEmail?: true
     widgetContext?: true
+    visitorAssignedToId?: true
+    visitorStatus?: true
+    visitorTags?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -2379,6 +2611,9 @@ export namespace Prisma {
     isGuest: boolean
     contactEmail: string | null
     widgetContext: JsonValue | null
+    visitorAssignedToId: string | null
+    visitorStatus: string
+    visitorTags: JsonValue | null
     createdAt: Date
     updatedAt: Date
     _count: UserCountAggregateOutputType | null
@@ -2436,8 +2671,13 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: boolean
     widgetContext?: boolean
+    visitorAssignedToId?: boolean
+    visitorStatus?: boolean
+    visitorTags?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    visitorAssignedTo?: boolean | User$visitorAssignedToArgs<ExtArgs>
+    assignedVisitors?: boolean | User$assignedVisitorsArgs<ExtArgs>
     sentMessages?: boolean | User$sentMessagesArgs<ExtArgs>
     receivedMessages?: boolean | User$receivedMessagesArgs<ExtArgs>
     groupMemberships?: boolean | User$groupMembershipsArgs<ExtArgs>
@@ -2449,6 +2689,9 @@ export namespace Prisma {
     friendRequestsRcvd?: boolean | User$friendRequestsRcvdArgs<ExtArgs>
     conversationsAsA?: boolean | User$conversationsAsAArgs<ExtArgs>
     conversationsAsB?: boolean | User$conversationsAsBArgs<ExtArgs>
+    visitorEvents?: boolean | User$visitorEventsArgs<ExtArgs>
+    visitorNotes?: boolean | User$visitorNotesArgs<ExtArgs>
+    authoredVisitorNotes?: boolean | User$authoredVisitorNotesArgs<ExtArgs>
     callsMade?: boolean | User$callsMadeArgs<ExtArgs>
     callsReceived?: boolean | User$callsReceivedArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -2490,8 +2733,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: boolean
     widgetContext?: boolean
+    visitorAssignedToId?: boolean
+    visitorStatus?: boolean
+    visitorTags?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    visitorAssignedTo?: boolean | User$visitorAssignedToArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2530,8 +2777,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: boolean
     widgetContext?: boolean
+    visitorAssignedToId?: boolean
+    visitorStatus?: boolean
+    visitorTags?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    visitorAssignedTo?: boolean | User$visitorAssignedToArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -2570,12 +2821,17 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: boolean
     widgetContext?: boolean
+    visitorAssignedToId?: boolean
+    visitorStatus?: boolean
+    visitorTags?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "phoneNumber" | "username" | "displayName" | "firstName" | "lastName" | "password" | "profileImage" | "coverImage" | "twoFactorSecret" | "twoFactorEnabled" | "emailVerified" | "phoneVerified" | "emailVerificationCode" | "phoneVerificationCode" | "verificationExpiry" | "passwordResetCode" | "passwordResetExpiry" | "loginVerificationCode" | "loginVerificationExpiry" | "loginVerificationMethod" | "lastSeen" | "privacyOnlineStatus" | "privacyPhone" | "privacyEmail" | "privacyFullName" | "privacyGender" | "privacyJoinedDate" | "gender" | "isBot" | "isSupport" | "isGuest" | "contactEmail" | "widgetContext" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "phoneNumber" | "username" | "displayName" | "firstName" | "lastName" | "password" | "profileImage" | "coverImage" | "twoFactorSecret" | "twoFactorEnabled" | "emailVerified" | "phoneVerified" | "emailVerificationCode" | "phoneVerificationCode" | "verificationExpiry" | "passwordResetCode" | "passwordResetExpiry" | "loginVerificationCode" | "loginVerificationExpiry" | "loginVerificationMethod" | "lastSeen" | "privacyOnlineStatus" | "privacyPhone" | "privacyEmail" | "privacyFullName" | "privacyGender" | "privacyJoinedDate" | "gender" | "isBot" | "isSupport" | "isGuest" | "contactEmail" | "widgetContext" | "visitorAssignedToId" | "visitorStatus" | "visitorTags" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    visitorAssignedTo?: boolean | User$visitorAssignedToArgs<ExtArgs>
+    assignedVisitors?: boolean | User$assignedVisitorsArgs<ExtArgs>
     sentMessages?: boolean | User$sentMessagesArgs<ExtArgs>
     receivedMessages?: boolean | User$receivedMessagesArgs<ExtArgs>
     groupMemberships?: boolean | User$groupMembershipsArgs<ExtArgs>
@@ -2587,16 +2843,25 @@ export namespace Prisma {
     friendRequestsRcvd?: boolean | User$friendRequestsRcvdArgs<ExtArgs>
     conversationsAsA?: boolean | User$conversationsAsAArgs<ExtArgs>
     conversationsAsB?: boolean | User$conversationsAsBArgs<ExtArgs>
+    visitorEvents?: boolean | User$visitorEventsArgs<ExtArgs>
+    visitorNotes?: boolean | User$visitorNotesArgs<ExtArgs>
+    authoredVisitorNotes?: boolean | User$authoredVisitorNotesArgs<ExtArgs>
     callsMade?: boolean | User$callsMadeArgs<ExtArgs>
     callsReceived?: boolean | User$callsReceivedArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    visitorAssignedTo?: boolean | User$visitorAssignedToArgs<ExtArgs>
+  }
+  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    visitorAssignedTo?: boolean | User$visitorAssignedToArgs<ExtArgs>
+  }
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
     objects: {
+      visitorAssignedTo: Prisma.$UserPayload<ExtArgs> | null
+      assignedVisitors: Prisma.$UserPayload<ExtArgs>[]
       sentMessages: Prisma.$MessagePayload<ExtArgs>[]
       receivedMessages: Prisma.$MessagePayload<ExtArgs>[]
       groupMemberships: Prisma.$GroupMemberPayload<ExtArgs>[]
@@ -2608,6 +2873,9 @@ export namespace Prisma {
       friendRequestsRcvd: Prisma.$FriendshipPayload<ExtArgs>[]
       conversationsAsA: Prisma.$ConversationPayload<ExtArgs>[]
       conversationsAsB: Prisma.$ConversationPayload<ExtArgs>[]
+      visitorEvents: Prisma.$VisitorEventPayload<ExtArgs>[]
+      visitorNotes: Prisma.$VisitorNotePayload<ExtArgs>[]
+      authoredVisitorNotes: Prisma.$VisitorNotePayload<ExtArgs>[]
       callsMade: Prisma.$CallPayload<ExtArgs>[]
       callsReceived: Prisma.$CallPayload<ExtArgs>[]
     }
@@ -2647,6 +2915,9 @@ export namespace Prisma {
       isGuest: boolean
       contactEmail: string | null
       widgetContext: Prisma.JsonValue | null
+      visitorAssignedToId: string | null
+      visitorStatus: string
+      visitorTags: Prisma.JsonValue | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["user"]>
@@ -3043,6 +3314,8 @@ export namespace Prisma {
    */
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    visitorAssignedTo<T extends User$visitorAssignedToArgs<ExtArgs> = {}>(args?: Subset<T, User$visitorAssignedToArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    assignedVisitors<T extends User$assignedVisitorsArgs<ExtArgs> = {}>(args?: Subset<T, User$assignedVisitorsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     sentMessages<T extends User$sentMessagesArgs<ExtArgs> = {}>(args?: Subset<T, User$sentMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     receivedMessages<T extends User$receivedMessagesArgs<ExtArgs> = {}>(args?: Subset<T, User$receivedMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     groupMemberships<T extends User$groupMembershipsArgs<ExtArgs> = {}>(args?: Subset<T, User$groupMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3054,6 +3327,9 @@ export namespace Prisma {
     friendRequestsRcvd<T extends User$friendRequestsRcvdArgs<ExtArgs> = {}>(args?: Subset<T, User$friendRequestsRcvdArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     conversationsAsA<T extends User$conversationsAsAArgs<ExtArgs> = {}>(args?: Subset<T, User$conversationsAsAArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     conversationsAsB<T extends User$conversationsAsBArgs<ExtArgs> = {}>(args?: Subset<T, User$conversationsAsBArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    visitorEvents<T extends User$visitorEventsArgs<ExtArgs> = {}>(args?: Subset<T, User$visitorEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    visitorNotes<T extends User$visitorNotesArgs<ExtArgs> = {}>(args?: Subset<T, User$visitorNotesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    authoredVisitorNotes<T extends User$authoredVisitorNotesArgs<ExtArgs> = {}>(args?: Subset<T, User$authoredVisitorNotesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     callsMade<T extends User$callsMadeArgs<ExtArgs> = {}>(args?: Subset<T, User$callsMadeArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CallPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     callsReceived<T extends User$callsReceivedArgs<ExtArgs> = {}>(args?: Subset<T, User$callsReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CallPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -3120,6 +3396,9 @@ export namespace Prisma {
     readonly isGuest: FieldRef<"User", 'Boolean'>
     readonly contactEmail: FieldRef<"User", 'String'>
     readonly widgetContext: FieldRef<"User", 'Json'>
+    readonly visitorAssignedToId: FieldRef<"User", 'String'>
+    readonly visitorStatus: FieldRef<"User", 'String'>
+    readonly visitorTags: FieldRef<"User", 'Json'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
   }
@@ -3376,6 +3655,10 @@ export namespace Prisma {
      */
     data: UserCreateManyInput | UserCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3446,6 +3729,10 @@ export namespace Prisma {
      * Limit how many Users to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3512,6 +3799,49 @@ export namespace Prisma {
      * Limit how many Users to delete.
      */
     limit?: number
+  }
+
+  /**
+   * User.visitorAssignedTo
+   */
+  export type User$visitorAssignedToArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * User.assignedVisitors
+   */
+  export type User$assignedVisitorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    cursor?: UserWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
   }
 
   /**
@@ -3776,6 +4106,78 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ConversationScalarFieldEnum | ConversationScalarFieldEnum[]
+  }
+
+  /**
+   * User.visitorEvents
+   */
+  export type User$visitorEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    where?: VisitorEventWhereInput
+    orderBy?: VisitorEventOrderByWithRelationInput | VisitorEventOrderByWithRelationInput[]
+    cursor?: VisitorEventWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VisitorEventScalarFieldEnum | VisitorEventScalarFieldEnum[]
+  }
+
+  /**
+   * User.visitorNotes
+   */
+  export type User$visitorNotesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    where?: VisitorNoteWhereInput
+    orderBy?: VisitorNoteOrderByWithRelationInput | VisitorNoteOrderByWithRelationInput[]
+    cursor?: VisitorNoteWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VisitorNoteScalarFieldEnum | VisitorNoteScalarFieldEnum[]
+  }
+
+  /**
+   * User.authoredVisitorNotes
+   */
+  export type User$authoredVisitorNotesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    where?: VisitorNoteWhereInput
+    orderBy?: VisitorNoteOrderByWithRelationInput | VisitorNoteOrderByWithRelationInput[]
+    cursor?: VisitorNoteWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VisitorNoteScalarFieldEnum | VisitorNoteScalarFieldEnum[]
   }
 
   /**
@@ -15357,6 +15759,2175 @@ export namespace Prisma {
 
 
   /**
+   * Model VisitorEvent
+   */
+
+  export type AggregateVisitorEvent = {
+    _count: VisitorEventCountAggregateOutputType | null
+    _min: VisitorEventMinAggregateOutputType | null
+    _max: VisitorEventMaxAggregateOutputType | null
+  }
+
+  export type VisitorEventMinAggregateOutputType = {
+    id: string | null
+    visitorId: string | null
+    type: string | null
+    pageUrl: string | null
+    pageTitle: string | null
+    occurredAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type VisitorEventMaxAggregateOutputType = {
+    id: string | null
+    visitorId: string | null
+    type: string | null
+    pageUrl: string | null
+    pageTitle: string | null
+    occurredAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type VisitorEventCountAggregateOutputType = {
+    id: number
+    visitorId: number
+    type: number
+    pageUrl: number
+    pageTitle: number
+    metadata: number
+    occurredAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type VisitorEventMinAggregateInputType = {
+    id?: true
+    visitorId?: true
+    type?: true
+    pageUrl?: true
+    pageTitle?: true
+    occurredAt?: true
+    createdAt?: true
+  }
+
+  export type VisitorEventMaxAggregateInputType = {
+    id?: true
+    visitorId?: true
+    type?: true
+    pageUrl?: true
+    pageTitle?: true
+    occurredAt?: true
+    createdAt?: true
+  }
+
+  export type VisitorEventCountAggregateInputType = {
+    id?: true
+    visitorId?: true
+    type?: true
+    pageUrl?: true
+    pageTitle?: true
+    metadata?: true
+    occurredAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type VisitorEventAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VisitorEvent to aggregate.
+     */
+    where?: VisitorEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VisitorEvents to fetch.
+     */
+    orderBy?: VisitorEventOrderByWithRelationInput | VisitorEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: VisitorEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VisitorEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VisitorEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned VisitorEvents
+    **/
+    _count?: true | VisitorEventCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: VisitorEventMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: VisitorEventMaxAggregateInputType
+  }
+
+  export type GetVisitorEventAggregateType<T extends VisitorEventAggregateArgs> = {
+        [P in keyof T & keyof AggregateVisitorEvent]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateVisitorEvent[P]>
+      : GetScalarType<T[P], AggregateVisitorEvent[P]>
+  }
+
+
+
+
+  export type VisitorEventGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VisitorEventWhereInput
+    orderBy?: VisitorEventOrderByWithAggregationInput | VisitorEventOrderByWithAggregationInput[]
+    by: VisitorEventScalarFieldEnum[] | VisitorEventScalarFieldEnum
+    having?: VisitorEventScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: VisitorEventCountAggregateInputType | true
+    _min?: VisitorEventMinAggregateInputType
+    _max?: VisitorEventMaxAggregateInputType
+  }
+
+  export type VisitorEventGroupByOutputType = {
+    id: string
+    visitorId: string
+    type: string
+    pageUrl: string | null
+    pageTitle: string | null
+    metadata: JsonValue | null
+    occurredAt: Date
+    createdAt: Date
+    _count: VisitorEventCountAggregateOutputType | null
+    _min: VisitorEventMinAggregateOutputType | null
+    _max: VisitorEventMaxAggregateOutputType | null
+  }
+
+  type GetVisitorEventGroupByPayload<T extends VisitorEventGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<VisitorEventGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof VisitorEventGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], VisitorEventGroupByOutputType[P]>
+            : GetScalarType<T[P], VisitorEventGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type VisitorEventSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    visitorId?: boolean
+    type?: boolean
+    pageUrl?: boolean
+    pageTitle?: boolean
+    metadata?: boolean
+    occurredAt?: boolean
+    createdAt?: boolean
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["visitorEvent"]>
+
+  export type VisitorEventSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    visitorId?: boolean
+    type?: boolean
+    pageUrl?: boolean
+    pageTitle?: boolean
+    metadata?: boolean
+    occurredAt?: boolean
+    createdAt?: boolean
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["visitorEvent"]>
+
+  export type VisitorEventSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    visitorId?: boolean
+    type?: boolean
+    pageUrl?: boolean
+    pageTitle?: boolean
+    metadata?: boolean
+    occurredAt?: boolean
+    createdAt?: boolean
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["visitorEvent"]>
+
+  export type VisitorEventSelectScalar = {
+    id?: boolean
+    visitorId?: boolean
+    type?: boolean
+    pageUrl?: boolean
+    pageTitle?: boolean
+    metadata?: boolean
+    occurredAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type VisitorEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "visitorId" | "type" | "pageUrl" | "pageTitle" | "metadata" | "occurredAt" | "createdAt", ExtArgs["result"]["visitorEvent"]>
+  export type VisitorEventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type VisitorEventIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type VisitorEventIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $VisitorEventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "VisitorEvent"
+    objects: {
+      visitor: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      visitorId: string
+      type: string
+      pageUrl: string | null
+      pageTitle: string | null
+      metadata: Prisma.JsonValue | null
+      occurredAt: Date
+      createdAt: Date
+    }, ExtArgs["result"]["visitorEvent"]>
+    composites: {}
+  }
+
+  type VisitorEventGetPayload<S extends boolean | null | undefined | VisitorEventDefaultArgs> = $Result.GetResult<Prisma.$VisitorEventPayload, S>
+
+  type VisitorEventCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<VisitorEventFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: VisitorEventCountAggregateInputType | true
+    }
+
+  export interface VisitorEventDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['VisitorEvent'], meta: { name: 'VisitorEvent' } }
+    /**
+     * Find zero or one VisitorEvent that matches the filter.
+     * @param {VisitorEventFindUniqueArgs} args - Arguments to find a VisitorEvent
+     * @example
+     * // Get one VisitorEvent
+     * const visitorEvent = await prisma.visitorEvent.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends VisitorEventFindUniqueArgs>(args: SelectSubset<T, VisitorEventFindUniqueArgs<ExtArgs>>): Prisma__VisitorEventClient<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one VisitorEvent that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {VisitorEventFindUniqueOrThrowArgs} args - Arguments to find a VisitorEvent
+     * @example
+     * // Get one VisitorEvent
+     * const visitorEvent = await prisma.visitorEvent.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends VisitorEventFindUniqueOrThrowArgs>(args: SelectSubset<T, VisitorEventFindUniqueOrThrowArgs<ExtArgs>>): Prisma__VisitorEventClient<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VisitorEvent that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorEventFindFirstArgs} args - Arguments to find a VisitorEvent
+     * @example
+     * // Get one VisitorEvent
+     * const visitorEvent = await prisma.visitorEvent.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends VisitorEventFindFirstArgs>(args?: SelectSubset<T, VisitorEventFindFirstArgs<ExtArgs>>): Prisma__VisitorEventClient<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VisitorEvent that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorEventFindFirstOrThrowArgs} args - Arguments to find a VisitorEvent
+     * @example
+     * // Get one VisitorEvent
+     * const visitorEvent = await prisma.visitorEvent.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends VisitorEventFindFirstOrThrowArgs>(args?: SelectSubset<T, VisitorEventFindFirstOrThrowArgs<ExtArgs>>): Prisma__VisitorEventClient<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more VisitorEvents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorEventFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all VisitorEvents
+     * const visitorEvents = await prisma.visitorEvent.findMany()
+     * 
+     * // Get first 10 VisitorEvents
+     * const visitorEvents = await prisma.visitorEvent.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const visitorEventWithIdOnly = await prisma.visitorEvent.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends VisitorEventFindManyArgs>(args?: SelectSubset<T, VisitorEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a VisitorEvent.
+     * @param {VisitorEventCreateArgs} args - Arguments to create a VisitorEvent.
+     * @example
+     * // Create one VisitorEvent
+     * const VisitorEvent = await prisma.visitorEvent.create({
+     *   data: {
+     *     // ... data to create a VisitorEvent
+     *   }
+     * })
+     * 
+     */
+    create<T extends VisitorEventCreateArgs>(args: SelectSubset<T, VisitorEventCreateArgs<ExtArgs>>): Prisma__VisitorEventClient<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many VisitorEvents.
+     * @param {VisitorEventCreateManyArgs} args - Arguments to create many VisitorEvents.
+     * @example
+     * // Create many VisitorEvents
+     * const visitorEvent = await prisma.visitorEvent.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends VisitorEventCreateManyArgs>(args?: SelectSubset<T, VisitorEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many VisitorEvents and returns the data saved in the database.
+     * @param {VisitorEventCreateManyAndReturnArgs} args - Arguments to create many VisitorEvents.
+     * @example
+     * // Create many VisitorEvents
+     * const visitorEvent = await prisma.visitorEvent.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many VisitorEvents and only return the `id`
+     * const visitorEventWithIdOnly = await prisma.visitorEvent.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends VisitorEventCreateManyAndReturnArgs>(args?: SelectSubset<T, VisitorEventCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a VisitorEvent.
+     * @param {VisitorEventDeleteArgs} args - Arguments to delete one VisitorEvent.
+     * @example
+     * // Delete one VisitorEvent
+     * const VisitorEvent = await prisma.visitorEvent.delete({
+     *   where: {
+     *     // ... filter to delete one VisitorEvent
+     *   }
+     * })
+     * 
+     */
+    delete<T extends VisitorEventDeleteArgs>(args: SelectSubset<T, VisitorEventDeleteArgs<ExtArgs>>): Prisma__VisitorEventClient<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one VisitorEvent.
+     * @param {VisitorEventUpdateArgs} args - Arguments to update one VisitorEvent.
+     * @example
+     * // Update one VisitorEvent
+     * const visitorEvent = await prisma.visitorEvent.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends VisitorEventUpdateArgs>(args: SelectSubset<T, VisitorEventUpdateArgs<ExtArgs>>): Prisma__VisitorEventClient<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more VisitorEvents.
+     * @param {VisitorEventDeleteManyArgs} args - Arguments to filter VisitorEvents to delete.
+     * @example
+     * // Delete a few VisitorEvents
+     * const { count } = await prisma.visitorEvent.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends VisitorEventDeleteManyArgs>(args?: SelectSubset<T, VisitorEventDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VisitorEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorEventUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many VisitorEvents
+     * const visitorEvent = await prisma.visitorEvent.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends VisitorEventUpdateManyArgs>(args: SelectSubset<T, VisitorEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VisitorEvents and returns the data updated in the database.
+     * @param {VisitorEventUpdateManyAndReturnArgs} args - Arguments to update many VisitorEvents.
+     * @example
+     * // Update many VisitorEvents
+     * const visitorEvent = await prisma.visitorEvent.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more VisitorEvents and only return the `id`
+     * const visitorEventWithIdOnly = await prisma.visitorEvent.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends VisitorEventUpdateManyAndReturnArgs>(args: SelectSubset<T, VisitorEventUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one VisitorEvent.
+     * @param {VisitorEventUpsertArgs} args - Arguments to update or create a VisitorEvent.
+     * @example
+     * // Update or create a VisitorEvent
+     * const visitorEvent = await prisma.visitorEvent.upsert({
+     *   create: {
+     *     // ... data to create a VisitorEvent
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the VisitorEvent we want to update
+     *   }
+     * })
+     */
+    upsert<T extends VisitorEventUpsertArgs>(args: SelectSubset<T, VisitorEventUpsertArgs<ExtArgs>>): Prisma__VisitorEventClient<$Result.GetResult<Prisma.$VisitorEventPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of VisitorEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorEventCountArgs} args - Arguments to filter VisitorEvents to count.
+     * @example
+     * // Count the number of VisitorEvents
+     * const count = await prisma.visitorEvent.count({
+     *   where: {
+     *     // ... the filter for the VisitorEvents we want to count
+     *   }
+     * })
+    **/
+    count<T extends VisitorEventCountArgs>(
+      args?: Subset<T, VisitorEventCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], VisitorEventCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a VisitorEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorEventAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends VisitorEventAggregateArgs>(args: Subset<T, VisitorEventAggregateArgs>): Prisma.PrismaPromise<GetVisitorEventAggregateType<T>>
+
+    /**
+     * Group by VisitorEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorEventGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends VisitorEventGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: VisitorEventGroupByArgs['orderBy'] }
+        : { orderBy?: VisitorEventGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, VisitorEventGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVisitorEventGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the VisitorEvent model
+   */
+  readonly fields: VisitorEventFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for VisitorEvent.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__VisitorEventClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    visitor<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the VisitorEvent model
+   */
+  interface VisitorEventFieldRefs {
+    readonly id: FieldRef<"VisitorEvent", 'String'>
+    readonly visitorId: FieldRef<"VisitorEvent", 'String'>
+    readonly type: FieldRef<"VisitorEvent", 'String'>
+    readonly pageUrl: FieldRef<"VisitorEvent", 'String'>
+    readonly pageTitle: FieldRef<"VisitorEvent", 'String'>
+    readonly metadata: FieldRef<"VisitorEvent", 'Json'>
+    readonly occurredAt: FieldRef<"VisitorEvent", 'DateTime'>
+    readonly createdAt: FieldRef<"VisitorEvent", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * VisitorEvent findUnique
+   */
+  export type VisitorEventFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorEvent to fetch.
+     */
+    where: VisitorEventWhereUniqueInput
+  }
+
+  /**
+   * VisitorEvent findUniqueOrThrow
+   */
+  export type VisitorEventFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorEvent to fetch.
+     */
+    where: VisitorEventWhereUniqueInput
+  }
+
+  /**
+   * VisitorEvent findFirst
+   */
+  export type VisitorEventFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorEvent to fetch.
+     */
+    where?: VisitorEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VisitorEvents to fetch.
+     */
+    orderBy?: VisitorEventOrderByWithRelationInput | VisitorEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VisitorEvents.
+     */
+    cursor?: VisitorEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VisitorEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VisitorEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VisitorEvents.
+     */
+    distinct?: VisitorEventScalarFieldEnum | VisitorEventScalarFieldEnum[]
+  }
+
+  /**
+   * VisitorEvent findFirstOrThrow
+   */
+  export type VisitorEventFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorEvent to fetch.
+     */
+    where?: VisitorEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VisitorEvents to fetch.
+     */
+    orderBy?: VisitorEventOrderByWithRelationInput | VisitorEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VisitorEvents.
+     */
+    cursor?: VisitorEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VisitorEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VisitorEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VisitorEvents.
+     */
+    distinct?: VisitorEventScalarFieldEnum | VisitorEventScalarFieldEnum[]
+  }
+
+  /**
+   * VisitorEvent findMany
+   */
+  export type VisitorEventFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorEvents to fetch.
+     */
+    where?: VisitorEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VisitorEvents to fetch.
+     */
+    orderBy?: VisitorEventOrderByWithRelationInput | VisitorEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing VisitorEvents.
+     */
+    cursor?: VisitorEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VisitorEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VisitorEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VisitorEvents.
+     */
+    distinct?: VisitorEventScalarFieldEnum | VisitorEventScalarFieldEnum[]
+  }
+
+  /**
+   * VisitorEvent create
+   */
+  export type VisitorEventCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    /**
+     * The data needed to create a VisitorEvent.
+     */
+    data: XOR<VisitorEventCreateInput, VisitorEventUncheckedCreateInput>
+  }
+
+  /**
+   * VisitorEvent createMany
+   */
+  export type VisitorEventCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many VisitorEvents.
+     */
+    data: VisitorEventCreateManyInput | VisitorEventCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * VisitorEvent createManyAndReturn
+   */
+  export type VisitorEventCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * The data used to create many VisitorEvents.
+     */
+    data: VisitorEventCreateManyInput | VisitorEventCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * VisitorEvent update
+   */
+  export type VisitorEventUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    /**
+     * The data needed to update a VisitorEvent.
+     */
+    data: XOR<VisitorEventUpdateInput, VisitorEventUncheckedUpdateInput>
+    /**
+     * Choose, which VisitorEvent to update.
+     */
+    where: VisitorEventWhereUniqueInput
+  }
+
+  /**
+   * VisitorEvent updateMany
+   */
+  export type VisitorEventUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update VisitorEvents.
+     */
+    data: XOR<VisitorEventUpdateManyMutationInput, VisitorEventUncheckedUpdateManyInput>
+    /**
+     * Filter which VisitorEvents to update
+     */
+    where?: VisitorEventWhereInput
+    /**
+     * Limit how many VisitorEvents to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * VisitorEvent updateManyAndReturn
+   */
+  export type VisitorEventUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * The data used to update VisitorEvents.
+     */
+    data: XOR<VisitorEventUpdateManyMutationInput, VisitorEventUncheckedUpdateManyInput>
+    /**
+     * Filter which VisitorEvents to update
+     */
+    where?: VisitorEventWhereInput
+    /**
+     * Limit how many VisitorEvents to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * VisitorEvent upsert
+   */
+  export type VisitorEventUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    /**
+     * The filter to search for the VisitorEvent to update in case it exists.
+     */
+    where: VisitorEventWhereUniqueInput
+    /**
+     * In case the VisitorEvent found by the `where` argument doesn't exist, create a new VisitorEvent with this data.
+     */
+    create: XOR<VisitorEventCreateInput, VisitorEventUncheckedCreateInput>
+    /**
+     * In case the VisitorEvent was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<VisitorEventUpdateInput, VisitorEventUncheckedUpdateInput>
+  }
+
+  /**
+   * VisitorEvent delete
+   */
+  export type VisitorEventDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+    /**
+     * Filter which VisitorEvent to delete.
+     */
+    where: VisitorEventWhereUniqueInput
+  }
+
+  /**
+   * VisitorEvent deleteMany
+   */
+  export type VisitorEventDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VisitorEvents to delete
+     */
+    where?: VisitorEventWhereInput
+    /**
+     * Limit how many VisitorEvents to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * VisitorEvent without action
+   */
+  export type VisitorEventDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorEvent
+     */
+    select?: VisitorEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorEvent
+     */
+    omit?: VisitorEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorEventInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model VisitorNote
+   */
+
+  export type AggregateVisitorNote = {
+    _count: VisitorNoteCountAggregateOutputType | null
+    _min: VisitorNoteMinAggregateOutputType | null
+    _max: VisitorNoteMaxAggregateOutputType | null
+  }
+
+  export type VisitorNoteMinAggregateOutputType = {
+    id: string | null
+    visitorId: string | null
+    authorId: string | null
+    body: string | null
+    createdAt: Date | null
+  }
+
+  export type VisitorNoteMaxAggregateOutputType = {
+    id: string | null
+    visitorId: string | null
+    authorId: string | null
+    body: string | null
+    createdAt: Date | null
+  }
+
+  export type VisitorNoteCountAggregateOutputType = {
+    id: number
+    visitorId: number
+    authorId: number
+    body: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type VisitorNoteMinAggregateInputType = {
+    id?: true
+    visitorId?: true
+    authorId?: true
+    body?: true
+    createdAt?: true
+  }
+
+  export type VisitorNoteMaxAggregateInputType = {
+    id?: true
+    visitorId?: true
+    authorId?: true
+    body?: true
+    createdAt?: true
+  }
+
+  export type VisitorNoteCountAggregateInputType = {
+    id?: true
+    visitorId?: true
+    authorId?: true
+    body?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type VisitorNoteAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VisitorNote to aggregate.
+     */
+    where?: VisitorNoteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VisitorNotes to fetch.
+     */
+    orderBy?: VisitorNoteOrderByWithRelationInput | VisitorNoteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: VisitorNoteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VisitorNotes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VisitorNotes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned VisitorNotes
+    **/
+    _count?: true | VisitorNoteCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: VisitorNoteMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: VisitorNoteMaxAggregateInputType
+  }
+
+  export type GetVisitorNoteAggregateType<T extends VisitorNoteAggregateArgs> = {
+        [P in keyof T & keyof AggregateVisitorNote]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateVisitorNote[P]>
+      : GetScalarType<T[P], AggregateVisitorNote[P]>
+  }
+
+
+
+
+  export type VisitorNoteGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VisitorNoteWhereInput
+    orderBy?: VisitorNoteOrderByWithAggregationInput | VisitorNoteOrderByWithAggregationInput[]
+    by: VisitorNoteScalarFieldEnum[] | VisitorNoteScalarFieldEnum
+    having?: VisitorNoteScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: VisitorNoteCountAggregateInputType | true
+    _min?: VisitorNoteMinAggregateInputType
+    _max?: VisitorNoteMaxAggregateInputType
+  }
+
+  export type VisitorNoteGroupByOutputType = {
+    id: string
+    visitorId: string
+    authorId: string
+    body: string
+    createdAt: Date
+    _count: VisitorNoteCountAggregateOutputType | null
+    _min: VisitorNoteMinAggregateOutputType | null
+    _max: VisitorNoteMaxAggregateOutputType | null
+  }
+
+  type GetVisitorNoteGroupByPayload<T extends VisitorNoteGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<VisitorNoteGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof VisitorNoteGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], VisitorNoteGroupByOutputType[P]>
+            : GetScalarType<T[P], VisitorNoteGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type VisitorNoteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    visitorId?: boolean
+    authorId?: boolean
+    body?: boolean
+    createdAt?: boolean
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+    author?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["visitorNote"]>
+
+  export type VisitorNoteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    visitorId?: boolean
+    authorId?: boolean
+    body?: boolean
+    createdAt?: boolean
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+    author?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["visitorNote"]>
+
+  export type VisitorNoteSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    visitorId?: boolean
+    authorId?: boolean
+    body?: boolean
+    createdAt?: boolean
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+    author?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["visitorNote"]>
+
+  export type VisitorNoteSelectScalar = {
+    id?: boolean
+    visitorId?: boolean
+    authorId?: boolean
+    body?: boolean
+    createdAt?: boolean
+  }
+
+  export type VisitorNoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "visitorId" | "authorId" | "body" | "createdAt", ExtArgs["result"]["visitorNote"]>
+  export type VisitorNoteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+    author?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type VisitorNoteIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+    author?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type VisitorNoteIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    visitor?: boolean | UserDefaultArgs<ExtArgs>
+    author?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $VisitorNotePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "VisitorNote"
+    objects: {
+      visitor: Prisma.$UserPayload<ExtArgs>
+      author: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      visitorId: string
+      authorId: string
+      body: string
+      createdAt: Date
+    }, ExtArgs["result"]["visitorNote"]>
+    composites: {}
+  }
+
+  type VisitorNoteGetPayload<S extends boolean | null | undefined | VisitorNoteDefaultArgs> = $Result.GetResult<Prisma.$VisitorNotePayload, S>
+
+  type VisitorNoteCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<VisitorNoteFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: VisitorNoteCountAggregateInputType | true
+    }
+
+  export interface VisitorNoteDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['VisitorNote'], meta: { name: 'VisitorNote' } }
+    /**
+     * Find zero or one VisitorNote that matches the filter.
+     * @param {VisitorNoteFindUniqueArgs} args - Arguments to find a VisitorNote
+     * @example
+     * // Get one VisitorNote
+     * const visitorNote = await prisma.visitorNote.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends VisitorNoteFindUniqueArgs>(args: SelectSubset<T, VisitorNoteFindUniqueArgs<ExtArgs>>): Prisma__VisitorNoteClient<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one VisitorNote that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {VisitorNoteFindUniqueOrThrowArgs} args - Arguments to find a VisitorNote
+     * @example
+     * // Get one VisitorNote
+     * const visitorNote = await prisma.visitorNote.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends VisitorNoteFindUniqueOrThrowArgs>(args: SelectSubset<T, VisitorNoteFindUniqueOrThrowArgs<ExtArgs>>): Prisma__VisitorNoteClient<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VisitorNote that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorNoteFindFirstArgs} args - Arguments to find a VisitorNote
+     * @example
+     * // Get one VisitorNote
+     * const visitorNote = await prisma.visitorNote.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends VisitorNoteFindFirstArgs>(args?: SelectSubset<T, VisitorNoteFindFirstArgs<ExtArgs>>): Prisma__VisitorNoteClient<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VisitorNote that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorNoteFindFirstOrThrowArgs} args - Arguments to find a VisitorNote
+     * @example
+     * // Get one VisitorNote
+     * const visitorNote = await prisma.visitorNote.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends VisitorNoteFindFirstOrThrowArgs>(args?: SelectSubset<T, VisitorNoteFindFirstOrThrowArgs<ExtArgs>>): Prisma__VisitorNoteClient<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more VisitorNotes that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorNoteFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all VisitorNotes
+     * const visitorNotes = await prisma.visitorNote.findMany()
+     * 
+     * // Get first 10 VisitorNotes
+     * const visitorNotes = await prisma.visitorNote.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const visitorNoteWithIdOnly = await prisma.visitorNote.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends VisitorNoteFindManyArgs>(args?: SelectSubset<T, VisitorNoteFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a VisitorNote.
+     * @param {VisitorNoteCreateArgs} args - Arguments to create a VisitorNote.
+     * @example
+     * // Create one VisitorNote
+     * const VisitorNote = await prisma.visitorNote.create({
+     *   data: {
+     *     // ... data to create a VisitorNote
+     *   }
+     * })
+     * 
+     */
+    create<T extends VisitorNoteCreateArgs>(args: SelectSubset<T, VisitorNoteCreateArgs<ExtArgs>>): Prisma__VisitorNoteClient<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many VisitorNotes.
+     * @param {VisitorNoteCreateManyArgs} args - Arguments to create many VisitorNotes.
+     * @example
+     * // Create many VisitorNotes
+     * const visitorNote = await prisma.visitorNote.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends VisitorNoteCreateManyArgs>(args?: SelectSubset<T, VisitorNoteCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many VisitorNotes and returns the data saved in the database.
+     * @param {VisitorNoteCreateManyAndReturnArgs} args - Arguments to create many VisitorNotes.
+     * @example
+     * // Create many VisitorNotes
+     * const visitorNote = await prisma.visitorNote.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many VisitorNotes and only return the `id`
+     * const visitorNoteWithIdOnly = await prisma.visitorNote.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends VisitorNoteCreateManyAndReturnArgs>(args?: SelectSubset<T, VisitorNoteCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a VisitorNote.
+     * @param {VisitorNoteDeleteArgs} args - Arguments to delete one VisitorNote.
+     * @example
+     * // Delete one VisitorNote
+     * const VisitorNote = await prisma.visitorNote.delete({
+     *   where: {
+     *     // ... filter to delete one VisitorNote
+     *   }
+     * })
+     * 
+     */
+    delete<T extends VisitorNoteDeleteArgs>(args: SelectSubset<T, VisitorNoteDeleteArgs<ExtArgs>>): Prisma__VisitorNoteClient<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one VisitorNote.
+     * @param {VisitorNoteUpdateArgs} args - Arguments to update one VisitorNote.
+     * @example
+     * // Update one VisitorNote
+     * const visitorNote = await prisma.visitorNote.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends VisitorNoteUpdateArgs>(args: SelectSubset<T, VisitorNoteUpdateArgs<ExtArgs>>): Prisma__VisitorNoteClient<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more VisitorNotes.
+     * @param {VisitorNoteDeleteManyArgs} args - Arguments to filter VisitorNotes to delete.
+     * @example
+     * // Delete a few VisitorNotes
+     * const { count } = await prisma.visitorNote.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends VisitorNoteDeleteManyArgs>(args?: SelectSubset<T, VisitorNoteDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VisitorNotes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorNoteUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many VisitorNotes
+     * const visitorNote = await prisma.visitorNote.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends VisitorNoteUpdateManyArgs>(args: SelectSubset<T, VisitorNoteUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VisitorNotes and returns the data updated in the database.
+     * @param {VisitorNoteUpdateManyAndReturnArgs} args - Arguments to update many VisitorNotes.
+     * @example
+     * // Update many VisitorNotes
+     * const visitorNote = await prisma.visitorNote.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more VisitorNotes and only return the `id`
+     * const visitorNoteWithIdOnly = await prisma.visitorNote.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends VisitorNoteUpdateManyAndReturnArgs>(args: SelectSubset<T, VisitorNoteUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one VisitorNote.
+     * @param {VisitorNoteUpsertArgs} args - Arguments to update or create a VisitorNote.
+     * @example
+     * // Update or create a VisitorNote
+     * const visitorNote = await prisma.visitorNote.upsert({
+     *   create: {
+     *     // ... data to create a VisitorNote
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the VisitorNote we want to update
+     *   }
+     * })
+     */
+    upsert<T extends VisitorNoteUpsertArgs>(args: SelectSubset<T, VisitorNoteUpsertArgs<ExtArgs>>): Prisma__VisitorNoteClient<$Result.GetResult<Prisma.$VisitorNotePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of VisitorNotes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorNoteCountArgs} args - Arguments to filter VisitorNotes to count.
+     * @example
+     * // Count the number of VisitorNotes
+     * const count = await prisma.visitorNote.count({
+     *   where: {
+     *     // ... the filter for the VisitorNotes we want to count
+     *   }
+     * })
+    **/
+    count<T extends VisitorNoteCountArgs>(
+      args?: Subset<T, VisitorNoteCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], VisitorNoteCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a VisitorNote.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorNoteAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends VisitorNoteAggregateArgs>(args: Subset<T, VisitorNoteAggregateArgs>): Prisma.PrismaPromise<GetVisitorNoteAggregateType<T>>
+
+    /**
+     * Group by VisitorNote.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VisitorNoteGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends VisitorNoteGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: VisitorNoteGroupByArgs['orderBy'] }
+        : { orderBy?: VisitorNoteGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, VisitorNoteGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVisitorNoteGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the VisitorNote model
+   */
+  readonly fields: VisitorNoteFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for VisitorNote.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__VisitorNoteClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    visitor<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    author<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the VisitorNote model
+   */
+  interface VisitorNoteFieldRefs {
+    readonly id: FieldRef<"VisitorNote", 'String'>
+    readonly visitorId: FieldRef<"VisitorNote", 'String'>
+    readonly authorId: FieldRef<"VisitorNote", 'String'>
+    readonly body: FieldRef<"VisitorNote", 'String'>
+    readonly createdAt: FieldRef<"VisitorNote", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * VisitorNote findUnique
+   */
+  export type VisitorNoteFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorNote to fetch.
+     */
+    where: VisitorNoteWhereUniqueInput
+  }
+
+  /**
+   * VisitorNote findUniqueOrThrow
+   */
+  export type VisitorNoteFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorNote to fetch.
+     */
+    where: VisitorNoteWhereUniqueInput
+  }
+
+  /**
+   * VisitorNote findFirst
+   */
+  export type VisitorNoteFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorNote to fetch.
+     */
+    where?: VisitorNoteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VisitorNotes to fetch.
+     */
+    orderBy?: VisitorNoteOrderByWithRelationInput | VisitorNoteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VisitorNotes.
+     */
+    cursor?: VisitorNoteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VisitorNotes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VisitorNotes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VisitorNotes.
+     */
+    distinct?: VisitorNoteScalarFieldEnum | VisitorNoteScalarFieldEnum[]
+  }
+
+  /**
+   * VisitorNote findFirstOrThrow
+   */
+  export type VisitorNoteFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorNote to fetch.
+     */
+    where?: VisitorNoteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VisitorNotes to fetch.
+     */
+    orderBy?: VisitorNoteOrderByWithRelationInput | VisitorNoteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VisitorNotes.
+     */
+    cursor?: VisitorNoteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VisitorNotes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VisitorNotes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VisitorNotes.
+     */
+    distinct?: VisitorNoteScalarFieldEnum | VisitorNoteScalarFieldEnum[]
+  }
+
+  /**
+   * VisitorNote findMany
+   */
+  export type VisitorNoteFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    /**
+     * Filter, which VisitorNotes to fetch.
+     */
+    where?: VisitorNoteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VisitorNotes to fetch.
+     */
+    orderBy?: VisitorNoteOrderByWithRelationInput | VisitorNoteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing VisitorNotes.
+     */
+    cursor?: VisitorNoteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VisitorNotes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VisitorNotes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VisitorNotes.
+     */
+    distinct?: VisitorNoteScalarFieldEnum | VisitorNoteScalarFieldEnum[]
+  }
+
+  /**
+   * VisitorNote create
+   */
+  export type VisitorNoteCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    /**
+     * The data needed to create a VisitorNote.
+     */
+    data: XOR<VisitorNoteCreateInput, VisitorNoteUncheckedCreateInput>
+  }
+
+  /**
+   * VisitorNote createMany
+   */
+  export type VisitorNoteCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many VisitorNotes.
+     */
+    data: VisitorNoteCreateManyInput | VisitorNoteCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * VisitorNote createManyAndReturn
+   */
+  export type VisitorNoteCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * The data used to create many VisitorNotes.
+     */
+    data: VisitorNoteCreateManyInput | VisitorNoteCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * VisitorNote update
+   */
+  export type VisitorNoteUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    /**
+     * The data needed to update a VisitorNote.
+     */
+    data: XOR<VisitorNoteUpdateInput, VisitorNoteUncheckedUpdateInput>
+    /**
+     * Choose, which VisitorNote to update.
+     */
+    where: VisitorNoteWhereUniqueInput
+  }
+
+  /**
+   * VisitorNote updateMany
+   */
+  export type VisitorNoteUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update VisitorNotes.
+     */
+    data: XOR<VisitorNoteUpdateManyMutationInput, VisitorNoteUncheckedUpdateManyInput>
+    /**
+     * Filter which VisitorNotes to update
+     */
+    where?: VisitorNoteWhereInput
+    /**
+     * Limit how many VisitorNotes to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * VisitorNote updateManyAndReturn
+   */
+  export type VisitorNoteUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * The data used to update VisitorNotes.
+     */
+    data: XOR<VisitorNoteUpdateManyMutationInput, VisitorNoteUncheckedUpdateManyInput>
+    /**
+     * Filter which VisitorNotes to update
+     */
+    where?: VisitorNoteWhereInput
+    /**
+     * Limit how many VisitorNotes to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * VisitorNote upsert
+   */
+  export type VisitorNoteUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    /**
+     * The filter to search for the VisitorNote to update in case it exists.
+     */
+    where: VisitorNoteWhereUniqueInput
+    /**
+     * In case the VisitorNote found by the `where` argument doesn't exist, create a new VisitorNote with this data.
+     */
+    create: XOR<VisitorNoteCreateInput, VisitorNoteUncheckedCreateInput>
+    /**
+     * In case the VisitorNote was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<VisitorNoteUpdateInput, VisitorNoteUncheckedUpdateInput>
+  }
+
+  /**
+   * VisitorNote delete
+   */
+  export type VisitorNoteDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+    /**
+     * Filter which VisitorNote to delete.
+     */
+    where: VisitorNoteWhereUniqueInput
+  }
+
+  /**
+   * VisitorNote deleteMany
+   */
+  export type VisitorNoteDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VisitorNotes to delete
+     */
+    where?: VisitorNoteWhereInput
+    /**
+     * Limit how many VisitorNotes to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * VisitorNote without action
+   */
+  export type VisitorNoteDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VisitorNote
+     */
+    select?: VisitorNoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VisitorNote
+     */
+    omit?: VisitorNoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VisitorNoteInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -15406,6 +17977,9 @@ export namespace Prisma {
     isGuest: 'isGuest',
     contactEmail: 'contactEmail',
     widgetContext: 'widgetContext',
+    visitorAssignedToId: 'visitorAssignedToId',
+    visitorStatus: 'visitorStatus',
+    visitorTags: 'visitorTags',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -15567,6 +18141,31 @@ export namespace Prisma {
   };
 
   export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
+
+
+  export const VisitorEventScalarFieldEnum: {
+    id: 'id',
+    visitorId: 'visitorId',
+    type: 'type',
+    pageUrl: 'pageUrl',
+    pageTitle: 'pageTitle',
+    metadata: 'metadata',
+    occurredAt: 'occurredAt',
+    createdAt: 'createdAt'
+  };
+
+  export type VisitorEventScalarFieldEnum = (typeof VisitorEventScalarFieldEnum)[keyof typeof VisitorEventScalarFieldEnum]
+
+
+  export const VisitorNoteScalarFieldEnum: {
+    id: 'id',
+    visitorId: 'visitorId',
+    authorId: 'authorId',
+    body: 'body',
+    createdAt: 'createdAt'
+  };
+
+  export type VisitorNoteScalarFieldEnum = (typeof VisitorNoteScalarFieldEnum)[keyof typeof VisitorNoteScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -15734,8 +18333,13 @@ export namespace Prisma {
     isGuest?: BoolFilter<"User"> | boolean
     contactEmail?: StringNullableFilter<"User"> | string | null
     widgetContext?: JsonNullableFilter<"User">
+    visitorAssignedToId?: StringNullableFilter<"User"> | string | null
+    visitorStatus?: StringFilter<"User"> | string
+    visitorTags?: JsonNullableFilter<"User">
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    visitorAssignedTo?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    assignedVisitors?: UserListRelationFilter
     sentMessages?: MessageListRelationFilter
     receivedMessages?: MessageListRelationFilter
     groupMemberships?: GroupMemberListRelationFilter
@@ -15747,6 +18351,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipListRelationFilter
     conversationsAsA?: ConversationListRelationFilter
     conversationsAsB?: ConversationListRelationFilter
+    visitorEvents?: VisitorEventListRelationFilter
+    visitorNotes?: VisitorNoteListRelationFilter
+    authoredVisitorNotes?: VisitorNoteListRelationFilter
     callsMade?: CallListRelationFilter
     callsReceived?: CallListRelationFilter
   }
@@ -15787,8 +18394,13 @@ export namespace Prisma {
     isGuest?: SortOrder
     contactEmail?: SortOrderInput | SortOrder
     widgetContext?: SortOrderInput | SortOrder
+    visitorAssignedToId?: SortOrderInput | SortOrder
+    visitorStatus?: SortOrder
+    visitorTags?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    visitorAssignedTo?: UserOrderByWithRelationInput
+    assignedVisitors?: UserOrderByRelationAggregateInput
     sentMessages?: MessageOrderByRelationAggregateInput
     receivedMessages?: MessageOrderByRelationAggregateInput
     groupMemberships?: GroupMemberOrderByRelationAggregateInput
@@ -15800,6 +18412,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipOrderByRelationAggregateInput
     conversationsAsA?: ConversationOrderByRelationAggregateInput
     conversationsAsB?: ConversationOrderByRelationAggregateInput
+    visitorEvents?: VisitorEventOrderByRelationAggregateInput
+    visitorNotes?: VisitorNoteOrderByRelationAggregateInput
+    authoredVisitorNotes?: VisitorNoteOrderByRelationAggregateInput
     callsMade?: CallOrderByRelationAggregateInput
     callsReceived?: CallOrderByRelationAggregateInput
   }
@@ -15843,8 +18458,13 @@ export namespace Prisma {
     isGuest?: BoolFilter<"User"> | boolean
     contactEmail?: StringNullableFilter<"User"> | string | null
     widgetContext?: JsonNullableFilter<"User">
+    visitorAssignedToId?: StringNullableFilter<"User"> | string | null
+    visitorStatus?: StringFilter<"User"> | string
+    visitorTags?: JsonNullableFilter<"User">
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    visitorAssignedTo?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    assignedVisitors?: UserListRelationFilter
     sentMessages?: MessageListRelationFilter
     receivedMessages?: MessageListRelationFilter
     groupMemberships?: GroupMemberListRelationFilter
@@ -15856,6 +18476,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipListRelationFilter
     conversationsAsA?: ConversationListRelationFilter
     conversationsAsB?: ConversationListRelationFilter
+    visitorEvents?: VisitorEventListRelationFilter
+    visitorNotes?: VisitorNoteListRelationFilter
+    authoredVisitorNotes?: VisitorNoteListRelationFilter
     callsMade?: CallListRelationFilter
     callsReceived?: CallListRelationFilter
   }, "id" | "email" | "username">
@@ -15896,6 +18519,9 @@ export namespace Prisma {
     isGuest?: SortOrder
     contactEmail?: SortOrderInput | SortOrder
     widgetContext?: SortOrderInput | SortOrder
+    visitorAssignedToId?: SortOrderInput | SortOrder
+    visitorStatus?: SortOrder
+    visitorTags?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: UserCountOrderByAggregateInput
@@ -15942,6 +18568,9 @@ export namespace Prisma {
     isGuest?: BoolWithAggregatesFilter<"User"> | boolean
     contactEmail?: StringNullableWithAggregatesFilter<"User"> | string | null
     widgetContext?: JsonNullableWithAggregatesFilter<"User">
+    visitorAssignedToId?: StringNullableWithAggregatesFilter<"User"> | string | null
+    visitorStatus?: StringWithAggregatesFilter<"User"> | string
+    visitorTags?: JsonNullableWithAggregatesFilter<"User">
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
   }
@@ -16773,6 +19402,134 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Friendship"> | Date | string
   }
 
+  export type VisitorEventWhereInput = {
+    AND?: VisitorEventWhereInput | VisitorEventWhereInput[]
+    OR?: VisitorEventWhereInput[]
+    NOT?: VisitorEventWhereInput | VisitorEventWhereInput[]
+    id?: StringFilter<"VisitorEvent"> | string
+    visitorId?: StringFilter<"VisitorEvent"> | string
+    type?: StringFilter<"VisitorEvent"> | string
+    pageUrl?: StringNullableFilter<"VisitorEvent"> | string | null
+    pageTitle?: StringNullableFilter<"VisitorEvent"> | string | null
+    metadata?: JsonNullableFilter<"VisitorEvent">
+    occurredAt?: DateTimeFilter<"VisitorEvent"> | Date | string
+    createdAt?: DateTimeFilter<"VisitorEvent"> | Date | string
+    visitor?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type VisitorEventOrderByWithRelationInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    type?: SortOrder
+    pageUrl?: SortOrderInput | SortOrder
+    pageTitle?: SortOrderInput | SortOrder
+    metadata?: SortOrderInput | SortOrder
+    occurredAt?: SortOrder
+    createdAt?: SortOrder
+    visitor?: UserOrderByWithRelationInput
+  }
+
+  export type VisitorEventWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: VisitorEventWhereInput | VisitorEventWhereInput[]
+    OR?: VisitorEventWhereInput[]
+    NOT?: VisitorEventWhereInput | VisitorEventWhereInput[]
+    visitorId?: StringFilter<"VisitorEvent"> | string
+    type?: StringFilter<"VisitorEvent"> | string
+    pageUrl?: StringNullableFilter<"VisitorEvent"> | string | null
+    pageTitle?: StringNullableFilter<"VisitorEvent"> | string | null
+    metadata?: JsonNullableFilter<"VisitorEvent">
+    occurredAt?: DateTimeFilter<"VisitorEvent"> | Date | string
+    createdAt?: DateTimeFilter<"VisitorEvent"> | Date | string
+    visitor?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type VisitorEventOrderByWithAggregationInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    type?: SortOrder
+    pageUrl?: SortOrderInput | SortOrder
+    pageTitle?: SortOrderInput | SortOrder
+    metadata?: SortOrderInput | SortOrder
+    occurredAt?: SortOrder
+    createdAt?: SortOrder
+    _count?: VisitorEventCountOrderByAggregateInput
+    _max?: VisitorEventMaxOrderByAggregateInput
+    _min?: VisitorEventMinOrderByAggregateInput
+  }
+
+  export type VisitorEventScalarWhereWithAggregatesInput = {
+    AND?: VisitorEventScalarWhereWithAggregatesInput | VisitorEventScalarWhereWithAggregatesInput[]
+    OR?: VisitorEventScalarWhereWithAggregatesInput[]
+    NOT?: VisitorEventScalarWhereWithAggregatesInput | VisitorEventScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"VisitorEvent"> | string
+    visitorId?: StringWithAggregatesFilter<"VisitorEvent"> | string
+    type?: StringWithAggregatesFilter<"VisitorEvent"> | string
+    pageUrl?: StringNullableWithAggregatesFilter<"VisitorEvent"> | string | null
+    pageTitle?: StringNullableWithAggregatesFilter<"VisitorEvent"> | string | null
+    metadata?: JsonNullableWithAggregatesFilter<"VisitorEvent">
+    occurredAt?: DateTimeWithAggregatesFilter<"VisitorEvent"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"VisitorEvent"> | Date | string
+  }
+
+  export type VisitorNoteWhereInput = {
+    AND?: VisitorNoteWhereInput | VisitorNoteWhereInput[]
+    OR?: VisitorNoteWhereInput[]
+    NOT?: VisitorNoteWhereInput | VisitorNoteWhereInput[]
+    id?: StringFilter<"VisitorNote"> | string
+    visitorId?: StringFilter<"VisitorNote"> | string
+    authorId?: StringFilter<"VisitorNote"> | string
+    body?: StringFilter<"VisitorNote"> | string
+    createdAt?: DateTimeFilter<"VisitorNote"> | Date | string
+    visitor?: XOR<UserScalarRelationFilter, UserWhereInput>
+    author?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type VisitorNoteOrderByWithRelationInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    authorId?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+    visitor?: UserOrderByWithRelationInput
+    author?: UserOrderByWithRelationInput
+  }
+
+  export type VisitorNoteWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: VisitorNoteWhereInput | VisitorNoteWhereInput[]
+    OR?: VisitorNoteWhereInput[]
+    NOT?: VisitorNoteWhereInput | VisitorNoteWhereInput[]
+    visitorId?: StringFilter<"VisitorNote"> | string
+    authorId?: StringFilter<"VisitorNote"> | string
+    body?: StringFilter<"VisitorNote"> | string
+    createdAt?: DateTimeFilter<"VisitorNote"> | Date | string
+    visitor?: XOR<UserScalarRelationFilter, UserWhereInput>
+    author?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type VisitorNoteOrderByWithAggregationInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    authorId?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+    _count?: VisitorNoteCountOrderByAggregateInput
+    _max?: VisitorNoteMaxOrderByAggregateInput
+    _min?: VisitorNoteMinOrderByAggregateInput
+  }
+
+  export type VisitorNoteScalarWhereWithAggregatesInput = {
+    AND?: VisitorNoteScalarWhereWithAggregatesInput | VisitorNoteScalarWhereWithAggregatesInput[]
+    OR?: VisitorNoteScalarWhereWithAggregatesInput[]
+    NOT?: VisitorNoteScalarWhereWithAggregatesInput | VisitorNoteScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"VisitorNote"> | string
+    visitorId?: StringWithAggregatesFilter<"VisitorNote"> | string
+    authorId?: StringWithAggregatesFilter<"VisitorNote"> | string
+    body?: StringWithAggregatesFilter<"VisitorNote"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"VisitorNote"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email?: string | null
@@ -16809,8 +19566,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -16822,6 +19583,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -16862,8 +19626,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -16875,6 +19643,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -16915,8 +19686,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -16928,6 +19703,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -16968,8 +19746,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -16981,6 +19763,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -17021,6 +19806,9 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -17061,6 +19849,8 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17101,6 +19891,9 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -17986,6 +20779,136 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type VisitorEventCreateInput = {
+    id?: string
+    type: string
+    pageUrl?: string | null
+    pageTitle?: string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: Date | string
+    createdAt?: Date | string
+    visitor: UserCreateNestedOneWithoutVisitorEventsInput
+  }
+
+  export type VisitorEventUncheckedCreateInput = {
+    id?: string
+    visitorId: string
+    type: string
+    pageUrl?: string | null
+    pageTitle?: string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type VisitorEventUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    pageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    pageTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitor?: UserUpdateOneRequiredWithoutVisitorEventsNestedInput
+  }
+
+  export type VisitorEventUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    visitorId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    pageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    pageTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorEventCreateManyInput = {
+    id?: string
+    visitorId: string
+    type: string
+    pageUrl?: string | null
+    pageTitle?: string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type VisitorEventUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    pageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    pageTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorEventUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    visitorId?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    pageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    pageTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorNoteCreateInput = {
+    id?: string
+    body: string
+    createdAt?: Date | string
+    visitor: UserCreateNestedOneWithoutVisitorNotesInput
+    author: UserCreateNestedOneWithoutAuthoredVisitorNotesInput
+  }
+
+  export type VisitorNoteUncheckedCreateInput = {
+    id?: string
+    visitorId: string
+    authorId: string
+    body: string
+    createdAt?: Date | string
+  }
+
+  export type VisitorNoteUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitor?: UserUpdateOneRequiredWithoutVisitorNotesNestedInput
+    author?: UserUpdateOneRequiredWithoutAuthoredVisitorNotesNestedInput
+  }
+
+  export type VisitorNoteUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    visitorId?: StringFieldUpdateOperationsInput | string
+    authorId?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorNoteCreateManyInput = {
+    id?: string
+    visitorId: string
+    authorId: string
+    body: string
+    createdAt?: Date | string
+  }
+
+  export type VisitorNoteUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorNoteUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    visitorId?: StringFieldUpdateOperationsInput | string
+    authorId?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -18066,6 +20989,17 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
+  }
+
+  export type UserListRelationFilter = {
+    every?: UserWhereInput
+    some?: UserWhereInput
+    none?: UserWhereInput
+  }
+
   export type MessageListRelationFilter = {
     every?: MessageWhereInput
     some?: MessageWhereInput
@@ -18114,6 +21048,18 @@ export namespace Prisma {
     none?: ConversationWhereInput
   }
 
+  export type VisitorEventListRelationFilter = {
+    every?: VisitorEventWhereInput
+    some?: VisitorEventWhereInput
+    none?: VisitorEventWhereInput
+  }
+
+  export type VisitorNoteListRelationFilter = {
+    every?: VisitorNoteWhereInput
+    some?: VisitorNoteWhereInput
+    none?: VisitorNoteWhereInput
+  }
+
   export type CallListRelationFilter = {
     every?: CallWhereInput
     some?: CallWhereInput
@@ -18123,6 +21069,10 @@ export namespace Prisma {
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
+  }
+
+  export type UserOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type MessageOrderByRelationAggregateInput = {
@@ -18154,6 +21104,14 @@ export namespace Prisma {
   }
 
   export type ConversationOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type VisitorEventOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type VisitorNoteOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -18197,6 +21155,9 @@ export namespace Prisma {
     isGuest?: SortOrder
     contactEmail?: SortOrder
     widgetContext?: SortOrder
+    visitorAssignedToId?: SortOrder
+    visitorStatus?: SortOrder
+    visitorTags?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18236,6 +21197,8 @@ export namespace Prisma {
     isSupport?: SortOrder
     isGuest?: SortOrder
     contactEmail?: SortOrder
+    visitorAssignedToId?: SortOrder
+    visitorStatus?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18275,6 +21238,8 @@ export namespace Prisma {
     isSupport?: SortOrder
     isGuest?: SortOrder
     contactEmail?: SortOrder
+    visitorAssignedToId?: SortOrder
+    visitorStatus?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -18882,6 +21847,74 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type VisitorEventCountOrderByAggregateInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    type?: SortOrder
+    pageUrl?: SortOrder
+    pageTitle?: SortOrder
+    metadata?: SortOrder
+    occurredAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type VisitorEventMaxOrderByAggregateInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    type?: SortOrder
+    pageUrl?: SortOrder
+    pageTitle?: SortOrder
+    occurredAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type VisitorEventMinOrderByAggregateInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    type?: SortOrder
+    pageUrl?: SortOrder
+    pageTitle?: SortOrder
+    occurredAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type VisitorNoteCountOrderByAggregateInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    authorId?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type VisitorNoteMaxOrderByAggregateInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    authorId?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type VisitorNoteMinOrderByAggregateInput = {
+    id?: SortOrder
+    visitorId?: SortOrder
+    authorId?: SortOrder
+    body?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UserCreateNestedOneWithoutAssignedVisitorsInput = {
+    create?: XOR<UserCreateWithoutAssignedVisitorsInput, UserUncheckedCreateWithoutAssignedVisitorsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAssignedVisitorsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedManyWithoutVisitorAssignedToInput = {
+    create?: XOR<UserCreateWithoutVisitorAssignedToInput, UserUncheckedCreateWithoutVisitorAssignedToInput> | UserCreateWithoutVisitorAssignedToInput[] | UserUncheckedCreateWithoutVisitorAssignedToInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutVisitorAssignedToInput | UserCreateOrConnectWithoutVisitorAssignedToInput[]
+    createMany?: UserCreateManyVisitorAssignedToInputEnvelope
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+  }
+
   export type MessageCreateNestedManyWithoutSenderInput = {
     create?: XOR<MessageCreateWithoutSenderInput, MessageUncheckedCreateWithoutSenderInput> | MessageCreateWithoutSenderInput[] | MessageUncheckedCreateWithoutSenderInput[]
     connectOrCreate?: MessageCreateOrConnectWithoutSenderInput | MessageCreateOrConnectWithoutSenderInput[]
@@ -18959,6 +21992,27 @@ export namespace Prisma {
     connect?: ConversationWhereUniqueInput | ConversationWhereUniqueInput[]
   }
 
+  export type VisitorEventCreateNestedManyWithoutVisitorInput = {
+    create?: XOR<VisitorEventCreateWithoutVisitorInput, VisitorEventUncheckedCreateWithoutVisitorInput> | VisitorEventCreateWithoutVisitorInput[] | VisitorEventUncheckedCreateWithoutVisitorInput[]
+    connectOrCreate?: VisitorEventCreateOrConnectWithoutVisitorInput | VisitorEventCreateOrConnectWithoutVisitorInput[]
+    createMany?: VisitorEventCreateManyVisitorInputEnvelope
+    connect?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+  }
+
+  export type VisitorNoteCreateNestedManyWithoutVisitorInput = {
+    create?: XOR<VisitorNoteCreateWithoutVisitorInput, VisitorNoteUncheckedCreateWithoutVisitorInput> | VisitorNoteCreateWithoutVisitorInput[] | VisitorNoteUncheckedCreateWithoutVisitorInput[]
+    connectOrCreate?: VisitorNoteCreateOrConnectWithoutVisitorInput | VisitorNoteCreateOrConnectWithoutVisitorInput[]
+    createMany?: VisitorNoteCreateManyVisitorInputEnvelope
+    connect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+  }
+
+  export type VisitorNoteCreateNestedManyWithoutAuthorInput = {
+    create?: XOR<VisitorNoteCreateWithoutAuthorInput, VisitorNoteUncheckedCreateWithoutAuthorInput> | VisitorNoteCreateWithoutAuthorInput[] | VisitorNoteUncheckedCreateWithoutAuthorInput[]
+    connectOrCreate?: VisitorNoteCreateOrConnectWithoutAuthorInput | VisitorNoteCreateOrConnectWithoutAuthorInput[]
+    createMany?: VisitorNoteCreateManyAuthorInputEnvelope
+    connect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+  }
+
   export type CallCreateNestedManyWithoutCallerInput = {
     create?: XOR<CallCreateWithoutCallerInput, CallUncheckedCreateWithoutCallerInput> | CallCreateWithoutCallerInput[] | CallUncheckedCreateWithoutCallerInput[]
     connectOrCreate?: CallCreateOrConnectWithoutCallerInput | CallCreateOrConnectWithoutCallerInput[]
@@ -18971,6 +22025,13 @@ export namespace Prisma {
     connectOrCreate?: CallCreateOrConnectWithoutReceiverInput | CallCreateOrConnectWithoutReceiverInput[]
     createMany?: CallCreateManyReceiverInputEnvelope
     connect?: CallWhereUniqueInput | CallWhereUniqueInput[]
+  }
+
+  export type UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput = {
+    create?: XOR<UserCreateWithoutVisitorAssignedToInput, UserUncheckedCreateWithoutVisitorAssignedToInput> | UserCreateWithoutVisitorAssignedToInput[] | UserUncheckedCreateWithoutVisitorAssignedToInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutVisitorAssignedToInput | UserCreateOrConnectWithoutVisitorAssignedToInput[]
+    createMany?: UserCreateManyVisitorAssignedToInputEnvelope
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
   }
 
   export type MessageUncheckedCreateNestedManyWithoutSenderInput = {
@@ -19050,6 +22111,27 @@ export namespace Prisma {
     connect?: ConversationWhereUniqueInput | ConversationWhereUniqueInput[]
   }
 
+  export type VisitorEventUncheckedCreateNestedManyWithoutVisitorInput = {
+    create?: XOR<VisitorEventCreateWithoutVisitorInput, VisitorEventUncheckedCreateWithoutVisitorInput> | VisitorEventCreateWithoutVisitorInput[] | VisitorEventUncheckedCreateWithoutVisitorInput[]
+    connectOrCreate?: VisitorEventCreateOrConnectWithoutVisitorInput | VisitorEventCreateOrConnectWithoutVisitorInput[]
+    createMany?: VisitorEventCreateManyVisitorInputEnvelope
+    connect?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+  }
+
+  export type VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput = {
+    create?: XOR<VisitorNoteCreateWithoutVisitorInput, VisitorNoteUncheckedCreateWithoutVisitorInput> | VisitorNoteCreateWithoutVisitorInput[] | VisitorNoteUncheckedCreateWithoutVisitorInput[]
+    connectOrCreate?: VisitorNoteCreateOrConnectWithoutVisitorInput | VisitorNoteCreateOrConnectWithoutVisitorInput[]
+    createMany?: VisitorNoteCreateManyVisitorInputEnvelope
+    connect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+  }
+
+  export type VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput = {
+    create?: XOR<VisitorNoteCreateWithoutAuthorInput, VisitorNoteUncheckedCreateWithoutAuthorInput> | VisitorNoteCreateWithoutAuthorInput[] | VisitorNoteUncheckedCreateWithoutAuthorInput[]
+    connectOrCreate?: VisitorNoteCreateOrConnectWithoutAuthorInput | VisitorNoteCreateOrConnectWithoutAuthorInput[]
+    createMany?: VisitorNoteCreateManyAuthorInputEnvelope
+    connect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+  }
+
   export type CallUncheckedCreateNestedManyWithoutCallerInput = {
     create?: XOR<CallCreateWithoutCallerInput, CallUncheckedCreateWithoutCallerInput> | CallCreateWithoutCallerInput[] | CallUncheckedCreateWithoutCallerInput[]
     connectOrCreate?: CallCreateOrConnectWithoutCallerInput | CallCreateOrConnectWithoutCallerInput[]
@@ -19082,6 +22164,30 @@ export namespace Prisma {
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type UserUpdateOneWithoutAssignedVisitorsNestedInput = {
+    create?: XOR<UserCreateWithoutAssignedVisitorsInput, UserUncheckedCreateWithoutAssignedVisitorsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAssignedVisitorsInput
+    upsert?: UserUpsertWithoutAssignedVisitorsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAssignedVisitorsInput, UserUpdateWithoutAssignedVisitorsInput>, UserUncheckedUpdateWithoutAssignedVisitorsInput>
+  }
+
+  export type UserUpdateManyWithoutVisitorAssignedToNestedInput = {
+    create?: XOR<UserCreateWithoutVisitorAssignedToInput, UserUncheckedCreateWithoutVisitorAssignedToInput> | UserCreateWithoutVisitorAssignedToInput[] | UserUncheckedCreateWithoutVisitorAssignedToInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutVisitorAssignedToInput | UserCreateOrConnectWithoutVisitorAssignedToInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutVisitorAssignedToInput | UserUpsertWithWhereUniqueWithoutVisitorAssignedToInput[]
+    createMany?: UserCreateManyVisitorAssignedToInputEnvelope
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutVisitorAssignedToInput | UserUpdateWithWhereUniqueWithoutVisitorAssignedToInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutVisitorAssignedToInput | UserUpdateManyWithWhereWithoutVisitorAssignedToInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
   }
 
   export type MessageUpdateManyWithoutSenderNestedInput = {
@@ -19238,6 +22344,48 @@ export namespace Prisma {
     deleteMany?: ConversationScalarWhereInput | ConversationScalarWhereInput[]
   }
 
+  export type VisitorEventUpdateManyWithoutVisitorNestedInput = {
+    create?: XOR<VisitorEventCreateWithoutVisitorInput, VisitorEventUncheckedCreateWithoutVisitorInput> | VisitorEventCreateWithoutVisitorInput[] | VisitorEventUncheckedCreateWithoutVisitorInput[]
+    connectOrCreate?: VisitorEventCreateOrConnectWithoutVisitorInput | VisitorEventCreateOrConnectWithoutVisitorInput[]
+    upsert?: VisitorEventUpsertWithWhereUniqueWithoutVisitorInput | VisitorEventUpsertWithWhereUniqueWithoutVisitorInput[]
+    createMany?: VisitorEventCreateManyVisitorInputEnvelope
+    set?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+    disconnect?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+    delete?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+    connect?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+    update?: VisitorEventUpdateWithWhereUniqueWithoutVisitorInput | VisitorEventUpdateWithWhereUniqueWithoutVisitorInput[]
+    updateMany?: VisitorEventUpdateManyWithWhereWithoutVisitorInput | VisitorEventUpdateManyWithWhereWithoutVisitorInput[]
+    deleteMany?: VisitorEventScalarWhereInput | VisitorEventScalarWhereInput[]
+  }
+
+  export type VisitorNoteUpdateManyWithoutVisitorNestedInput = {
+    create?: XOR<VisitorNoteCreateWithoutVisitorInput, VisitorNoteUncheckedCreateWithoutVisitorInput> | VisitorNoteCreateWithoutVisitorInput[] | VisitorNoteUncheckedCreateWithoutVisitorInput[]
+    connectOrCreate?: VisitorNoteCreateOrConnectWithoutVisitorInput | VisitorNoteCreateOrConnectWithoutVisitorInput[]
+    upsert?: VisitorNoteUpsertWithWhereUniqueWithoutVisitorInput | VisitorNoteUpsertWithWhereUniqueWithoutVisitorInput[]
+    createMany?: VisitorNoteCreateManyVisitorInputEnvelope
+    set?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    disconnect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    delete?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    connect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    update?: VisitorNoteUpdateWithWhereUniqueWithoutVisitorInput | VisitorNoteUpdateWithWhereUniqueWithoutVisitorInput[]
+    updateMany?: VisitorNoteUpdateManyWithWhereWithoutVisitorInput | VisitorNoteUpdateManyWithWhereWithoutVisitorInput[]
+    deleteMany?: VisitorNoteScalarWhereInput | VisitorNoteScalarWhereInput[]
+  }
+
+  export type VisitorNoteUpdateManyWithoutAuthorNestedInput = {
+    create?: XOR<VisitorNoteCreateWithoutAuthorInput, VisitorNoteUncheckedCreateWithoutAuthorInput> | VisitorNoteCreateWithoutAuthorInput[] | VisitorNoteUncheckedCreateWithoutAuthorInput[]
+    connectOrCreate?: VisitorNoteCreateOrConnectWithoutAuthorInput | VisitorNoteCreateOrConnectWithoutAuthorInput[]
+    upsert?: VisitorNoteUpsertWithWhereUniqueWithoutAuthorInput | VisitorNoteUpsertWithWhereUniqueWithoutAuthorInput[]
+    createMany?: VisitorNoteCreateManyAuthorInputEnvelope
+    set?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    disconnect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    delete?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    connect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    update?: VisitorNoteUpdateWithWhereUniqueWithoutAuthorInput | VisitorNoteUpdateWithWhereUniqueWithoutAuthorInput[]
+    updateMany?: VisitorNoteUpdateManyWithWhereWithoutAuthorInput | VisitorNoteUpdateManyWithWhereWithoutAuthorInput[]
+    deleteMany?: VisitorNoteScalarWhereInput | VisitorNoteScalarWhereInput[]
+  }
+
   export type CallUpdateManyWithoutCallerNestedInput = {
     create?: XOR<CallCreateWithoutCallerInput, CallUncheckedCreateWithoutCallerInput> | CallCreateWithoutCallerInput[] | CallUncheckedCreateWithoutCallerInput[]
     connectOrCreate?: CallCreateOrConnectWithoutCallerInput | CallCreateOrConnectWithoutCallerInput[]
@@ -19264,6 +22412,20 @@ export namespace Prisma {
     update?: CallUpdateWithWhereUniqueWithoutReceiverInput | CallUpdateWithWhereUniqueWithoutReceiverInput[]
     updateMany?: CallUpdateManyWithWhereWithoutReceiverInput | CallUpdateManyWithWhereWithoutReceiverInput[]
     deleteMany?: CallScalarWhereInput | CallScalarWhereInput[]
+  }
+
+  export type UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput = {
+    create?: XOR<UserCreateWithoutVisitorAssignedToInput, UserUncheckedCreateWithoutVisitorAssignedToInput> | UserCreateWithoutVisitorAssignedToInput[] | UserUncheckedCreateWithoutVisitorAssignedToInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutVisitorAssignedToInput | UserCreateOrConnectWithoutVisitorAssignedToInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutVisitorAssignedToInput | UserUpsertWithWhereUniqueWithoutVisitorAssignedToInput[]
+    createMany?: UserCreateManyVisitorAssignedToInputEnvelope
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutVisitorAssignedToInput | UserUpdateWithWhereUniqueWithoutVisitorAssignedToInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutVisitorAssignedToInput | UserUpdateManyWithWhereWithoutVisitorAssignedToInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
   }
 
   export type MessageUncheckedUpdateManyWithoutSenderNestedInput = {
@@ -19418,6 +22580,48 @@ export namespace Prisma {
     update?: ConversationUpdateWithWhereUniqueWithoutUserBInput | ConversationUpdateWithWhereUniqueWithoutUserBInput[]
     updateMany?: ConversationUpdateManyWithWhereWithoutUserBInput | ConversationUpdateManyWithWhereWithoutUserBInput[]
     deleteMany?: ConversationScalarWhereInput | ConversationScalarWhereInput[]
+  }
+
+  export type VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput = {
+    create?: XOR<VisitorEventCreateWithoutVisitorInput, VisitorEventUncheckedCreateWithoutVisitorInput> | VisitorEventCreateWithoutVisitorInput[] | VisitorEventUncheckedCreateWithoutVisitorInput[]
+    connectOrCreate?: VisitorEventCreateOrConnectWithoutVisitorInput | VisitorEventCreateOrConnectWithoutVisitorInput[]
+    upsert?: VisitorEventUpsertWithWhereUniqueWithoutVisitorInput | VisitorEventUpsertWithWhereUniqueWithoutVisitorInput[]
+    createMany?: VisitorEventCreateManyVisitorInputEnvelope
+    set?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+    disconnect?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+    delete?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+    connect?: VisitorEventWhereUniqueInput | VisitorEventWhereUniqueInput[]
+    update?: VisitorEventUpdateWithWhereUniqueWithoutVisitorInput | VisitorEventUpdateWithWhereUniqueWithoutVisitorInput[]
+    updateMany?: VisitorEventUpdateManyWithWhereWithoutVisitorInput | VisitorEventUpdateManyWithWhereWithoutVisitorInput[]
+    deleteMany?: VisitorEventScalarWhereInput | VisitorEventScalarWhereInput[]
+  }
+
+  export type VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput = {
+    create?: XOR<VisitorNoteCreateWithoutVisitorInput, VisitorNoteUncheckedCreateWithoutVisitorInput> | VisitorNoteCreateWithoutVisitorInput[] | VisitorNoteUncheckedCreateWithoutVisitorInput[]
+    connectOrCreate?: VisitorNoteCreateOrConnectWithoutVisitorInput | VisitorNoteCreateOrConnectWithoutVisitorInput[]
+    upsert?: VisitorNoteUpsertWithWhereUniqueWithoutVisitorInput | VisitorNoteUpsertWithWhereUniqueWithoutVisitorInput[]
+    createMany?: VisitorNoteCreateManyVisitorInputEnvelope
+    set?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    disconnect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    delete?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    connect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    update?: VisitorNoteUpdateWithWhereUniqueWithoutVisitorInput | VisitorNoteUpdateWithWhereUniqueWithoutVisitorInput[]
+    updateMany?: VisitorNoteUpdateManyWithWhereWithoutVisitorInput | VisitorNoteUpdateManyWithWhereWithoutVisitorInput[]
+    deleteMany?: VisitorNoteScalarWhereInput | VisitorNoteScalarWhereInput[]
+  }
+
+  export type VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput = {
+    create?: XOR<VisitorNoteCreateWithoutAuthorInput, VisitorNoteUncheckedCreateWithoutAuthorInput> | VisitorNoteCreateWithoutAuthorInput[] | VisitorNoteUncheckedCreateWithoutAuthorInput[]
+    connectOrCreate?: VisitorNoteCreateOrConnectWithoutAuthorInput | VisitorNoteCreateOrConnectWithoutAuthorInput[]
+    upsert?: VisitorNoteUpsertWithWhereUniqueWithoutAuthorInput | VisitorNoteUpsertWithWhereUniqueWithoutAuthorInput[]
+    createMany?: VisitorNoteCreateManyAuthorInputEnvelope
+    set?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    disconnect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    delete?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    connect?: VisitorNoteWhereUniqueInput | VisitorNoteWhereUniqueInput[]
+    update?: VisitorNoteUpdateWithWhereUniqueWithoutAuthorInput | VisitorNoteUpdateWithWhereUniqueWithoutAuthorInput[]
+    updateMany?: VisitorNoteUpdateManyWithWhereWithoutAuthorInput | VisitorNoteUpdateManyWithWhereWithoutAuthorInput[]
+    deleteMany?: VisitorNoteScalarWhereInput | VisitorNoteScalarWhereInput[]
   }
 
   export type CallUncheckedUpdateManyWithoutCallerNestedInput = {
@@ -19870,6 +23074,48 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutFriendRequestsRcvdInput, UserUpdateWithoutFriendRequestsRcvdInput>, UserUncheckedUpdateWithoutFriendRequestsRcvdInput>
   }
 
+  export type UserCreateNestedOneWithoutVisitorEventsInput = {
+    create?: XOR<UserCreateWithoutVisitorEventsInput, UserUncheckedCreateWithoutVisitorEventsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVisitorEventsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutVisitorEventsNestedInput = {
+    create?: XOR<UserCreateWithoutVisitorEventsInput, UserUncheckedCreateWithoutVisitorEventsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVisitorEventsInput
+    upsert?: UserUpsertWithoutVisitorEventsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutVisitorEventsInput, UserUpdateWithoutVisitorEventsInput>, UserUncheckedUpdateWithoutVisitorEventsInput>
+  }
+
+  export type UserCreateNestedOneWithoutVisitorNotesInput = {
+    create?: XOR<UserCreateWithoutVisitorNotesInput, UserUncheckedCreateWithoutVisitorNotesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVisitorNotesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutAuthoredVisitorNotesInput = {
+    create?: XOR<UserCreateWithoutAuthoredVisitorNotesInput, UserUncheckedCreateWithoutAuthoredVisitorNotesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAuthoredVisitorNotesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutVisitorNotesNestedInput = {
+    create?: XOR<UserCreateWithoutVisitorNotesInput, UserUncheckedCreateWithoutVisitorNotesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVisitorNotesInput
+    upsert?: UserUpsertWithoutVisitorNotesInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutVisitorNotesInput, UserUpdateWithoutVisitorNotesInput>, UserUncheckedUpdateWithoutVisitorNotesInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutAuthoredVisitorNotesNestedInput = {
+    create?: XOR<UserCreateWithoutAuthoredVisitorNotesInput, UserUncheckedCreateWithoutAuthoredVisitorNotesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutAuthoredVisitorNotesInput
+    upsert?: UserUpsertWithoutAuthoredVisitorNotesInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAuthoredVisitorNotesInput, UserUpdateWithoutAuthoredVisitorNotesInput>, UserUncheckedUpdateWithoutAuthoredVisitorNotesInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -20081,6 +23327,257 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type UserCreateWithoutAssignedVisitorsInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    sentMessages?: MessageCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
+    callsMade?: CallCreateNestedManyWithoutCallerInput
+    callsReceived?: CallCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserUncheckedCreateWithoutAssignedVisitorsInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupUncheckedCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageUncheckedCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionUncheckedCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryUncheckedCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipUncheckedCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
+    callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserCreateOrConnectWithoutAssignedVisitorsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutAssignedVisitorsInput, UserUncheckedCreateWithoutAssignedVisitorsInput>
+  }
+
+  export type UserCreateWithoutVisitorAssignedToInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
+    sentMessages?: MessageCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
+    callsMade?: CallCreateNestedManyWithoutCallerInput
+    callsReceived?: CallCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserUncheckedCreateWithoutVisitorAssignedToInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
+    sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupUncheckedCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageUncheckedCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionUncheckedCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryUncheckedCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipUncheckedCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
+    callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserCreateOrConnectWithoutVisitorAssignedToInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutVisitorAssignedToInput, UserUncheckedCreateWithoutVisitorAssignedToInput>
+  }
+
+  export type UserCreateManyVisitorAssignedToInputEnvelope = {
+    data: UserCreateManyVisitorAssignedToInput | UserCreateManyVisitorAssignedToInput[]
+    skipDuplicates?: boolean
   }
 
   export type MessageCreateWithoutSenderInput = {
@@ -20493,6 +23990,84 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type VisitorEventCreateWithoutVisitorInput = {
+    id?: string
+    type: string
+    pageUrl?: string | null
+    pageTitle?: string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type VisitorEventUncheckedCreateWithoutVisitorInput = {
+    id?: string
+    type: string
+    pageUrl?: string | null
+    pageTitle?: string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type VisitorEventCreateOrConnectWithoutVisitorInput = {
+    where: VisitorEventWhereUniqueInput
+    create: XOR<VisitorEventCreateWithoutVisitorInput, VisitorEventUncheckedCreateWithoutVisitorInput>
+  }
+
+  export type VisitorEventCreateManyVisitorInputEnvelope = {
+    data: VisitorEventCreateManyVisitorInput | VisitorEventCreateManyVisitorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type VisitorNoteCreateWithoutVisitorInput = {
+    id?: string
+    body: string
+    createdAt?: Date | string
+    author: UserCreateNestedOneWithoutAuthoredVisitorNotesInput
+  }
+
+  export type VisitorNoteUncheckedCreateWithoutVisitorInput = {
+    id?: string
+    authorId: string
+    body: string
+    createdAt?: Date | string
+  }
+
+  export type VisitorNoteCreateOrConnectWithoutVisitorInput = {
+    where: VisitorNoteWhereUniqueInput
+    create: XOR<VisitorNoteCreateWithoutVisitorInput, VisitorNoteUncheckedCreateWithoutVisitorInput>
+  }
+
+  export type VisitorNoteCreateManyVisitorInputEnvelope = {
+    data: VisitorNoteCreateManyVisitorInput | VisitorNoteCreateManyVisitorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type VisitorNoteCreateWithoutAuthorInput = {
+    id?: string
+    body: string
+    createdAt?: Date | string
+    visitor: UserCreateNestedOneWithoutVisitorNotesInput
+  }
+
+  export type VisitorNoteUncheckedCreateWithoutAuthorInput = {
+    id?: string
+    visitorId: string
+    body: string
+    createdAt?: Date | string
+  }
+
+  export type VisitorNoteCreateOrConnectWithoutAuthorInput = {
+    where: VisitorNoteWhereUniqueInput
+    create: XOR<VisitorNoteCreateWithoutAuthorInput, VisitorNoteUncheckedCreateWithoutAuthorInput>
+  }
+
+  export type VisitorNoteCreateManyAuthorInputEnvelope = {
+    data: VisitorNoteCreateManyAuthorInput | VisitorNoteCreateManyAuthorInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CallCreateWithoutCallerInput = {
     id?: string
     status?: string
@@ -20551,6 +24126,197 @@ export namespace Prisma {
   export type CallCreateManyReceiverInputEnvelope = {
     data: CallCreateManyReceiverInput | CallCreateManyReceiverInput[]
     skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutAssignedVisitorsInput = {
+    update: XOR<UserUpdateWithoutAssignedVisitorsInput, UserUncheckedUpdateWithoutAssignedVisitorsInput>
+    create: XOR<UserCreateWithoutAssignedVisitorsInput, UserUncheckedCreateWithoutAssignedVisitorsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutAssignedVisitorsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutAssignedVisitorsInput, UserUncheckedUpdateWithoutAssignedVisitorsInput>
+  }
+
+  export type UserUpdateWithoutAssignedVisitorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    sentMessages?: MessageUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
+    callsMade?: CallUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutAssignedVisitorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUncheckedUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUncheckedUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUncheckedUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUncheckedUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
+    callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUpsertWithWhereUniqueWithoutVisitorAssignedToInput = {
+    where: UserWhereUniqueInput
+    update: XOR<UserUpdateWithoutVisitorAssignedToInput, UserUncheckedUpdateWithoutVisitorAssignedToInput>
+    create: XOR<UserCreateWithoutVisitorAssignedToInput, UserUncheckedCreateWithoutVisitorAssignedToInput>
+  }
+
+  export type UserUpdateWithWhereUniqueWithoutVisitorAssignedToInput = {
+    where: UserWhereUniqueInput
+    data: XOR<UserUpdateWithoutVisitorAssignedToInput, UserUncheckedUpdateWithoutVisitorAssignedToInput>
+  }
+
+  export type UserUpdateManyWithWhereWithoutVisitorAssignedToInput = {
+    where: UserScalarWhereInput
+    data: XOR<UserUpdateManyMutationInput, UserUncheckedUpdateManyWithoutVisitorAssignedToInput>
+  }
+
+  export type UserScalarWhereInput = {
+    AND?: UserScalarWhereInput | UserScalarWhereInput[]
+    OR?: UserScalarWhereInput[]
+    NOT?: UserScalarWhereInput | UserScalarWhereInput[]
+    id?: StringFilter<"User"> | string
+    email?: StringNullableFilter<"User"> | string | null
+    phoneNumber?: StringNullableFilter<"User"> | string | null
+    username?: StringFilter<"User"> | string
+    displayName?: StringNullableFilter<"User"> | string | null
+    firstName?: StringNullableFilter<"User"> | string | null
+    lastName?: StringNullableFilter<"User"> | string | null
+    password?: StringFilter<"User"> | string
+    profileImage?: StringNullableFilter<"User"> | string | null
+    coverImage?: StringNullableFilter<"User"> | string | null
+    twoFactorSecret?: StringNullableFilter<"User"> | string | null
+    twoFactorEnabled?: BoolFilter<"User"> | boolean
+    emailVerified?: BoolFilter<"User"> | boolean
+    phoneVerified?: BoolFilter<"User"> | boolean
+    emailVerificationCode?: StringNullableFilter<"User"> | string | null
+    phoneVerificationCode?: StringNullableFilter<"User"> | string | null
+    verificationExpiry?: DateTimeNullableFilter<"User"> | Date | string | null
+    passwordResetCode?: StringNullableFilter<"User"> | string | null
+    passwordResetExpiry?: DateTimeNullableFilter<"User"> | Date | string | null
+    loginVerificationCode?: StringNullableFilter<"User"> | string | null
+    loginVerificationExpiry?: DateTimeNullableFilter<"User"> | Date | string | null
+    loginVerificationMethod?: StringNullableFilter<"User"> | string | null
+    lastSeen?: DateTimeNullableFilter<"User"> | Date | string | null
+    privacyOnlineStatus?: StringFilter<"User"> | string
+    privacyPhone?: StringFilter<"User"> | string
+    privacyEmail?: StringFilter<"User"> | string
+    privacyFullName?: StringFilter<"User"> | string
+    privacyGender?: StringFilter<"User"> | string
+    privacyJoinedDate?: StringFilter<"User"> | string
+    gender?: StringNullableFilter<"User"> | string | null
+    isBot?: BoolFilter<"User"> | boolean
+    isSupport?: BoolFilter<"User"> | boolean
+    isGuest?: BoolFilter<"User"> | boolean
+    contactEmail?: StringNullableFilter<"User"> | string | null
+    widgetContext?: JsonNullableFilter<"User">
+    visitorAssignedToId?: StringNullableFilter<"User"> | string | null
+    visitorStatus?: StringFilter<"User"> | string
+    visitorTags?: JsonNullableFilter<"User">
+    createdAt?: DateTimeFilter<"User"> | Date | string
+    updatedAt?: DateTimeFilter<"User"> | Date | string
   }
 
   export type MessageUpsertWithWhereUniqueWithoutSenderInput = {
@@ -20859,6 +24625,79 @@ export namespace Prisma {
     data: XOR<ConversationUpdateManyMutationInput, ConversationUncheckedUpdateManyWithoutUserBInput>
   }
 
+  export type VisitorEventUpsertWithWhereUniqueWithoutVisitorInput = {
+    where: VisitorEventWhereUniqueInput
+    update: XOR<VisitorEventUpdateWithoutVisitorInput, VisitorEventUncheckedUpdateWithoutVisitorInput>
+    create: XOR<VisitorEventCreateWithoutVisitorInput, VisitorEventUncheckedCreateWithoutVisitorInput>
+  }
+
+  export type VisitorEventUpdateWithWhereUniqueWithoutVisitorInput = {
+    where: VisitorEventWhereUniqueInput
+    data: XOR<VisitorEventUpdateWithoutVisitorInput, VisitorEventUncheckedUpdateWithoutVisitorInput>
+  }
+
+  export type VisitorEventUpdateManyWithWhereWithoutVisitorInput = {
+    where: VisitorEventScalarWhereInput
+    data: XOR<VisitorEventUpdateManyMutationInput, VisitorEventUncheckedUpdateManyWithoutVisitorInput>
+  }
+
+  export type VisitorEventScalarWhereInput = {
+    AND?: VisitorEventScalarWhereInput | VisitorEventScalarWhereInput[]
+    OR?: VisitorEventScalarWhereInput[]
+    NOT?: VisitorEventScalarWhereInput | VisitorEventScalarWhereInput[]
+    id?: StringFilter<"VisitorEvent"> | string
+    visitorId?: StringFilter<"VisitorEvent"> | string
+    type?: StringFilter<"VisitorEvent"> | string
+    pageUrl?: StringNullableFilter<"VisitorEvent"> | string | null
+    pageTitle?: StringNullableFilter<"VisitorEvent"> | string | null
+    metadata?: JsonNullableFilter<"VisitorEvent">
+    occurredAt?: DateTimeFilter<"VisitorEvent"> | Date | string
+    createdAt?: DateTimeFilter<"VisitorEvent"> | Date | string
+  }
+
+  export type VisitorNoteUpsertWithWhereUniqueWithoutVisitorInput = {
+    where: VisitorNoteWhereUniqueInput
+    update: XOR<VisitorNoteUpdateWithoutVisitorInput, VisitorNoteUncheckedUpdateWithoutVisitorInput>
+    create: XOR<VisitorNoteCreateWithoutVisitorInput, VisitorNoteUncheckedCreateWithoutVisitorInput>
+  }
+
+  export type VisitorNoteUpdateWithWhereUniqueWithoutVisitorInput = {
+    where: VisitorNoteWhereUniqueInput
+    data: XOR<VisitorNoteUpdateWithoutVisitorInput, VisitorNoteUncheckedUpdateWithoutVisitorInput>
+  }
+
+  export type VisitorNoteUpdateManyWithWhereWithoutVisitorInput = {
+    where: VisitorNoteScalarWhereInput
+    data: XOR<VisitorNoteUpdateManyMutationInput, VisitorNoteUncheckedUpdateManyWithoutVisitorInput>
+  }
+
+  export type VisitorNoteScalarWhereInput = {
+    AND?: VisitorNoteScalarWhereInput | VisitorNoteScalarWhereInput[]
+    OR?: VisitorNoteScalarWhereInput[]
+    NOT?: VisitorNoteScalarWhereInput | VisitorNoteScalarWhereInput[]
+    id?: StringFilter<"VisitorNote"> | string
+    visitorId?: StringFilter<"VisitorNote"> | string
+    authorId?: StringFilter<"VisitorNote"> | string
+    body?: StringFilter<"VisitorNote"> | string
+    createdAt?: DateTimeFilter<"VisitorNote"> | Date | string
+  }
+
+  export type VisitorNoteUpsertWithWhereUniqueWithoutAuthorInput = {
+    where: VisitorNoteWhereUniqueInput
+    update: XOR<VisitorNoteUpdateWithoutAuthorInput, VisitorNoteUncheckedUpdateWithoutAuthorInput>
+    create: XOR<VisitorNoteCreateWithoutAuthorInput, VisitorNoteUncheckedCreateWithoutAuthorInput>
+  }
+
+  export type VisitorNoteUpdateWithWhereUniqueWithoutAuthorInput = {
+    where: VisitorNoteWhereUniqueInput
+    data: XOR<VisitorNoteUpdateWithoutAuthorInput, VisitorNoteUncheckedUpdateWithoutAuthorInput>
+  }
+
+  export type VisitorNoteUpdateManyWithWhereWithoutAuthorInput = {
+    where: VisitorNoteScalarWhereInput
+    data: XOR<VisitorNoteUpdateManyMutationInput, VisitorNoteUncheckedUpdateManyWithoutAuthorInput>
+  }
+
   export type CallUpsertWithWhereUniqueWithoutCallerInput = {
     where: CallWhereUniqueInput
     update: XOR<CallUpdateWithoutCallerInput, CallUncheckedUpdateWithoutCallerInput>
@@ -20941,8 +24780,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
     groupsOwned?: GroupCreateNestedManyWithoutOwnerInput
@@ -20953,6 +24796,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -20993,8 +24839,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
     groupsOwned?: GroupUncheckedCreateNestedManyWithoutOwnerInput
@@ -21005,6 +24855,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -21050,8 +24903,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
     groupsOwned?: GroupCreateNestedManyWithoutOwnerInput
@@ -21062,6 +24919,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -21102,8 +24962,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
     groupsOwned?: GroupUncheckedCreateNestedManyWithoutOwnerInput
@@ -21114,6 +24978,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -21218,8 +25085,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
     groupsOwned?: GroupUpdateManyWithoutOwnerNestedInput
@@ -21230,6 +25101,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -21270,8 +25144,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
     groupsOwned?: GroupUncheckedUpdateManyWithoutOwnerNestedInput
@@ -21282,6 +25160,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -21333,8 +25214,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
     groupsOwned?: GroupUpdateManyWithoutOwnerNestedInput
@@ -21345,6 +25230,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -21385,8 +25273,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
     groupsOwned?: GroupUncheckedUpdateManyWithoutOwnerNestedInput
@@ -21397,6 +25289,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -21530,8 +25425,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -21542,6 +25441,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -21582,8 +25484,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -21594,6 +25500,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -21717,8 +25626,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -21729,6 +25642,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -21769,8 +25685,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -21781,6 +25701,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -21882,8 +25805,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -21894,6 +25821,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -21934,8 +25864,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -21946,6 +25880,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -22069,8 +26006,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -22081,6 +26022,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -22121,8 +26065,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -22133,6 +26081,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -22208,8 +26159,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -22220,6 +26175,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -22260,8 +26218,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -22272,6 +26234,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -22369,8 +26334,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -22381,6 +26350,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -22421,8 +26393,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -22433,6 +26409,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -22473,8 +26452,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -22485,6 +26468,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -22525,8 +26511,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -22537,6 +26527,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -22663,8 +26656,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -22675,6 +26672,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -22715,8 +26715,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -22727,6 +26731,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -22799,8 +26806,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupsOwned?: GroupCreateNestedManyWithoutOwnerInput
@@ -22811,6 +26822,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -22851,8 +26865,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupsOwned?: GroupUncheckedCreateNestedManyWithoutOwnerInput
@@ -22863,6 +26881,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -22954,8 +26975,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupsOwned?: GroupUpdateManyWithoutOwnerNestedInput
@@ -22966,6 +26991,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -23006,8 +27034,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupsOwned?: GroupUncheckedUpdateManyWithoutOwnerNestedInput
@@ -23018,6 +27050,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -23099,8 +27134,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -23111,6 +27150,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipCreateNestedManyWithoutRequesterInput
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -23151,8 +27193,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -23163,6 +27209,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipUncheckedCreateNestedManyWithoutRequesterInput
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -23208,8 +27257,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -23220,6 +27273,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipCreateNestedManyWithoutRequesterInput
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -23260,8 +27316,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -23272,6 +27332,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipUncheckedCreateNestedManyWithoutRequesterInput
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -23328,8 +27391,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -23340,6 +27407,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipUpdateManyWithoutRequesterNestedInput
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -23380,8 +27450,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -23392,6 +27466,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipUncheckedUpdateManyWithoutRequesterNestedInput
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -23443,8 +27520,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -23455,6 +27536,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipUpdateManyWithoutRequesterNestedInput
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -23495,8 +27579,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -23507,6 +27595,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipUncheckedUpdateManyWithoutRequesterNestedInput
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -23547,8 +27638,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -23560,6 +27655,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
 
@@ -23599,8 +27697,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -23612,6 +27714,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
 
@@ -23656,8 +27761,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -23669,6 +27778,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
   }
 
@@ -23708,8 +27820,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -23721,6 +27837,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
   }
 
@@ -23776,8 +27895,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -23789,6 +27912,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
 
@@ -23828,8 +27954,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -23841,6 +27971,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
 
@@ -23891,8 +28024,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -23904,6 +28041,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
   }
 
@@ -23943,8 +28083,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -23956,6 +28100,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
   }
 
@@ -23995,8 +28142,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -24007,6 +28158,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -24047,8 +28201,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -24059,6 +28217,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -24104,8 +28265,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
@@ -24116,6 +28281,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipCreateNestedManyWithoutRequesterInput
     conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
     callsMade?: CallCreateNestedManyWithoutCallerInput
     callsReceived?: CallCreateNestedManyWithoutReceiverInput
   }
@@ -24156,8 +28324,12 @@ export namespace Prisma {
     isGuest?: boolean
     contactEmail?: string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
     sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
     receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
     groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
@@ -24168,6 +28340,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipUncheckedCreateNestedManyWithoutRequesterInput
     conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
     conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
     callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
     callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
   }
@@ -24224,8 +28399,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -24236,6 +28415,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -24276,8 +28458,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -24288,6 +28474,9 @@ export namespace Prisma {
     friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
   }
@@ -24339,8 +28528,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
@@ -24351,6 +28544,9 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipUpdateManyWithoutRequesterNestedInput
     conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUpdateManyWithoutReceiverNestedInput
   }
@@ -24391,8 +28587,12 @@ export namespace Prisma {
     isGuest?: BoolFieldUpdateOperationsInput | boolean
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
     widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
     sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
     receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
     groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -24403,8 +28603,809 @@ export namespace Prisma {
     friendRequestsSent?: FriendshipUncheckedUpdateManyWithoutRequesterNestedInput
     conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
     conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
     callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
     callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserCreateWithoutVisitorEventsInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
+    sentMessages?: MessageCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
+    callsMade?: CallCreateNestedManyWithoutCallerInput
+    callsReceived?: CallCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserUncheckedCreateWithoutVisitorEventsInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
+    sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupUncheckedCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageUncheckedCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionUncheckedCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryUncheckedCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipUncheckedCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
+    callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserCreateOrConnectWithoutVisitorEventsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutVisitorEventsInput, UserUncheckedCreateWithoutVisitorEventsInput>
+  }
+
+  export type UserUpsertWithoutVisitorEventsInput = {
+    update: XOR<UserUpdateWithoutVisitorEventsInput, UserUncheckedUpdateWithoutVisitorEventsInput>
+    create: XOR<UserCreateWithoutVisitorEventsInput, UserUncheckedCreateWithoutVisitorEventsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutVisitorEventsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutVisitorEventsInput, UserUncheckedUpdateWithoutVisitorEventsInput>
+  }
+
+  export type UserUpdateWithoutVisitorEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
+    sentMessages?: MessageUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
+    callsMade?: CallUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutVisitorEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
+    sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUncheckedUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUncheckedUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUncheckedUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUncheckedUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
+    callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserCreateWithoutVisitorNotesInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
+    sentMessages?: MessageCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteCreateNestedManyWithoutAuthorInput
+    callsMade?: CallCreateNestedManyWithoutCallerInput
+    callsReceived?: CallCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserUncheckedCreateWithoutVisitorNotesInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
+    sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupUncheckedCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageUncheckedCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionUncheckedCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryUncheckedCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipUncheckedCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    authoredVisitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutAuthorInput
+    callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserCreateOrConnectWithoutVisitorNotesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutVisitorNotesInput, UserUncheckedCreateWithoutVisitorNotesInput>
+  }
+
+  export type UserCreateWithoutAuthoredVisitorNotesInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    visitorAssignedTo?: UserCreateNestedOneWithoutAssignedVisitorsInput
+    assignedVisitors?: UserCreateNestedManyWithoutVisitorAssignedToInput
+    sentMessages?: MessageCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteCreateNestedManyWithoutVisitorInput
+    callsMade?: CallCreateNestedManyWithoutCallerInput
+    callsReceived?: CallCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserUncheckedCreateWithoutAuthoredVisitorNotesInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: string | null
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    assignedVisitors?: UserUncheckedCreateNestedManyWithoutVisitorAssignedToInput
+    sentMessages?: MessageUncheckedCreateNestedManyWithoutSenderInput
+    receivedMessages?: MessageUncheckedCreateNestedManyWithoutRecipientInput
+    groupMemberships?: GroupMemberUncheckedCreateNestedManyWithoutUserInput
+    groupsOwned?: GroupUncheckedCreateNestedManyWithoutOwnerInput
+    sentGroupMessages?: GroupMessageUncheckedCreateNestedManyWithoutSenderInput
+    messageReactions?: MessageReactionUncheckedCreateNestedManyWithoutUserInput
+    messageEdits?: MessageEditHistoryUncheckedCreateNestedManyWithoutEditedByInput
+    friendRequestsSent?: FriendshipUncheckedCreateNestedManyWithoutRequesterInput
+    friendRequestsRcvd?: FriendshipUncheckedCreateNestedManyWithoutAddresseeInput
+    conversationsAsA?: ConversationUncheckedCreateNestedManyWithoutUserAInput
+    conversationsAsB?: ConversationUncheckedCreateNestedManyWithoutUserBInput
+    visitorEvents?: VisitorEventUncheckedCreateNestedManyWithoutVisitorInput
+    visitorNotes?: VisitorNoteUncheckedCreateNestedManyWithoutVisitorInput
+    callsMade?: CallUncheckedCreateNestedManyWithoutCallerInput
+    callsReceived?: CallUncheckedCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserCreateOrConnectWithoutAuthoredVisitorNotesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutAuthoredVisitorNotesInput, UserUncheckedCreateWithoutAuthoredVisitorNotesInput>
+  }
+
+  export type UserUpsertWithoutVisitorNotesInput = {
+    update: XOR<UserUpdateWithoutVisitorNotesInput, UserUncheckedUpdateWithoutVisitorNotesInput>
+    create: XOR<UserCreateWithoutVisitorNotesInput, UserUncheckedCreateWithoutVisitorNotesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutVisitorNotesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutVisitorNotesInput, UserUncheckedUpdateWithoutVisitorNotesInput>
+  }
+
+  export type UserUpdateWithoutVisitorNotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
+    sentMessages?: MessageUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
+    callsMade?: CallUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutVisitorNotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
+    sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUncheckedUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUncheckedUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUncheckedUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUncheckedUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
+    callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUpsertWithoutAuthoredVisitorNotesInput = {
+    update: XOR<UserUpdateWithoutAuthoredVisitorNotesInput, UserUncheckedUpdateWithoutAuthoredVisitorNotesInput>
+    create: XOR<UserCreateWithoutAuthoredVisitorNotesInput, UserUncheckedCreateWithoutAuthoredVisitorNotesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutAuthoredVisitorNotesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutAuthoredVisitorNotesInput, UserUncheckedUpdateWithoutAuthoredVisitorNotesInput>
+  }
+
+  export type UserUpdateWithoutAuthoredVisitorNotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitorAssignedTo?: UserUpdateOneWithoutAssignedVisitorsNestedInput
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
+    sentMessages?: MessageUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    callsMade?: CallUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutAuthoredVisitorNotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorAssignedToId?: NullableStringFieldUpdateOperationsInput | string | null
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
+    sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUncheckedUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUncheckedUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUncheckedUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUncheckedUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserCreateManyVisitorAssignedToInput = {
+    id?: string
+    email?: string | null
+    phoneNumber?: string | null
+    username: string
+    displayName?: string | null
+    firstName?: string | null
+    lastName?: string | null
+    password: string
+    profileImage?: string | null
+    coverImage?: string | null
+    twoFactorSecret?: string | null
+    twoFactorEnabled?: boolean
+    emailVerified?: boolean
+    phoneVerified?: boolean
+    emailVerificationCode?: string | null
+    phoneVerificationCode?: string | null
+    verificationExpiry?: Date | string | null
+    passwordResetCode?: string | null
+    passwordResetExpiry?: Date | string | null
+    loginVerificationCode?: string | null
+    loginVerificationExpiry?: Date | string | null
+    loginVerificationMethod?: string | null
+    lastSeen?: Date | string | null
+    privacyOnlineStatus?: string
+    privacyPhone?: string
+    privacyEmail?: string
+    privacyFullName?: string
+    privacyGender?: string
+    privacyJoinedDate?: string
+    gender?: string | null
+    isBot?: boolean
+    isSupport?: boolean
+    isGuest?: boolean
+    contactEmail?: string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type MessageCreateManySenderInput = {
@@ -24551,6 +29552,30 @@ export namespace Prisma {
     summaryGeneratedAt?: Date | string | null
   }
 
+  export type VisitorEventCreateManyVisitorInput = {
+    id?: string
+    type: string
+    pageUrl?: string | null
+    pageTitle?: string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: Date | string
+    createdAt?: Date | string
+  }
+
+  export type VisitorNoteCreateManyVisitorInput = {
+    id?: string
+    authorId: string
+    body: string
+    createdAt?: Date | string
+  }
+
+  export type VisitorNoteCreateManyAuthorInput = {
+    id?: string
+    visitorId: string
+    body: string
+    createdAt?: Date | string
+  }
+
   export type CallCreateManyCallerInput = {
     id?: string
     receiverId: string
@@ -24569,6 +29594,166 @@ export namespace Prisma {
     endedAt?: Date | string | null
     duration?: number | null
     createdAt?: Date | string
+  }
+
+  export type UserUpdateWithoutVisitorAssignedToInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUpdateManyWithoutVisitorAssignedToNestedInput
+    sentMessages?: MessageUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUpdateManyWithoutAuthorNestedInput
+    callsMade?: CallUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutVisitorAssignedToInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    assignedVisitors?: UserUncheckedUpdateManyWithoutVisitorAssignedToNestedInput
+    sentMessages?: MessageUncheckedUpdateManyWithoutSenderNestedInput
+    receivedMessages?: MessageUncheckedUpdateManyWithoutRecipientNestedInput
+    groupMemberships?: GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    groupsOwned?: GroupUncheckedUpdateManyWithoutOwnerNestedInput
+    sentGroupMessages?: GroupMessageUncheckedUpdateManyWithoutSenderNestedInput
+    messageReactions?: MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+    messageEdits?: MessageEditHistoryUncheckedUpdateManyWithoutEditedByNestedInput
+    friendRequestsSent?: FriendshipUncheckedUpdateManyWithoutRequesterNestedInput
+    friendRequestsRcvd?: FriendshipUncheckedUpdateManyWithoutAddresseeNestedInput
+    conversationsAsA?: ConversationUncheckedUpdateManyWithoutUserANestedInput
+    conversationsAsB?: ConversationUncheckedUpdateManyWithoutUserBNestedInput
+    visitorEvents?: VisitorEventUncheckedUpdateManyWithoutVisitorNestedInput
+    visitorNotes?: VisitorNoteUncheckedUpdateManyWithoutVisitorNestedInput
+    authoredVisitorNotes?: VisitorNoteUncheckedUpdateManyWithoutAuthorNestedInput
+    callsMade?: CallUncheckedUpdateManyWithoutCallerNestedInput
+    callsReceived?: CallUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUncheckedUpdateManyWithoutVisitorAssignedToInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: StringFieldUpdateOperationsInput | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: StringFieldUpdateOperationsInput | string
+    profileImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnabled?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    phoneVerified?: BoolFieldUpdateOperationsInput | boolean
+    emailVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phoneVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    passwordResetCode?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordResetExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationCode?: NullableStringFieldUpdateOperationsInput | string | null
+    loginVerificationExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loginVerificationMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeen?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyOnlineStatus?: StringFieldUpdateOperationsInput | string
+    privacyPhone?: StringFieldUpdateOperationsInput | string
+    privacyEmail?: StringFieldUpdateOperationsInput | string
+    privacyFullName?: StringFieldUpdateOperationsInput | string
+    privacyGender?: StringFieldUpdateOperationsInput | string
+    privacyJoinedDate?: StringFieldUpdateOperationsInput | string
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    isBot?: BoolFieldUpdateOperationsInput | boolean
+    isSupport?: BoolFieldUpdateOperationsInput | boolean
+    isGuest?: BoolFieldUpdateOperationsInput | boolean
+    contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    widgetContext?: NullableJsonNullValueInput | InputJsonValue
+    visitorStatus?: StringFieldUpdateOperationsInput | string
+    visitorTags?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type MessageUpdateWithoutSenderInput = {
@@ -25013,6 +30198,78 @@ export namespace Prisma {
     summary?: NullableStringFieldUpdateOperationsInput | string | null
     summaryMessageCount?: NullableIntFieldUpdateOperationsInput | number | null
     summaryGeneratedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type VisitorEventUpdateWithoutVisitorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    pageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    pageTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorEventUncheckedUpdateWithoutVisitorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    pageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    pageTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorEventUncheckedUpdateManyWithoutVisitorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    pageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    pageTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    metadata?: NullableJsonNullValueInput | InputJsonValue
+    occurredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorNoteUpdateWithoutVisitorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    author?: UserUpdateOneRequiredWithoutAuthoredVisitorNotesNestedInput
+  }
+
+  export type VisitorNoteUncheckedUpdateWithoutVisitorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    authorId?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorNoteUncheckedUpdateManyWithoutVisitorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    authorId?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorNoteUpdateWithoutAuthorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    visitor?: UserUpdateOneRequiredWithoutVisitorNotesNestedInput
+  }
+
+  export type VisitorNoteUncheckedUpdateWithoutAuthorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    visitorId?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VisitorNoteUncheckedUpdateManyWithoutAuthorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    visitorId?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CallUpdateWithoutCallerInput = {

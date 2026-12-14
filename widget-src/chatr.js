@@ -189,6 +189,13 @@
     messages: [],
     unread: 0,
     agentTyping: false,
+    contextTimer: null,
+    engagementTimer: null,
+    engagementQueue: [],
+    lastContextUrl: null,
+    visitorTrackingStarted: false,
+    socketReady: false,
+    pendingMessage: null,
   };
 
   // ── Restore session (production only — devMode always starts fresh) ──────────
@@ -199,7 +206,7 @@
       state.token     = saved.token;
       state.guestName = saved.guestName;
       state.messages  = saved.messages || [];
-      state.phase     = 'chat';
+      state.phase     = saved.phase || (saved.guestName ? 'chat' : 'intro');
       state.open      = !!saved.open;
     }
   }
@@ -301,6 +308,8 @@
       'transition:background .2s,border-color .2s,color .2s;white-space:nowrap;',
     '}',
     '#chatr-w-end-btn:hover{background:rgba(220,38,38,.7);border-color:rgba(220,38,38,.8);color:#fff}',
+    '#chatr-w-reset-btn{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);cursor:pointer;font-family:inherit;font-size:10px;border-radius:12px;padding:3px 7px;flex-shrink:0}',
+    '#chatr-w-reset-btn:hover{background:rgba(220,38,38,.75);color:#fff}',
     /* Body */
     '#chatr-w-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;background:var(--cw-bg)}',
     '#chatr-w-body::-webkit-scrollbar{width:4px}',
@@ -321,6 +330,13 @@
     '.chatr-btn{background:' + ACCENT + ';color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;font-family:inherit}',
     '.chatr-btn:hover{opacity:.9}',
     '.chatr-btn:disabled{opacity:.5;cursor:not-allowed}',
+    '.chatr-details-backdrop{position:absolute;inset:0;z-index:20;background:rgba(2,6,23,.78);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}',
+    '.chatr-details-dialog{width:100%;max-width:340px;background:var(--cw-bg2);border:1px solid var(--cw-border2);border-radius:14px;padding:18px;box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.4)}',
+    '.chatr-details-dialog h3{margin:0 0 6px;color:var(--cw-text);font-size:17px}',
+    '.chatr-details-dialog p{margin:0 0 16px;color:var(--cw-text3);font-size:13px;line-height:1.45}',
+    '.chatr-details-actions{display:flex;gap:8px;margin-top:14px}',
+    '.chatr-details-actions button{flex:1}',
+    '.chatr-details-cancel{background:transparent;color:var(--cw-text3);border:1px solid var(--cw-border2);border-radius:8px;padding:11px;font-family:inherit;cursor:pointer}',
     /* Chat phase */
     '.chatr-msg{display:flex;gap:8px;max-width:88%;min-width:0}',
     '.chatr-msg.audio-msg{width:80%;max-width:88%}',
@@ -446,6 +462,14 @@
 
   document.body.appendChild(btn);
   document.body.appendChild(panel);
+
+  // Restore the visual open state immediately. The support-agent request and
+  // socket reconnect are asynchronous; waiting for either one made the first
+  // click after a refresh appear to do nothing.
+  if (state.open) {
+    panel.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+  }
 
   // Element refs
   var elBody       = document.getElementById('chatr-w-body');
@@ -815,6 +839,65 @@
     });
 
     if (nameInput) nameInput.focus();
+  }
+
+  function showDetailsRequestDialog() {
+    if (!state.token || document.getElementById('chatr-w-details-backdrop')) return;
+    var backdrop = document.createElement('div');
+    backdrop.id = 'chatr-w-details-backdrop';
+    backdrop.className = 'chatr-details-backdrop';
+    backdrop.innerHTML = [
+      '<form class="chatr-details-dialog">',
+        '<h3>Could we get your details?</h3>',
+        '<p>Our support team would like to know how to follow up with you.</p>',
+        '<div class="chatr-field"><label class="chatr-label" for="chatr-details-name">First name</label><input class="chatr-input" id="chatr-details-name" autocomplete="given-name" maxlength="60" required /></div>',
+        '<div class="chatr-field"><label class="chatr-label" for="chatr-details-email">Email address</label><input class="chatr-input" id="chatr-details-email" type="email" autocomplete="email" maxlength="255" /></div>',
+        '<div class="chatr-field"><label class="chatr-label" for="chatr-details-phone">Mobile number</label><input class="chatr-input" id="chatr-details-phone" type="tel" autocomplete="tel" maxlength="40" /></div>',
+        '<div class="chatr-details-actions"><button type="button" class="chatr-details-cancel">Not now</button><button type="submit" class="chatr-btn">Save details</button></div>',
+      '</form>',
+    ].join('');
+    panel.appendChild(backdrop);
+    var form = backdrop.querySelector('form');
+    var nameInput = document.getElementById('chatr-details-name');
+    var emailInput = document.getElementById('chatr-details-email');
+    var phoneInput = document.getElementById('chatr-details-phone');
+    var submit = form.querySelector('button[type="submit"]');
+    backdrop.querySelector('.chatr-details-cancel').addEventListener('click', function () {
+      fetch(API_URL + '/api/widget/guest-details', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + state.token },
+        body: JSON.stringify({ dismiss: true }),
+      }).catch(function () {});
+      backdrop.remove();
+    });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var firstName = nameInput.value.trim();
+      var email = emailInput.value.trim();
+      var phoneNumber = phoneInput.value.trim();
+      if (!firstName) { nameInput.focus(); return; }
+      if (!email && !phoneNumber) { emailInput.focus(); return; }
+      submit.disabled = true;
+      submit.textContent = 'Saving…';
+      fetch(API_URL + '/api/widget/guest-details', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + state.token },
+        body: JSON.stringify({ firstName: firstName, email: email, phoneNumber: phoneNumber }),
+      })
+        .then(function (response) { return response.ok ? response.json() : response.json().then(function (data) { throw new Error(data.error || 'Could not save details'); }); })
+        .then(function (data) {
+          state.guestName = data.guest && data.guest.displayName ? data.guest.displayName : firstName;
+          persist();
+          emitVisitorContext(true);
+          backdrop.remove();
+          showSystemMsg('Thanks — your details have been saved.');
+        })
+        .catch(function () {
+          submit.disabled = false;
+          submit.textContent = 'Save details';
+        });
+    });
+    nameInput.focus();
   }
 
   // ── Render a single message bubble ──────────────────────────────────────────
@@ -1252,17 +1335,88 @@
   // ── Start a session: get guest JWT then connect socket ───────────────────────
   function gatherVisitorContext() {
     try {
+      var ua = navigator.userAgent || '';
+      var visitorKey = null;
+      try {
+        visitorKey = localStorage.getItem('chatr_visitor_key');
+        if (!visitorKey) {
+          visitorKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+          localStorage.setItem('chatr_visitor_key', visitorKey);
+        }
+      } catch (e) { /* storage may be blocked */ }
+      var browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Other';
+      var operatingSystem = /Mac OS X/.test(ua) ? 'macOS' : /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
+      var params = new URLSearchParams(location.search);
+      var utm = {};
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (key) {
+        var value = params.get(key);
+        if (value) utm[key] = value.slice(0, 160);
+      });
       return {
         pageUrl: location.href,
         pageTitle: document.title,
         referrer: document.referrer || null,
-        userAgent: navigator.userAgent,
+        userAgent: ua,
+        browser: browser,
+        operatingSystem: operatingSystem,
         screenWidth: screen.width,
         screenHeight: screen.height,
         language: navigator.language,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        visitorKey: visitorKey,
+        utm: Object.keys(utm).length ? utm : null,
+        detailsEntered: !!state.guestName,
       };
     } catch (e) { return {}; }
+  }
+
+  function emitVisitorContext(force) {
+    if (!state.socket || !state.socket.connected) return;
+    var context = gatherVisitorContext();
+    if (!force && context.pageUrl === state.lastContextUrl) return;
+    state.lastContextUrl = context.pageUrl || null;
+    state.socket.emit('visitor:context', context);
+  }
+
+  function flushEngagementEvents() {
+    if (!state.token || !state.engagementQueue.length) return;
+    var batch = state.engagementQueue.splice(0, 25);
+    fetch(API_URL + '/api/widget/engagement-events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + state.token },
+      body: JSON.stringify({ events: batch }),
+    }).catch(function () { state.engagementQueue = batch.concat(state.engagementQueue).slice(-50); });
+  }
+
+  function trackEngagement(type, metadata) {
+    if (!state.token) return;
+    var context = gatherVisitorContext();
+    state.engagementQueue.push({ type: type, pageUrl: context.pageUrl || null, pageTitle: context.pageTitle || null, metadata: metadata || null, occurredAt: new Date().toISOString() });
+    if (state.engagementQueue.length >= 10) flushEngagementEvents();
+    else if (!state.engagementTimer) state.engagementTimer = setTimeout(function () { state.engagementTimer = null; flushEngagementEvents(); }, 5000);
+  }
+
+  function installPageTracking() {
+    var lastUrl = location.href;
+    var notify = function () {
+      if (location.href === lastUrl) return;
+      lastUrl = location.href;
+      emitVisitorContext(true);
+      trackEngagement('page_view');
+    };
+    ['pushState', 'replaceState'].forEach(function (method) {
+      var original = history[method];
+      if (original.__chatrWrapped) return;
+      var wrapped = function () {
+        var result = original.apply(this, arguments);
+        notify();
+        return result;
+      };
+      wrapped.__chatrWrapped = true;
+      history[method] = wrapped;
+    });
+    window.addEventListener('popstate', notify);
+    window.addEventListener('hashchange', notify);
   }
 
   function startSession(name, firstMessage, contactEmail) {
@@ -1282,6 +1436,8 @@
       state.guestName      = data.guestName || name;
       state.supportAgentId = data.supportAgentId;
       state.phase          = 'chat';
+      trackEngagement('contact_details_submitted');
+      trackEngagement('chat_started');
 
       // Persist session (localStorage in production, not persisted in devMode)
       if (!DEV_MODE) {
@@ -1289,6 +1445,7 @@
           guestId: state.guestId,
           token: state.token,
           guestName: state.guestName,
+          phase: 'chat',
           messages: [],
         });
       }
@@ -1307,6 +1464,30 @@
       }
       showSystemMsg('Could not connect. Please try again.');
     });
+  }
+
+  // Start anonymous presence tracking as soon as the widget loads. This lets
+  // support see visitors who have not opened the form or entered details yet.
+  function startAnonymousTracking() {
+    if (state.visitorTrackingStarted || state.guestId || state.phase === 'chat') return;
+    state.visitorTrackingStarted = true;
+    fetch(API_URL + '/api/widget/visitor-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ context: gatherVisitorContext() }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data.token || !data.guestId) throw new Error('Visitor session was not created');
+        state.token = data.token;
+        state.guestId = data.guestId;
+        if (!DEV_MODE) store.set({ guestId: state.guestId, token: state.token, guestName: null, phase: 'intro', messages: [] });
+        loadSocketIO(function () { connectSocket(null); });
+      })
+      .catch(function (err) {
+        state.visitorTrackingStarted = false;
+        console.warn('[Chatr Widget] anonymous visitor tracking unavailable', err);
+      });
   }
 
   // ── Render chat phase layout ─────────────────────────────────────────────────
@@ -1380,6 +1561,15 @@
     .then(function (data) {
       if (!data || !data.messages || !data.messages.length) return;
       state.messages = data.messages.map(normaliseMsg);
+
+      // A restored anonymous session may have server-side messages even though
+      // local storage still says "intro". Promote it to the real chat view so
+      // history cannot be rendered underneath the form.
+      if (state.phase === 'intro') {
+        state.phase = 'chat';
+        if (state.open) renderChatPhase(true);
+        return;
+      }
       elBody.innerHTML = '';
       state.messages.forEach(renderMessage);
       scrollBottomHard();
@@ -1406,11 +1596,25 @@
   // ── Send a message ───────────────────────────────────────────────────────────
   function sendMessage() {
     var content = elInput.value.trim();
-    if (!content || !state.socket || !state.supportAgentId) return;
+    if (!content || !state.supportAgentId) return;
+
+    // A restored widget can render before Socket.IO has completed its first
+    // handshake. Queue the message so the first click still works.
+    if (!state.socket || !state.socket.connected || !state.socketReady) {
+      state.pendingMessage = content;
+      elInput.value = '';
+      elInput.style.height = 'auto';
+      elSend.disabled = true;
+      elStatusTxt.textContent = 'Sending…';
+      return;
+    }
 
     elInput.value = '';
     elInput.style.height = 'auto';
     elSend.disabled = true;
+    // Sending from a resolved thread reopens the same conversation.
+    elStatusTxt.textContent = 'Online';
+    elEndBtn.style.display = 'block';
 
     state.socket.emit('typing:stop', { recipientId: state.supportAgentId });
 
@@ -1429,6 +1633,7 @@
       content: content,
       type: 'text',
     });
+    trackEngagement('message_sent');
   }
 
   // ── Send a file attachment ───────────────────────────────────────────────────
@@ -1514,11 +1719,14 @@
       state.socket = null;
     }
 
+    state.socketReady = false;
     elStatusTxt.textContent = 'Connecting…';
 
     state.socket = window.io(API_URL, {
       auth: { token: state.token },
-      transports: ['websocket', 'polling'],
+      // Prefer polling locally so the self-signed HTTPS certificate and dev
+      // server restarts do not surface a misleading one-off websocket error.
+      transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionDelay: 2000,
       reconnectionAttempts: 10,
@@ -1533,7 +1741,15 @@
 
     // Server signals it has completed async setup and is ready to receive messages
     state.socket.on('socket:ready', function () {
+      state.socketReady = true;
       elStatusTxt.textContent = 'Online';
+      emitVisitorContext(true);
+      trackEngagement('page_view');
+      if (!state.contextTimer) {
+        state.contextTimer = setInterval(function () {
+          emitVisitorContext(false);
+        }, 15000);
+      }
       if (firstMessage) {
         var msg = firstMessage;
         firstMessage = null;
@@ -1542,6 +1758,7 @@
           content: msg,
           type: 'text',
         });
+        trackEngagement('message_sent', { firstMessage: true });
         var tempMsg = {
           id: 'temp_first_' + Date.now(),
           senderId: state.guestId,
@@ -1552,34 +1769,63 @@
         renderMessage(tempMsg);
         persist();
       }
+      if (state.pendingMessage) {
+        var queued = state.pendingMessage;
+        state.pendingMessage = null;
+        state.socket.emit('message:send', {
+          recipientId: state.supportAgentId,
+          content: queued,
+          type: 'text',
+        });
+        trackEngagement('message_sent');
+        var queuedMsg = {
+          id: 'temp_queued_' + Date.now(),
+          senderId: state.guestId,
+          content: queued,
+          createdAt: new Date().toISOString(),
+        };
+        state.messages.push(queuedMsg);
+        renderMessage(queuedMsg);
+        persist();
+      }
+    });
+
+    state.socket.on('widget:details-request', function () {
+      showDetailsRequestDialog();
     });
 
     state.socket.on('disconnect', function () {
+      state.socketReady = false;
       elStatusTxt.textContent = 'Reconnecting…';
     });
 
     state.socket.on('connect_error', function (err) {
-      console.error('[Chatr Widget] connect error', err.message);
+      var transient = err && (err.message === 'websocket error' || err.message === 'xhr poll error' || err.message === 'transport error');
+      if (transient) {
+        elStatusTxt.textContent = 'Reconnecting…';
+        return;
+      }
+      console.warn('[Chatr Widget] connect error', err.message);
       if (err.message && err.message.indexOf('Authentication error') !== -1) {
         // Token expired or invalid — clear session and reset to intro
         if (state.socket) { state.socket.disconnect(); state.socket = null; }
         store.clear();
+        try { localStorage.removeItem('chatr_visitor_key'); } catch (e) { /* ignore */ }
         state.phase     = 'intro';
         state.token     = null;
         state.guestId   = null;
         state.guestName = null;
         state.messages  = [];
+        state.visitorTrackingStarted = false;
         elEndBtn.style.display = 'none';
         elFooter.style.display = 'none';
         elStatusTxt.textContent = 'Offline';
-        if (state.open) {
-          elBody.innerHTML = '';
-          showSystemMsg('Your session has expired. Please start a new chat.');
-          setTimeout(function () {
-            elBody.innerHTML = '';
-            fetchSupportAgent(function () { renderIntro(); });
-          }, 2000);
-        }
+        setTimeout(function () {
+          fetchSupportAgent(function () {
+            if (state.open) { elBody.innerHTML = ''; renderIntro(); }
+            startAnonymousTracking();
+          });
+        }, state.open ? 500 : 0);
         return;
       }
       elStatusTxt.textContent = 'Connection error';
@@ -1592,6 +1838,9 @@
 
       hideTyping();
       state.agentTyping = false;
+      // An agent reply reopens a thread that the visitor previously ended.
+      elStatusTxt.textContent = 'Online';
+      elEndBtn.style.display = 'block';
 
       var msg = normaliseMsg({
         id:            data.id || data.messageId,
@@ -1607,7 +1856,13 @@
         createdAt:     data.timestamp || data.createdAt || new Date().toISOString(),
       });
 
-
+      // A support agent can contact an anonymous visitor before the visitor
+      // completes the intro form. Switch to the chat view before appending the
+      // message; otherwise it appears underneath the form.
+      if (state.phase === 'intro') {
+        state.phase = 'chat';
+        renderChatPhase(true);
+      }
       state.messages.push(msg);
       renderMessage(msg);
       persist();
@@ -1615,6 +1870,9 @@
       if (!state.open) {
         state.unread++;
         updateBadge();
+        // Agent-initiated contact should surface immediately, even when the
+        // visitor has not opened the widget yet.
+        openPanel();
       }
 
       // Mark as read if panel is open
@@ -1723,6 +1981,25 @@
     });
   }
 
+  installPageTracking();
+
+  function nukeSelf() {
+    var token = state.token;
+    var reset = token ? fetch(API_URL + '/api/widget/reset-session', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+    }).catch(function () {}) : Promise.resolve();
+    reset.then(function () {
+      if (state.contextTimer) { clearInterval(state.contextTimer); state.contextTimer = null; }
+      if (state.socket) { state.socket.disconnect(); state.socket = null; }
+      store.clear();
+      try { localStorage.removeItem('chatr_visitor_key'); } catch (e) { /* ignore */ }
+      window.location.reload();
+    });
+  }
+
+  window.addEventListener('chatr:nuke-self', nukeSelf);
+
   // ── End chat (guest explicitly leaves) ──────────────────────────────────────
   function endChat() {
     // Notify backend so support agent sees the "left" message
@@ -1736,41 +2013,19 @@
       }).catch(function () { /* best-effort */ });
     }
 
-    // Disconnect socket
+    // Keep the socket alive so the visitor can reply immediately and support
+    // can still reach the same persistent thread after it is resolved.
     if (state.socket) {
       try { state.socket.emit('typing:stop', { recipientId: state.supportAgentId }); } catch (e) { /* ignore */ }
-      state.socket.disconnect();
-      state.socket = null;
     }
 
-    // Clear persisted session
-    store.clear();
-
-    // Save name before resetting state so farewell message is correct
-    var farewellName = firstName(state.guestName);
-
-    // Reset state
-    state.phase          = 'intro';
-    state.token          = null;
-    state.guestId        = null;
-    state.guestName      = null;
-    state.conversationId = null;
-    state.messages       = [];
-    state.agentTyping    = false;
-
-    // Reset UI
+    // Keep the token, visitor ID and message history. Ending a chat resolves
+    // the thread; a later reply or agent message reopens this same thread.
+    if (state.contextTimer) { clearInterval(state.contextTimer); state.contextTimer = null; }
+    persist();
     elEndBtn.style.display = 'none';
-    elFooter.style.display = 'none';
-
-    // Show a farewell message then reset to intro after a short delay
-    elBody.innerHTML = '';
-    showSystemMsg(farewellName
-      ? 'Thanks for chatting, ' + farewellName + '! Have a great day 👋'
-      : 'Thanks for chatting! Have a great day 👋');
-    setTimeout(function () {
-      elBody.innerHTML = '';
-      renderIntro();
-    }, 2500);
+    elStatusTxt.textContent = 'Chat closed — reply to reopen';
+    showSystemMsg('This conversation is closed. Reply here any time to reopen it.');
   }
 
   // ── Toggle panel open/closed ─────────────────────────────────────────────────
@@ -1781,6 +2036,7 @@
     panel.classList.add('open');
     btn.setAttribute('aria-expanded', 'true');
     persist(true);
+    trackEngagement('widget_open');
 
     if (state.phase === 'intro') {
       fetchSupportAgent(function () {
@@ -1791,7 +2047,7 @@
       // isResume=true suppresses the welcome banner and loads history
       renderChatPhase(true);
       // Connect socket only if not already connected from auto-init
-      if (!state.socket) {
+      if (!state.socket || !state.socket.connected) {
         loadSocketIO(function () {
           connectSocket(null);
         });
@@ -1855,6 +2111,7 @@
     }
   });
 
+
   // Close on Escape key
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && state.open) closePanel();
@@ -1867,6 +2124,7 @@
     fetchSupportAgent(function () {
       loadSocketIO(function () {
         connectSocket(null);
+        fetchHistory();
         // Re-open the panel if it was open when the page was last closed/refreshed
         if (state.open) {
           panel.classList.add('open');
@@ -1875,9 +2133,17 @@
         }
       });
     });
+  } else if (state.guestId && state.token) {
+    // Restored anonymous visitor session — keep presence alive without opening chat.
+    fetchSupportAgent(function () {
+      loadSocketIO(function () {
+        connectSocket(null);
+        fetchHistory();
+      });
+    });
   } else {
     // No session — pre-fetch agent info silently so first open is fast
-    fetchSupportAgent(null);
+    fetchSupportAgent(function () { startAnonymousTracking(); });
   }
 
 })();

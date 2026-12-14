@@ -412,9 +412,9 @@ describe('LoginVerification Component', () => {
 
     const inputs = container.querySelectorAll('input[type="text"]');
 
-    inputs.forEach(input => {
+    inputs.forEach((input, index) => {
       expect(input).toHaveAttribute('inputMode', 'numeric');
-      expect(input).toHaveAttribute('maxLength', '1');
+      expect(input).toHaveAttribute('maxLength', index === 0 ? '6' : '1');
     });
   });
 });

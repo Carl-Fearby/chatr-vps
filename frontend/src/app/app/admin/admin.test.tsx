@@ -81,7 +81,7 @@ describe('AdminPage', () => {
 
     await act(async () => { render(<AdminPage />); });
     await waitFor(() => {
-      expect(screen.getByText('No widget contacts yet')).toBeInTheDocument();
+      expect(screen.getByText('No live visitors yet')).toBeInTheDocument();
     });
   });
 

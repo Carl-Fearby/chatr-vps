@@ -21,6 +21,7 @@ export default function BottomNav() {
   const pathname = usePathname();
   const [profileImageUrl, setProfileImageUrl] = useState('/profile/default-profile.jpg');
   const [firstName, setFirstName] = useState('ME');
+  const [isSupport, setIsSupport] = useState(false);
   const [pendingRequests, setPendingRequests] = useState(0);
   const [unreadChats, setUnreadChats] = useState(0);
   const [unreadGroups, setUnreadGroups] = useState(0);
@@ -44,6 +45,18 @@ export default function BottomNav() {
         const userStr = localStorage.getItem('user');
         if (userStr) {
           const user = JSON.parse(userStr);
+          setIsSupport(!!user.isSupport);
+          const token = localStorage.getItem('token');
+          if (token) {
+            fetch(`${API}/api/users/me`, { headers: { Authorization: `Bearer ${token}` } })
+              .then((response) => response.ok ? response.json() : null)
+              .then((freshUser) => {
+                if (!freshUser) return;
+                setIsSupport(freshUser.isSupport === true);
+                localStorage.setItem('user', JSON.stringify({ ...user, ...freshUser }));
+              })
+              .catch(() => undefined);
+          }
           const url = await getProfileImageURL(user.id);
           if (url) {
             setProfileImageUrl(url);
@@ -73,7 +86,7 @@ export default function BottomNav() {
         const { socketFirst } = await import('@/lib/socketRPC');
         const data = await socketFirst(socket, 'conversations:request', {}, 'GET', '/api/users/conversations') as any;
         const total = ((data?.conversations ?? []) as any[]).reduce(
-          (sum: number, c: any) => sum + (c.unreadCount ?? 0), 0
+          (sum: number, c: any) => sum + (c.isGuest ? 0 : (c.unreadCount ?? 0)), 0
         );
         setUnreadChats(total);
       } catch {}
@@ -140,6 +153,7 @@ export default function BottomNav() {
 
   const menuItems = [
     { name: 'CHATS',    href: '/app',           icon: 'fa-comments',   type: 'icon', badge: totalUnread },
+    ...(isSupport ? [{ name: 'LIVE', href: '/app/admin', icon: 'fa-headset', type: 'icon', badge: 0 }] : []),
     { name: 'FRIENDS',  href: '/app/friends',   icon: 'fa-user-group', type: 'icon', badge: pendingRequests },
     { name: 'GROUPS',   href: '/app/groups',    icon: 'fa-users',      type: 'icon', badge: unreadGroups },
     { name: firstName,  href: '/app/profile',   icon: profileImageUrl,  type: 'image' },

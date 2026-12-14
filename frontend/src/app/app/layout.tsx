@@ -16,7 +16,11 @@ export default function AppLayout({
   let headerAction: { icon: string; onClick: () => void; title?: string; color?: string; badge?: string } | { icon: string; onClick: () => void; title?: string; color?: string; badge?: string }[] | undefined;
 
   if (pathname === "/app/admin") {
-    title = "Widget Contacts";
+    title = "Live Visitors";
+  } else if (pathname === "/app/users") {
+    title = "Users";
+  } else if (pathname === "/app/active-users") {
+    title = "Active Users";
   } else if (pathname === "/app/friends") {
     title = "Friends";
   } else if (pathname === "/app/groups") {
@@ -54,7 +58,7 @@ export default function AppLayout({
     ];
   }
 
-  const isAdmin = pathname === "/app/admin";
+  const isAdmin = ["/app/admin", "/app/users", "/app/active-users"].includes(pathname);
 
   return (
     <MobileLayout

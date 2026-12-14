@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { authenticateToken } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
+import { getPresence, getAllOnlineUserIds, getMultiplePresences } from '../lib/redis';
 
 const router = Router();
 
@@ -19,6 +20,100 @@ async function requireSupport(req: Request, res: Response): Promise<boolean> {
   return true;
 }
 
+// Support-only registered-user management.
+router.get('/users', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireSupport(req, res))) return;
+    const users = await prisma.user.findMany({
+      where: { isGuest: false, isBot: false },
+      select: {
+        id: true, email: true, username: true, displayName: true,
+        firstName: true, lastName: true, isSupport: true,
+        emailVerified: true, phoneVerified: true, createdAt: true, lastSeen: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    return res.json(users);
+  } catch (err) {
+    console.error('Admin users error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.patch('/users/:userId/support', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireSupport(req, res))) return;
+    const { userId } = req.params as { userId: string };
+    if (typeof req.body?.isSupport !== 'boolean') {
+      return res.status(400).json({ error: 'isSupport must be a boolean' });
+    }
+    const target = await prisma.user.findFirst({ where: { id: userId, isGuest: false, isBot: false } });
+    if (!target) return res.status(404).json({ error: 'Registered user not found' });
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data: { isSupport: req.body.isSupport },
+      select: { id: true, isSupport: true },
+    });
+    return res.json(updated);
+  } catch (err) {
+    console.error('Admin support-role update error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Live widget sessions. Presence is held in Redis by the authenticated widget socket.
+router.get('/active-users', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireSupport(req, res))) return;
+    const onlineIds = await getAllOnlineUserIds();
+    if (!onlineIds.length) return res.json([]);
+    const presences = await getMultiplePresences(onlineIds);
+    const activeIds = onlineIds.filter((id, index) => {
+      const p = presences[index];
+      return !!p && p.status !== 'offline';
+    });
+    if (!activeIds.length) return res.json([]);
+
+    const guests = await prisma.user.findMany({
+      where: { id: { in: activeIds }, isGuest: true },
+      select: { id: true, displayName: true, contactEmail: true, createdAt: true, widgetContext: true },
+    });
+    const guestMap = new Map(guests.map(g => [g.id, g]));
+
+    return res.json(activeIds.flatMap((id, index) => {
+      const guest = guestMap.get(id);
+      if (!guest) return [];
+      const presence = presences[index];
+      const context = (guest.widgetContext && typeof guest.widgetContext === 'object')
+        ? guest.widgetContext as Record<string, any> : {};
+      return [{
+        id: guest.id,
+        name: guest.displayName || 'Anonymous visitor',
+        contactEmail: guest.contactEmail,
+        status: presence?.status || 'offline',
+        sessionStartedAt: context.sessionStartedAt || guest.createdAt,
+        lastSeen: presence?.lastSeen || null,
+        currentPage: context.pageUrl || null,
+        pageTitle: context.pageTitle || null,
+        referrer: context.referrer || null,
+        pathHistory: Array.isArray(context.pathHistory) ? context.pathHistory : (context.pageUrl ? [{ url: context.pageUrl }] : []),
+        browser: context.browser || null,
+        operatingSystem: context.operatingSystem || null,
+        userAgent: context.userAgent || null,
+        screen: context.screenWidth ? `${context.screenWidth}×${context.screenHeight || ''}` : null,
+        language: context.language || null,
+        timezone: context.timezone || null,
+        returningVisitor: !!context.returningVisitor,
+        detailsEntered: !!context.detailsEntered || !!guest.contactEmail,
+        visitCount: Number(context.visitCount || 1),
+      }];
+    }));
+  } catch (err) {
+    console.error('Admin active-users error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 router.get('/widget-contacts', authenticateToken, async (req: Request, res: Response) => {
   try {
   if (!(await requireSupport(req, res))) return;
@@ -29,7 +124,12 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
       id: true,
       displayName: true,
       contactEmail: true,
+      phoneNumber: true,
       createdAt: true,
+      visitorAssignedToId: true,
+      visitorStatus: true,
+      visitorTags: true,
+      widgetContext: true,
       sentMessages: {
         select: { id: true, content: true, type: true, createdAt: true },
         orderBy: { createdAt: 'asc' },
@@ -45,26 +145,133 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
     orderBy: { createdAt: 'desc' },
   });
 
-  const contacts = guests.map((g) => {
+  const contacts = await Promise.all(guests.map(async (g) => {
     const totalMessages = g._count.sentMessages + g._count.receivedMessages;
     const firstMessage = g.sentMessages[0] || null;
+    let presence = null;
+    try {
+      if (typeof getPresence === 'function') presence = await getPresence(g.id);
+    } catch { /* Redis unavailable — report the guest as offline */ }
 
     return {
       id: g.id,
       name: g.displayName,
       contactEmail: g.contactEmail,
+      phoneNumber: g.phoneNumber,
+      assignedToId: g.visitorAssignedToId,
+      visitorStatus: g.visitorStatus,
+      visitorTags: Array.isArray(g.visitorTags) ? g.visitorTags : [],
       createdAt: g.createdAt,
       hasConversation: totalMessages > 0,
       totalMessages,
+      ...(() => {
+        const context = (g.widgetContext && typeof g.widgetContext === 'object') ? g.widgetContext as Record<string, any> : {};
+        return {
+          currentPage: context.pageUrl || null,
+          pageTitle: context.pageTitle || null,
+          pathHistory: Array.isArray(context.pathHistory) ? context.pathHistory : [],
+          sessionStartedAt: context.sessionStartedAt || g.createdAt,
+          lastSeen: presence?.lastSeen || null,
+          browser: context.browser || null,
+          operatingSystem: context.operatingSystem || null,
+          userAgent: context.userAgent || null,
+          screen: context.screenWidth ? `${context.screenWidth}×${context.screenHeight || ''}` : null,
+          language: context.language || null,
+          timezone: context.timezone || null,
+          referrer: context.referrer || null,
+          entryUrl: context.entryUrl || null,
+          entryAt: context.entryAt || null,
+          landingReferrer: context.landingReferrer || context.referrer || null,
+          utm: context.utm || null,
+          returningVisitor: !!context.returningVisitor,
+          detailsEntered: !!context.detailsEntered || !!g.contactEmail,
+          detailsRequested: !!context.detailsRequested,
+          detailsRequestedAt: context.detailsRequestedAt || null,
+          conversationStatus: context.conversationStatus || 'active',
+          visitCount: Number(context.visitCount || 1),
+          location: { ipAddress: context.ipAddress || null, countryCode: context.countryCode || null, country: context.country || null, region: context.region || null, city: context.city || null },
+        };
+      })(),
+      online: presence?.status === 'online',
+      status: presence?.status || 'offline',
       firstMessage: firstMessage
         ? { content: firstMessage.content, createdAt: firstMessage.createdAt }
         : null,
     };
-  });
+  }));
 
-  return res.json(contacts);
+    // Present one anonymous browser visitor instead of one row per short-lived
+    // widget session. New widgets provide visitorKey; older local sessions use
+    // the server-side browser fingerprint as a backwards-compatible fallback.
+    const grouped = new Map<string, any>();
+    for (const contact of contacts) {
+      const context = (guests.find((guest) => guest.id === contact.id)?.widgetContext && typeof guests.find((guest) => guest.id === contact.id)?.widgetContext === 'object')
+        ? guests.find((guest) => guest.id === contact.id)?.widgetContext as Record<string, any> : {};
+      const fingerprint = [context.ipAddress, contact.userAgent, contact.screen, contact.language].filter(Boolean).join('|');
+      const key = contact.contactEmail ? contact.id : (context.visitorKey || fingerprint || contact.id);
+      const existing = grouped.get(key);
+      if (!existing) {
+        grouped.set(key, { ...contact, visitorGroupKey: key, mergedSessionCount: 1 });
+        continue;
+      }
+
+      const prefer = contact.online && !existing.online ? contact : existing;
+      const history = [...(existing.pathHistory || []), ...(contact.pathHistory || [])]
+        .filter((item, index, all) => all.findIndex((candidate) => candidate.url === item.url && candidate.at === item.at) === index)
+        .sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+      grouped.set(key, {
+        ...existing,
+        ...prefer,
+        id: prefer.id,
+        name: existing.name !== 'Anonymous visitor' ? existing.name : contact.name,
+        contactEmail: existing.contactEmail || contact.contactEmail,
+        hasConversation: existing.hasConversation || contact.hasConversation,
+        totalMessages: existing.totalMessages + contact.totalMessages,
+        firstMessage: existing.firstMessage || contact.firstMessage,
+        pathHistory: history,
+        visitCount: existing.visitCount + contact.visitCount,
+        returningVisitor: existing.returningVisitor || contact.returningVisitor || existing.mergedSessionCount > 0,
+        mergedSessionCount: existing.mergedSessionCount + 1,
+        visitorGroupKey: key,
+      });
+    }
+
+    return res.json(Array.from(grouped.values()));
   } catch (err) {
     console.error('Admin widget-contacts error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Ask a live visitor to provide contact details in their widget.
+router.post('/widget-contacts/:guestId/request-details', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireSupport(req, res))) return;
+    const { guestId } = req.params as { guestId: string };
+    const guest = await prisma.user.findFirst({
+      where: { id: guestId, isGuest: true },
+      select: { id: true, displayName: true, widgetContext: true },
+    });
+    if (!guest) return res.status(404).json({ error: 'Guest not found' });
+
+    const requestedAt = new Date().toISOString();
+    const previous = guest.widgetContext && typeof guest.widgetContext === 'object'
+      ? guest.widgetContext as Record<string, any> : {};
+    await prisma.user.update({
+      where: { id: guestId },
+      data: { widgetContext: { ...previous, detailsRequested: true, detailsRequestedAt: requestedAt } },
+    });
+
+    if (_adminIo) {
+      _adminIo.to(`user:${guestId}`).emit('widget:details-request', {
+        guestId,
+        requestedAt,
+        requestedBy: req.user!.userId,
+      });
+    }
+    return res.json({ success: true, requestedAt });
+  } catch (err) {
+    console.error('Admin request visitor details error:', err);
     return res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -77,7 +284,7 @@ router.get('/widget-contacts/:guestId/messages', authenticateToken, async (req: 
 
   const guest = await prisma.user.findFirst({
     where: { id: guestId, isGuest: true },
-    select: { id: true, displayName: true, contactEmail: true, widgetContext: true },
+    select: { id: true, displayName: true, contactEmail: true, phoneNumber: true, widgetContext: true },
   });
 
   if (!guest) {
@@ -100,9 +307,47 @@ router.get('/widget-contacts/:guestId/messages', authenticateToken, async (req: 
     orderBy: { createdAt: 'asc' },
   });
 
-  return res.json({ guest, messages });
+  const events = await prisma.visitorEvent.findMany({
+    where: { visitorId: guestId },
+    select: { id: true, type: true, pageUrl: true, pageTitle: true, metadata: true, occurredAt: true },
+    orderBy: { occurredAt: 'asc' },
+    take: 200,
+  });
+
+  return res.json({ guest, messages, events });
   } catch (err) {
     console.error('Admin widget-contacts messages error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.get('/widget-metrics', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireSupport(req, res))) return;
+    const days = Math.min(Math.max(Number(req.query.days || 30), 1), 90);
+    const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const [visitors, events] = await Promise.all([
+      prisma.user.findMany({ where: { isGuest: true, createdAt: { gte: since } }, select: { id: true } }),
+      prisma.visitorEvent.findMany({ where: { occurredAt: { gte: since } }, select: { visitorId: true, type: true, occurredAt: true } }),
+    ]);
+    const visitorIds = new Set(visitors.map((visitor) => visitor.id));
+    const onlineIds = await getAllOnlineUserIds();
+    const uniqueVisitors = new Set(events.map((event) => event.visitorId));
+    const count = (type: string) => events.filter((event) => event.type === type).length;
+    const chatVisitors = new Set(events.filter((event) => event.type === 'chat_started').map((event) => event.visitorId));
+    return res.json({
+      days,
+      visitors: Math.max(visitorIds.size, uniqueVisitors.size),
+      activeVisitors: onlineIds.filter((id) => visitorIds.has(id)).length,
+      widgetOpens: count('widget_open'),
+      pageViews: count('page_view'),
+      chatsStarted: chatVisitors.size,
+      messagesSent: count('message_sent'),
+      detailsSubmitted: count('contact_details_submitted'),
+      chatConversionRate: uniqueVisitors.size ? Math.round((chatVisitors.size / uniqueVisitors.size) * 1000) / 10 : 0,
+    });
+  } catch (err) {
+    console.error('Admin widget metrics error:', err);
     return res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -190,8 +435,17 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, async (req: Re
       },
     });
 
+    const guestContext = guest.widgetContext && typeof guest.widgetContext === 'object' ? guest.widgetContext as Record<string, any> : {};
+    const nextGuestContext = { ...guestContext, conversationStatus: 'waiting', lastAgentReplyAt: new Date().toISOString() };
+    await prisma.user.update({
+      where: { id: guestId },
+      data: { widgetContext: nextGuestContext },
+    });
+
     if (_adminIo) {
       _adminIo.to(`user:${guestId}`).emit('message:received', message);
+      const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+      for (const support of supportUsers) _adminIo.to(`user:${support.id}`).emit('widget:visitor:context', { visitorId: guestId, context: nextGuestContext });
     }
 
     return res.json({ message });

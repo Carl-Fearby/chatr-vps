@@ -16,6 +16,7 @@ import ToastContainer from '@/components/ToastContainer/ToastContainer';
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog/ConfirmationDialog';
 import CallOverlay from '@/components/CallOverlay/CallOverlay';
 import RoutePreloader from '@/components/RoutePreloader';
+import { useVisitorToast } from '@/hooks/useVisitorToast';
 
 const TRANSIENT_PATTERNS = [
   'Load failed',
@@ -78,6 +79,7 @@ export default function ClientProviders({ children }: { children: ReactNode }) {
       <WebSocketProvider>
         <PresenceProvider>
         <ToastProvider>
+          <VisitorToastBridge />
           <PanelProvider>
             <ConfirmationProvider>
               <FriendsProvider>
@@ -99,4 +101,9 @@ export default function ClientProviders({ children }: { children: ReactNode }) {
       </LogProvider>
     </ThemeProvider>
   );
+}
+
+function VisitorToastBridge() {
+  useVisitorToast();
+  return null;
 }
