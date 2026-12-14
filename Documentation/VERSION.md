@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.62 — 2026-12-14
+
+**Commit:** `057ad59` — Replace Mailtrap with local email transport
+
+---
+
 ## v0.1.61 — 2026-12-14
 
 **Commit:** `b3f6e65` — Require SMS credentials from environment

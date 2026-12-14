@@ -38,6 +38,9 @@ backend/uploads/**/*
 /.test-cache/*
 !/.test-cache/e2e.json
 
+# Local email outbox
+backend/.local-mail/
+
 # Demo video (auto-generated on commit)
 demo/demo.mp4
 demo/demo.webm

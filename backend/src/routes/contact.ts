@@ -1,7 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
-import { mailtrapClient } from '../services/email';
-import { LOGO_BASE64 } from '../services/logo-base64-constant';
+import { sendEmail } from '../services/email';
 
 const router = Router();
 
@@ -53,8 +52,7 @@ function getContactEmailHtml(name: string, email: string, company: string, messa
  *     summary: Submit a contact enquiry
  *     description: >
  *       Stores the submission in the database and sends a branded HTML email
- *       to the site owner via Mailtrap. If Mailtrap is not configured the
- *       message is logged to stdout instead.
+ *       using the configured local email transport.
  *     tags: [Contact]
  *     security: []
  *     requestBody:
@@ -121,27 +119,19 @@ router.post('/contact', async (req: Request, res: Response) => {
   const htmlContent = getContactEmailHtml(name, email, company || '', message);
   const textContent = `New Contact Enquiry\n\nName: ${name}\nEmail: ${email}${company ? `\nCompany: ${company}` : ''}\n\nMessage:\n${message}`;
 
-  if (mailtrapClient) {
-    try {
-      const base64Data = LOGO_BASE64.replace(/^data:image\/\w+;base64,/, '');
-      await mailtrapClient.send({
-        from: { email: MAIL_FROM_ADDRESS, name: MAIL_FROM_NAME },
-        to: [{ email: CONTACT_TO_EMAIL }],
-        reply_to: { email, name },
-        subject: `Chatr Enquiry from ${name}${company ? ` (${company})` : ''}`,
-        text: textContent,
-        html: htmlContent,
-        attachments: [{ filename: 'logo.png', content: base64Data, type: 'image/png', disposition: 'inline' as const, content_id: 'logo' }],
-      });
-      console.log(`✅ Contact form email sent (from: ${email})`);
-      return res.json({ success: true });
-    } catch (error) {
-      console.error('❌ Failed to send contact email:', error);
-      return res.status(500).json({ error: 'Failed to send message. Please try again.' });
-    }
-  } else {
-    console.log(`📧 [CONTACT] From: ${name} <${email}>${company ? ` (${company})` : ''}\n${message}`);
+  try {
+    await sendEmail({
+      to: CONTACT_TO_EMAIL,
+      replyTo: `${name} <${email}>`,
+      subject: `Chatr Enquiry from ${name}${company ? ` (${company})` : ''}`,
+      text: textContent,
+      html: htmlContent,
+    });
+    console.log(`✅ Contact form email prepared (from: ${email})`);
     return res.json({ success: true });
+  } catch (error) {
+    console.error('❌ Failed to send contact email:', error);
+    return res.status(500).json({ error: 'Failed to send message. Please try again.' });
   }
 });
 

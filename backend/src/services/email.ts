@@ -1,19 +1,97 @@
-import { MailtrapClient } from 'mailtrap';
-import { LOGO_BASE64 } from './logo-base64-constant';
+import 'dotenv/config';
+import { mkdir, writeFile } from 'fs/promises';
+import path from 'path';
+import { randomUUID } from 'crypto';
+import { spawn } from 'child_process';
 import { isTestMode } from '../lib/testMode';
-const MAILTRAP_API_KEY = process.env.MAILTRAP_API_KEY || '';
 const MAIL_FROM_ADDRESS = process.env.MAIL_FROM_ADDRESS || 'noreply@chatr-app.online';
 const MAIL_FROM_NAME = process.env.MAIL_FROM_NAME || 'Chatr';
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
+const EMAIL_TRANSPORT = process.env.EMAIL_TRANSPORT || (process.env.NODE_ENV === 'production' ? 'sendmail' : 'local');
+const EMAIL_OUTBOX_DIR = process.env.EMAIL_OUTBOX_DIR || path.join(process.cwd(), '.local-mail');
+const SENDMAIL_PATH = process.env.SENDMAIL_PATH || '/usr/sbin/sendmail';
 
-let mailtrapClient: MailtrapClient | null = null;
+export interface EmailMessage {
+  to: string;
+  from?: string;
+  replyTo?: string;
+  subject: string;
+  text: string;
+  html?: string;
+}
 
-// Initialize Mailtrap client if API key is available
-if (MAILTRAP_API_KEY) {
-  mailtrapClient = new MailtrapClient({ token: MAILTRAP_API_KEY });
-  console.log('✅ Mailtrap email service initialized');
-} else {
-  console.warn('⚠️  Mailtrap API key not found. Emails will be logged to console only.');
+function escapeHeader(value: string): string {
+  return value.replace(/[\r\n]/g, ' ').trim();
+}
+
+function buildRawEmail(message: EmailMessage): string {
+  const from = message.from || `${MAIL_FROM_NAME} <${MAIL_FROM_ADDRESS}>`;
+  const headers = [
+    `From: ${escapeHeader(from)}`,
+    `To: ${escapeHeader(message.to)}`,
+    ...(message.replyTo ? [`Reply-To: ${escapeHeader(message.replyTo)}`] : []),
+    `Subject: ${escapeHeader(message.subject)}`,
+    'MIME-Version: 1.0',
+  ];
+
+  if (!message.html) {
+    return `${headers.join('\r\n')}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${message.text}\r\n`;
+  }
+
+  const boundary = `chatr-${randomUUID()}`;
+  return [
+    ...headers,
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    '',
+    `--${boundary}`,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: 8bit',
+    '',
+    message.text,
+    `--${boundary}`,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: 8bit',
+    '',
+    message.html,
+    `--${boundary}--`,
+    '',
+  ].join('\r\n');
+}
+
+async function sendViaSendmail(rawEmail: string): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    const child = spawn(SENDMAIL_PATH, ['-t', '-i']);
+    let stderr = '';
+    child.stderr.on('data', (chunk) => { stderr += chunk.toString(); });
+    child.on('error', reject);
+    child.on('close', (code) => code === 0 ? resolve() : reject(new Error(stderr || `sendmail exited with code ${code}`)));
+    child.stdin.end(rawEmail);
+  });
+}
+
+export async function sendEmail(message: EmailMessage): Promise<boolean> {
+  if (checkTestMode()) {
+    console.log(`📧 [Email] Test mode — suppressed email to ${message.to}`);
+    return true;
+  }
+
+  const rawEmail = buildRawEmail(message);
+
+  if (EMAIL_TRANSPORT === 'local') {
+    await mkdir(EMAIL_OUTBOX_DIR, { recursive: true });
+    const filename = `${Date.now()}-${randomUUID()}.eml`;
+    await writeFile(path.join(EMAIL_OUTBOX_DIR, filename), rawEmail, 'utf8');
+    console.log(`📧 [Email] Stored locally: ${path.join(EMAIL_OUTBOX_DIR, filename)}`);
+    return true;
+  }
+
+  if (EMAIL_TRANSPORT === 'sendmail') {
+    await sendViaSendmail(rawEmail);
+    console.log(`✅ Email sent via local sendmail to ${message.to}`);
+    return true;
+  }
+
+  throw new Error(`Unsupported EMAIL_TRANSPORT: ${EMAIL_TRANSPORT}`);
 }
 
 export function getVerificationEmailHtml(code: string, userId: string): string {
@@ -303,42 +381,17 @@ This code will expire in 15 minutes.
 If you didn't create an account, please ignore this email.
   `.trim();
 
-  // If Mailtrap is configured, send email
-  if (mailtrapClient) {
-    try {
-      // Extract base64 data from the data URL
-      const base64Data = LOGO_BASE64.replace(/^data:image\/\w+;base64,/, '');
-
-      await mailtrapClient.send({
-        from: {
-          email: MAIL_FROM_ADDRESS,
-          name: MAIL_FROM_NAME,
-        },
-        to: [{ email }],
-        subject: `Verify your ${MAIL_FROM_NAME} account`,
-        text: textContent,
-        html: htmlContent,
-        attachments: [
-          {
-            filename: 'logo.png',
-            content: base64Data,
-            type: 'image/png',
-            disposition: 'inline',
-            content_id: 'logo'
-          }
-        ]
-      });
-
-      console.log(`✅ Verification email sent to ${email}`);
-      return true;
-    } catch (error) {
-      console.error('❌ Failed to send verification email:', error);
-      // Log the code so it's still accessible in development
-      console.log(`Verification code for ${email}: ${code}`);
-      return false;
-    }
-  } else {
-    // Fallback: Log to console
+  try {
+    await sendEmail({
+      to: email,
+      subject: `Verify your ${MAIL_FROM_NAME} account`,
+      text: textContent,
+      html: htmlContent,
+    });
+    console.log(`✅ Verification email prepared for ${email}`);
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to prepare verification email:', error);
     console.log(`📧 [EMAIL] Verification code for ${email}: ${code}`);
     console.log(`📧 [EMAIL] Verification link: ${verificationLink}`);
     return false;
@@ -372,42 +425,17 @@ This code will expire in 15 minutes.
 Login requested from your device. If this wasn't you, please change your password immediately.
   `.trim();
 
-  // If Mailtrap is configured, send email
-  if (mailtrapClient) {
-    try {
-      // Extract base64 data from the data URL
-      const base64Data = LOGO_BASE64.replace(/^data:image\/\w+;base64,/, '');
-
-      await mailtrapClient.send({
-        from: {
-          email: MAIL_FROM_ADDRESS,
-          name: MAIL_FROM_NAME,
-        },
-        to: [{ email }],
-        subject: `${MAIL_FROM_NAME} Login Verification Code`,
-        text: textContent,
-        html: htmlContent,
-        attachments: [
-          {
-            filename: 'logo.png',
-            content: base64Data,
-            type: 'image/png',
-            disposition: 'inline',
-            content_id: 'logo'
-          }
-        ]
-      });
-
-      console.log(`✅ Login verification email sent to ${email}`);
-      return true;
-    } catch (error) {
-      console.error('❌ Failed to send login verification email:', error);
-      // Log the code so it's still accessible in development
-      console.log(`Login verification code for ${email}: ${code}`);
-      return false;
-    }
-  } else {
-    // Fallback: Log to console
+  try {
+    await sendEmail({
+      to: email,
+      subject: `${MAIL_FROM_NAME} Login Verification Code`,
+      text: textContent,
+      html: htmlContent,
+    });
+    console.log(`✅ Login verification email prepared for ${email}`);
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to prepare login verification email:', error);
     console.log(`📧 [EMAIL] Login verification code for ${email}: ${code}`);
     return false;
   }
@@ -440,45 +468,19 @@ This link will expire in 15 minutes.
 For security reasons, never share this link with anyone.
   `.trim();
 
-  // If Mailtrap is configured, send email
-  if (mailtrapClient) {
-    try {
-      // Extract base64 data from the data URL
-      const base64Data = LOGO_BASE64.replace(/^data:image\/\w+;base64,/, '');
-
-      await mailtrapClient.send({
-        from: {
-          email: MAIL_FROM_ADDRESS,
-          name: MAIL_FROM_NAME,
-        },
-        to: [{ email }],
-        subject: `Reset your ${MAIL_FROM_NAME} password`,
-        text: textContent,
-        html: htmlContent,
-        attachments: [
-          {
-            filename: 'logo.png',
-            content: base64Data,
-            type: 'image/png',
-            disposition: 'inline',
-            content_id: 'logo'
-          }
-        ]
-      });
-
-      console.log(`✅ Password reset email sent to ${email}`);
-      return true;
-    } catch (error) {
-      console.error('❌ Failed to send password reset email:', error);
-      console.log(`Password reset code for ${email}: ${resetCode}`);
-      return false;
-    }
-  } else {
-    // Fallback: Log to console
+  try {
+    await sendEmail({
+      to: email,
+      subject: `Reset your ${MAIL_FROM_NAME} password`,
+      text: textContent,
+      html: htmlContent,
+    });
+    console.log(`✅ Password reset email prepared for ${email}`);
+    return true;
+  } catch (error) {
+    console.error('❌ Failed to prepare password reset email:', error);
     console.log(`📧 [EMAIL] Password reset code for ${email}: ${resetCode}`);
     return false;
   }
 }
-
-export { mailtrapClient };
 
