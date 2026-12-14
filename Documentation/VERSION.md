@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.58 — 2026-12-14
+
+**Commit:** `c201f38` — Upgrade Storybook to 11
+
+---
+
 ## v0.1.57 — 2026-12-14
 
 **Commit:** `d18e11e` — Upgrade backend infrastructure and SDK packages

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import BackgroundBlobs from './BackgroundBlobs';
 
 const meta: Meta<typeof BackgroundBlobs> = {

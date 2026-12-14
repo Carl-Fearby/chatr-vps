@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import PanelFooter from './PanelFooter';
 import Button from '@/components/form-controls/Button/Button';
 

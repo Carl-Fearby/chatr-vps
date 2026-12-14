@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { PanelProvider, usePanels } from '@/contexts/PanelContext';
 import PanelContainer from './PanelContainer';

@@ -1,4 +1,4 @@
-import type { Preview } from '@storybook/react';
+import type { Preview } from '@storybook/react-vite';
 import '../src/app/globals.css';
 import React from 'react';
 
@@ -21,20 +21,19 @@ const preview: Preview = {
       },
     },
     backgrounds: {
-      default: 'dark',
-      values: [
-        { name: 'dark', value: '#0f172a' },
-        { name: 'light', value: '#f8fafc' },
-        { name: 'mid', value: '#1e293b' },
-      ],
+      options: {
+        dark: { name: 'dark', value: '#0f172a' },
+        light: { name: 'light', value: '#f8fafc' },
+        mid: { name: 'mid', value: '#1e293b' }
+      }
     },
     layout: 'fullscreen',
   },
+
   globalTypes: {
     theme: {
       name: 'Theme',
       description: 'Global theme for components',
-      defaultValue: 'dark',
       toolbar: {
         icon: 'mirror',
         items: [
@@ -44,6 +43,7 @@ const preview: Preview = {
       },
     },
   },
+
   decorators: [
     (Story, context) => (
       <div data-theme={context.globals.theme} style={{ minHeight: '100vh' }}>
@@ -51,6 +51,13 @@ const preview: Preview = {
       </div>
     ),
   ],
+
+  initialGlobals: {
+    backgrounds: {
+      value: 'dark'
+    },
+    theme: 'dark'
+  }
 };
 
 export default preview;

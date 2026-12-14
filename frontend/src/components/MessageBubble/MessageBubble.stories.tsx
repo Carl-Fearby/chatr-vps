@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef, useEffect, useState } from 'react';
 import MessageBubble, { type Message } from './MessageBubble';
 import { extractWaveformFromFile } from '@/utils/extractWaveform';

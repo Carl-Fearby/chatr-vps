@@ -1,4 +1,4 @@
-import { fn } from '@storybook/test';
+import { fn } from 'storybook/test';
 
 const prefetchFn = fn().mockReturnValue(Promise.resolve());
 const pushFn = fn();

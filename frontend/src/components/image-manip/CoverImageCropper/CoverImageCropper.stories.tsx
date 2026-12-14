@@ -1,6 +1,6 @@
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
-import { fn } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import CoverImageCropper from './CoverImageCropper';
@@ -62,13 +62,23 @@ export const Default: Story = {
     onCancel: fn(),
     isDark: true,
   },
-  parameters: { backgrounds: { default: 'dark' }, docs: { story: { inline: false, iframeHeight: 550 } } },
+
+  parameters: {
+    docs: { story: { inline: false, iframeHeight: 550 } }
+  },
+
   decorators: [
     (Story) => {
       document.body.style.backgroundColor = '#0f172a';
       return <Story />;
     },
   ],
+
+  globals: {
+    backgrounds: {
+      value: "dark"
+    }
+  }
 };
 
 export const LightTheme: Story = {
@@ -78,11 +88,21 @@ export const LightTheme: Story = {
     onCancel: fn(),
     isDark: false,
   },
-  parameters: { backgrounds: { default: 'light' }, docs: { story: { inline: false, iframeHeight: 550 } } },
+
+  parameters: {
+    docs: { story: { inline: false, iframeHeight: 550 } }
+  },
+
   decorators: [
     (Story) => {
       document.body.style.backgroundColor = '#ffffff';
       return <Story />;
     },
   ],
+
+  globals: {
+    backgrounds: {
+      value: "light"
+    }
+  }
 };
