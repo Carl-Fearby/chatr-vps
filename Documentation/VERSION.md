@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.56 — 2026-12-14
+
+**Commit:** `b3d736e` — Upgrade backend to Express 5
+
+---
+
 ## v0.1.55 — 2026-12-14
 
 **Commit:** `b119547` — Upgrade backend to Prisma 7

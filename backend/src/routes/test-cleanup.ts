@@ -371,7 +371,7 @@ router.delete('/user/:userId', async (req: Request, res: Response) => {
     return res.status(404).json({ error: 'Not found' });
   }
 
-  const { userId } = req.params;
+  const { userId } = req.params as { userId: string };
   if (!userId) return res.status(400).json({ error: 'userId required' });
 
   try {

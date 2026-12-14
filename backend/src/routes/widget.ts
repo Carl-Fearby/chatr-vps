@@ -19,7 +19,7 @@ export function setWidgetSocketIO(io: any) { _widgetIo = io; }
 // All widget endpoints are open to any origin (used by 3rd-party sites)
 const widgetCors = cors({ origin: '*', credentials: false });
 router.use(widgetCors);
-router.options('*', widgetCors);
+router.options('/{*splat}', widgetCors);
 
 // ── Shared: delete a guest user and all their data ────────────────────────────
 export async function deleteGuestUser(guestId: string): Promise<void> {

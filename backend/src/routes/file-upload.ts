@@ -377,7 +377,7 @@ router.get('/download/:messageId', authenticateToken as any, async (req: Request
     }
 
     const message = await prisma.message.findUnique({
-      where: { id: req.params.messageId },
+      where: { id: String(req.params.messageId) },
       select: { fileUrl: true, fileName: true, fileType: true, senderId: true, recipientId: true },
     });
 

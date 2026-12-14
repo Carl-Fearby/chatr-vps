@@ -73,7 +73,7 @@ router.get('/widget-contacts/:guestId/messages', authenticateToken, async (req: 
   try {
   if (!(await requireSupport(req, res))) return;
 
-  const { guestId } = req.params;
+  const { guestId } = req.params as { guestId: string };
 
   const guest = await prisma.user.findFirst({
     where: { id: guestId, isGuest: true },
@@ -111,7 +111,7 @@ router.delete('/widget-contacts/:guestId', authenticateToken, async (req: Reques
   try {
   if (!(await requireSupport(req, res))) return;
 
-  const { guestId } = req.params;
+  const { guestId } = req.params as { guestId: string };
 
   const guest = await prisma.user.findFirst({
     where: { id: guestId, isGuest: true },
@@ -140,7 +140,7 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, async (req: Re
   try {
     if (!(await requireSupport(req, res))) return;
 
-    const { guestId } = req.params;
+    const { guestId } = req.params as { guestId: string };
     const { content } = req.body as { content?: string };
 
     if (!content || !content.trim()) {

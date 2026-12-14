@@ -154,7 +154,7 @@ interface AuthenticatedRequest extends Request {
 router.get('/:recipientId', authenticateToken as any, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.user?.userId;
-    const { recipientId } = req.params;
+    const { recipientId } = req.params as { recipientId: string };
     const { limit = '50', before } = req.query;
 
     if (!userId) {
@@ -328,7 +328,7 @@ router.get('/:recipientId', authenticateToken as any, async (req: AuthenticatedR
 // GET /api/messages/:id/edits - Retrieve full edit-history audit trail (both parties, legal record)
 router.get('/:id/edits', authenticateToken as any, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const { id } = req.params as { id: string };
     const userId = req.user?.userId;
     if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
@@ -418,7 +418,7 @@ router.get('/:id/edits', authenticateToken as any, async (req: AuthenticatedRequ
 // PATCH /api/messages/:id/waveform - Update waveform after client-side analysis
 router.patch('/:id/waveform', authenticateToken as any, async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const { id } = req.params as { id: string };
     const { waveform, duration } = req.body;
     const userId = req.user?.userId;
 
