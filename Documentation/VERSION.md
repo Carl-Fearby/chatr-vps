@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.60 — 2026-12-14
+
+**Commit:** `c827dfc` — Keep generated Next files stable
+
+---
+
 ## v0.1.59 — 2026-12-14
 
 **Commit:** `f148101` — Upgrade ESLint tooling to 10

@@ -51,3 +51,6 @@ demo/demo-recording.log
 
 # Word temp files
 ~$*.docx
+
+# Next.js generated guidance file
+/frontend/AGENTS.md
