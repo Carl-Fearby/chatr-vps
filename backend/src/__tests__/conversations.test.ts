@@ -21,7 +21,7 @@ jest.mock('../routes/widget', () => ({
 }));
 
 import conversationsRouter, { setConversationsSocketIO } from '../routes/conversations';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@/generated/prisma/client';
 import { acceptConversation, declineConversation, nukeConversation, nukeByParticipants } from '../lib/conversation';
 import { invalidateConversationCache } from '../lib/redis';
 

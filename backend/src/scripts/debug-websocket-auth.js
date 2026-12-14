@@ -2,7 +2,7 @@
 // Run with: node src/scripts/debug-websocket-auth.js
 
 const jwt = require('jsonwebtoken');
-const { PrismaClient } = require('@prisma/client');
+const { PrismaClient } = require('../generated/prisma/client');
 require('dotenv').config();
 
 const prisma = new PrismaClient();

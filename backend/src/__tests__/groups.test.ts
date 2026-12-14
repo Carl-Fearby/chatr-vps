@@ -1,7 +1,7 @@
 import request from 'supertest';
 import express from 'express';
 import jwt from 'jsonwebtoken';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@/generated/prisma/client';
 
 jest.mock('../services/waveform', () => ({
   generatePlaceholderWaveform: jest.fn(() => new Array(50).fill(0.5)),

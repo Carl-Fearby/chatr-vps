@@ -1,0 +1,265 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                      String    @id @default(uuid())
+  email                   String?   @unique
+  phoneNumber             String? // Removed @unique to allow dev phone sharing
+  username                String    @unique
+  displayName             String?
+  firstName               String?
+  lastName                String?
+  password                String
+  profileImage            String?
+  coverImage              String?
+  twoFactorSecret         String?
+  twoFactorEnabled        Boolean   @default(false)
+  emailVerified           Boolean   @default(false)
+  phoneVerified           Boolean   @default(false)
+  emailVerificationCode   String?
+  phoneVerificationCode   String?
+  verificationExpiry      DateTime?
+  passwordResetCode       String?
+  passwordResetExpiry     DateTime?
+  loginVerificationCode   String?
+  loginVerificationExpiry DateTime?
+  loginVerificationMethod String?
+  lastSeen                DateTime?
+  privacyOnlineStatus     String    @default("everyone")
+  privacyPhone            String    @default("nobody")
+  privacyEmail            String    @default("nobody")
+  privacyFullName         String    @default("everyone")
+  privacyGender           String    @default("nobody")
+  privacyJoinedDate       String    @default("everyone")
+  gender                  String?
+  isBot                   Boolean   @default(false)
+  isSupport               Boolean   @default(false)
+  isGuest                 Boolean   @default(false)
+  contactEmail            String?
+  widgetContext           Json?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  sentMessages       Message[]            @relation("Sender")
+  receivedMessages   Message[]            @relation("Recipient")
+  groupMemberships   GroupMember[]
+  groupsOwned        Group[]
+  sentGroupMessages  GroupMessage[]       @relation("GroupSender")
+  messageReactions   MessageReaction[]
+  messageEdits       MessageEditHistory[]
+  friendRequestsSent Friendship[]         @relation("FriendRequests")
+  friendRequestsRcvd Friendship[]         @relation("FriendAddressees")
+  conversationsAsA   Conversation[]       @relation("ConversationUserA")
+  conversationsAsB   Conversation[]       @relation("ConversationUserB")
+  callsMade          Call[]               @relation("CallsMade")
+  callsReceived      Call[]               @relation("CallsReceived")
+}
+
+model Message {
+  id          String    @id @default(uuid())
+  senderId    String
+  sender      User      @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String
+  recipient   User      @relation("Recipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  content     String
+  type        String    @default("text")
+  status      String    @default("sent")
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  isRead      Boolean   @default(false)
+
+  // File metadata for images, documents, and audio files
+  fileUrl  String?
+  fileName String?
+  fileSize Int?
+  fileType String?
+
+  // Audio-specific metadata for voice messages
+  audioWaveform Json? // Array of amplitude values (0-1)
+  audioDuration Float? // Duration in seconds
+
+  // Soft delete for unsend
+  deletedAt DateTime?
+
+  // Edit tracking
+  edited   Boolean   @default(false)
+  editedAt DateTime?
+
+  // Link preview metadata (Open Graph)
+  linkPreview Json?
+
+  // Reply-to snapshot (stores orignal message snapshot so it survives unsend/delete)
+  replyToId         String?
+  replyToContent    String?
+  replyToSenderName String? // display name of the original sender
+  replyToType       String? // type of the original message (text/audio/image/file)
+  replyToDuration   Float? // duration in seconds for audio replies
+
+  reactions   MessageReaction[]
+  editHistory MessageEditHistory[]
+
+  @@index([senderId])
+  @@index([recipientId])
+  @@index([senderId, recipientId, createdAt(sort: Desc)])
+  @@index([recipientId, senderId, createdAt(sort: Desc)])
+  @@index([recipientId, isRead, deletedAt])
+}
+
+// Immutable audit log — one row per edit, never deleted
+model MessageEditHistory {
+  id              String   @id @default(uuid())
+  messageId       String
+  message         Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  editedById      String
+  editedBy        User     @relation(fields: [editedById], references: [id], onDelete: Cascade)
+  previousContent String // the content BEFORE this edit
+  editedAt        DateTime @default(now())
+
+  @@index([messageId])
+  @@index([editedById])
+}
+
+model MessageReaction {
+  id        String   @id @default(uuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, userId]) // one reaction per user per message
+  @@index([messageId])
+  @@index([userId])
+}
+
+model GroupMessage {
+  id            String    @id @default(uuid())
+  groupId       String
+  group         Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  senderId      String
+  sender        User      @relation("GroupSender", fields: [senderId], references: [id], onDelete: Cascade)
+  content       String
+  type          String    @default("text")
+  fileUrl       String?
+  fileName      String?
+  fileSize      Int?
+  fileType      String?
+  audioWaveform Json?
+  audioDuration Float?
+  linkPreview   Json?
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([groupId, createdAt])
+  @@index([senderId])
+}
+
+model Group {
+  id           String         @id @default(uuid())
+  name         String
+  description  String?
+  profileImage String?
+  coverImage   String?
+  ownerId      String
+  owner        User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  members      GroupMember[]
+  messages     GroupMessage[]
+
+  // AI-generated conversation summary
+  summary             String?
+  summaryMessageCount Int?
+  summaryGeneratedAt  DateTime?
+
+  @@index([ownerId])
+}
+
+model GroupMember {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  role      String   @default("member") // "owner" | "admin" | "member"
+  status    String   @default("pending") // "pending" | "accepted"
+  invitedBy String? // userId of whoever invited this member
+  joinedAt  DateTime @default(now())
+
+  @@unique([userId, groupId])
+  @@index([userId])
+  @@index([groupId])
+}
+
+model Conversation {
+  id           String   @id @default(uuid())
+  participantA String
+  participantB String
+  initiatorId  String
+  status       String   @default("pending") // "pending" | "accepted"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // AI-generated conversation summary
+  summary             String?
+  summaryMessageCount Int?
+  summaryGeneratedAt  DateTime?
+
+  userA User @relation("ConversationUserA", fields: [participantA], references: [id], onDelete: Cascade)
+  userB User @relation("ConversationUserB", fields: [participantB], references: [id], onDelete: Cascade)
+
+  @@unique([participantA, participantB])
+  @@index([participantA])
+  @@index([participantB])
+}
+
+model ContactSubmission {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  company   String?
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([email])
+}
+
+model Call {
+  id         String    @id @default(uuid())
+  callerId   String
+  caller     User      @relation("CallsMade", fields: [callerId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User      @relation("CallsReceived", fields: [receiverId], references: [id], onDelete: Cascade)
+  status     String    @default("ringing") // "ringing" | "active" | "ended" | "missed" | "rejected" | "busy"
+  startedAt  DateTime?
+  endedAt    DateTime?
+  duration   Int? // seconds
+  createdAt  DateTime  @default(now())
+
+  @@index([callerId])
+  @@index([receiverId])
+  @@index([callerId, receiverId, createdAt(sort: Desc)])
+}
+
+model Friendship {
+  id          String   @id @default(uuid())
+  requesterId String
+  requester   User     @relation("FriendRequests", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   User     @relation("FriendAddressees", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      String   @default("pending") // "pending" | "accepted" | "blocked"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([requesterId, addresseeId])
+  @@index([requesterId])
+  @@index([addresseeId])
+}

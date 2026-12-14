@@ -1,10 +1,9 @@
 import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../lib/prisma';
 import { mailtrapClient } from '../services/email';
 import { LOGO_BASE64 } from '../services/logo-base64-constant';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 const MAIL_FROM_ADDRESS = process.env.MAIL_FROM_ADDRESS || 'noreply@chatr-app.online';
 const MAIL_FROM_NAME = process.env.MAIL_FROM_NAME || 'Chatr';

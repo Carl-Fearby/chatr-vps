@@ -1,6 +1,6 @@
 import request from 'supertest';
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@/generated/prisma/client';
 
 jest.mock('../services/email', () => ({
   mailtrapClient: { send: jest.fn().mockResolvedValue(undefined) },

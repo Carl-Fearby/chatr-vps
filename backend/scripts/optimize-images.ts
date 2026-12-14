@@ -3,7 +3,7 @@
  * Run with: npx tsx scripts/optimize-images.ts
  */
 import sharp from 'sharp';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../src/generated/prisma/client';
 import path from 'path';
 import fs from 'fs';
 

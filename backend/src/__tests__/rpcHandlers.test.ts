@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@/generated/prisma/client';
 
 jest.mock('../lib/redis', () => ({
   checkRateLimit: jest.fn().mockResolvedValue({ allowed: true }),

@@ -86,7 +86,7 @@ const mockPrismaClient = {
   $disconnect: jest.fn(),
 };
 
-jest.mock('@prisma/client', () => ({
+jest.mock('@/generated/prisma/client', () => ({
   PrismaClient: jest.fn(() => mockPrismaClient),
 }));
 

@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@/generated/prisma/client';
 
 jest.mock('../lib/redis', () => ({
   setPresence: jest.fn().mockResolvedValue(undefined),

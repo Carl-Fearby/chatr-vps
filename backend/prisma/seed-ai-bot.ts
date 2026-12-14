@@ -5,7 +5,7 @@
  * Run with: npx ts-node -r tsconfig-paths/register --project tsconfig.seed.json prisma/seed-ai-bot.ts
  */
 
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../src/generated/prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();

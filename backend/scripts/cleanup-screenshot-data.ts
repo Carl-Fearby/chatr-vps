@@ -6,7 +6,7 @@
  * - Orphaned groups created by repeated runs
  * - Reactions/edits on seeded messages
  */
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../src/generated/prisma/client';
 
 const prisma = new PrismaClient();
 

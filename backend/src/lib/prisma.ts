@@ -1,4 +1,6 @@
-import { PrismaClient } from '@prisma/client';
+import 'dotenv/config';
+import { PrismaClient } from '@/generated/prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 
 const globalForPrisma = globalThis as unknown as { __prisma?: PrismaClient };
 
@@ -28,7 +30,7 @@ export const prisma =
   globalForPrisma.__prisma ??
   new PrismaClient({
     log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
-    datasourceUrl: getDatasourceUrl(),
+    adapter: new PrismaPg(getDatasourceUrl() ?? 'postgresql://localhost:5432/postgres'),
   });
 
 if (process.env.NODE_ENV !== 'production') {

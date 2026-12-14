@@ -1,5 +1,5 @@
 // Quick script to check database and create test user if needed
-const { PrismaClient } = require('@prisma/client');
+const { PrismaClient } = require('../generated/prisma/client');
 const bcrypt = require('bcryptjs');
 require('dotenv').config();
 
