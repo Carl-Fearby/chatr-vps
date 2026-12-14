@@ -985,6 +985,109 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Shared panel chrome. These classes are intentionally global because the
+   panel content is rendered through a portal. */
+.auth-panel-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-black-70);
+  backdrop-filter: blur(4px);
+  z-index: 9998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  touch-action: none;
+}
+.auth-panel-backdrop.active { opacity: 1; pointer-events: auto; }
+.auth-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-primary);
+  border-left: 1px solid var(--border-color);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -10px 0 30px var(--overlay-black-50);
+}
+[data-theme='light'] .auth-panel { background: var(--bg-primary); }
+.auth-panel-header {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  gap: 0;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--color-slate-800);
+  backdrop-filter: blur(10px);
+  min-height: 56px;
+  position: relative;
+  z-index: 10;
+  overflow: visible;
+}
+[data-theme='light'] .auth-panel-header { background: var(--color-slate-50); }
+.auth-panel-back {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-size: 2.75rem;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.2s;
+  width: 36px;
+  flex-shrink: 0;
+  line-height: 0.8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -0.5rem;
+  margin-left: -8px;
+}
+.auth-panel-back:hover { opacity: 0.7; }
+.auth-panel-title {
+  font-size: 1rem !important;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+  flex: 1;
+  line-height: 1.5;
+}
+[data-theme='light'] .auth-panel-title { color: var(--color-slate-900); }
+.auth-panel-close {
+  background: none;
+  border: none;
+  color: var(--blue-300);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  transition: color 0.2s;
+  line-height: 1;
+  min-width: 60px;
+  text-align: right;
+}
+.auth-panel-close:hover { color: var(--orange-500); }
+.auth-panel-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.auth-panel-content::-webkit-scrollbar { display: none; }
+.auth-panel:not([data-fullwidth='true']) .auth-panel-content { padding: 2rem 1.5rem; }
+.auth-panel[data-fullwidth='true'] .auth-panel-content {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.auth-panel-logo { display: flex; justify-content: center; margin-bottom: 2rem; }
+@media (max-width: 640px) { .auth-panel { max-width: 100%; } }
+
 
 /* Chrome backdrop-filter bug workaround - disable all blurs in Chrome */
 html.is-chrome *,

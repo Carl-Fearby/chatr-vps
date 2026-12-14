@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.54 — 2026-12-14
+
+**Commit:** `445379d` — Upgrade frontend tooling and stabilize local dev
+
+---
+
 ## v0.1.53 — 2026-12-14
 
 **Commit:** `db6650a` — Use native PostgreSQL and Redis for development
