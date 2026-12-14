@@ -13,16 +13,20 @@ global.fetch = mockFetch as any;
 
 describe('SMS Service', () => {
   const origEnableSMS = process.env.ENABLE_SMS;
+  const origSmsWorksJwt = process.env.SMS_WORKS_JWT;
 
   beforeEach(() => {
     jest.clearAllMocks();
     process.env.ENABLE_SMS = '1';
     process.env.NODE_ENV = 'production';
+    process.env.SMS_WORKS_JWT = 'test-sms-jwt';
   });
 
   afterEach(() => {
     process.env.ENABLE_SMS = origEnableSMS;
     process.env.NODE_ENV = 'test';
+    if (origSmsWorksJwt === undefined) delete process.env.SMS_WORKS_JWT;
+    else process.env.SMS_WORKS_JWT = origSmsWorksJwt;
   });
 
   describe('validatePhoneNumber', () => {

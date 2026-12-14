@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.61 — 2026-12-14
+
+**Commit:** `b3f6e65` — Require SMS credentials from environment
+
+---
+
 ## v0.1.60 — 2026-12-14
 
 **Commit:** `c827dfc` — Keep generated Next files stable

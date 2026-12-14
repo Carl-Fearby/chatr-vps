@@ -11,7 +11,6 @@ interface SMSOptions {
 }
 
 // SMS Works configuration
-const SMS_WORKS_JWT = process.env.SMS_WORKS_JWT || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXkiOiI4NmYyZWYwMS0zOTMxLTQ3NzUtOTIyYi1lYWFiM2QxOGNjODYiLCJzZWNyZXQiOiJmY2UzNzc4YjE3OTAwNTkwZjZiOWE3M2M3ZjE3MGJlNzY2NTJjNWJhY2E0ZDhjZjExMzQyNzNkZmQyYzRkZWE5IiwiaWF0IjoxNzcxMjQ5Mzk2LCJleHAiOjI1NTk2NDkzOTZ9.ZkcZ1aPHN55IY1OZDyOnQkGXBZ3Zq5NgBxka3Fgh__4';
 const SMS_WORKS_API_URL = 'https://api.thesmsworks.co.uk/v1/message/send';
 const PRODUCT_NAME = process.env.PRODUCT_NAME || 'Chatr';
 const SMS_WORKS_SENDER = process.env.SMS_WORKS_SENDER || PRODUCT_NAME; // Use product name as sender
@@ -27,6 +26,11 @@ export async function sendSMS(phoneNumber: string, message: string): Promise<voi
     console.log(`📱 [SMS] Suppressed (test/dev mode) — SMS to ${phoneNumber}`);
     return;
   }
+  const smsWorksJwt = process.env.SMS_WORKS_JWT || '';
+  if (!smsWorksJwt) {
+    console.error('📱 [SMS Works] SMS_WORKS_JWT is not configured; SMS not sent');
+    return;
+  }
   console.log('📱 [SMS Works] Sending SMS:');
   console.log(`   To: ${phoneNumber}`);
   console.log(`   Message: ${message}`);
@@ -38,7 +42,7 @@ export async function sendSMS(phoneNumber: string, message: string): Promise<voi
 
     console.log(`📱 [SMS Works] Original phone: ${phoneNumber}`);
     console.log(`📱 [SMS Works] Cleaned phone: ${cleanedPhone}`);
-    console.log(`📱 [SMS Works] JWT token: ${SMS_WORKS_JWT.substring(0, 50)}...`);
+    console.log(`📱 [SMS Works] JWT token configured: ${smsWorksJwt.length > 0}`);
     console.log(`📱 [SMS Works] API URL: ${SMS_WORKS_API_URL}`);
     console.log(`📱 [SMS Works] Sender: ${SMS_WORKS_SENDER}`);
 
@@ -54,7 +58,7 @@ export async function sendSMS(phoneNumber: string, message: string): Promise<voi
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `JWT ${SMS_WORKS_JWT}`,  // SMS Works requires "JWT " prefix
+        'Authorization': `JWT ${smsWorksJwt}`,  // SMS Works requires "JWT " prefix
       },
       body: JSON.stringify(requestBody),
     });
