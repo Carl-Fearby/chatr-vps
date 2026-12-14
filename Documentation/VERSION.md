@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.59 — 2026-12-14
+
+**Commit:** `f148101` — Upgrade ESLint tooling to 10
+
+---
+
 ## v0.1.58 — 2026-12-14
 
 **Commit:** `c201f38` — Upgrade Storybook to 11
