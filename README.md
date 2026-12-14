@@ -24,7 +24,7 @@ cd ..
 bash dev.sh
 ```
 
-Visit `https://localhost:3000` — unauthenticated users are redirected to `/login`.
+Visit `https://localhost:3000` — unauthenticated users are redirected to `/login`. PostgreSQL and Redis run as native local services; Docker is optional.
 
 ## Project Structure
 

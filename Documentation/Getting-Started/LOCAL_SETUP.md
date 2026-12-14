@@ -6,7 +6,8 @@
 |------|---------|---------|
 | Node.js | 20.x | https://nodejs.org |
 | npm | 10.x | bundled with Node |
-| Docker | 24.x+ | https://docker.com |
+| PostgreSQL | 16.x+ | Local service on port 5432 |
+| Redis | 7.x+ | Local service on port 6379 |
 | Git | any | https://git-scm.com |
 
 ## 1. Clone the repository
@@ -18,11 +19,14 @@ cd chatr
 
 ## 2. Start infrastructure (PostgreSQL + Redis)
 
+Start PostgreSQL and Redis using your operating system’s service manager. On macOS with Homebrew:
+
 ```bash
-docker compose up -d
+brew services start postgresql@16
+brew services start redis
 ```
 
-This starts:
+This provides:
 - PostgreSQL on `localhost:5432`
 - Redis on `localhost:6379`
 

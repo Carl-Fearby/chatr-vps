@@ -10,7 +10,8 @@ A step-by-step guide to running Chatr locally and configuring each external serv
 |------------|---------|------------------------------------|-----------------------------------|
 | Node.js    | 20.x    | Runtime for frontend and backend   | https://nodejs.org                |
 | npm        | 10.x    | Package manager (bundled with Node)| —                                 |
-| Docker     | 24.x+   | Runs PostgreSQL and Redis locally  | https://docker.com                |
+| PostgreSQL | 16.x+   | Local database service             | —                                 |
+| Redis      | 7.x+    | Local cache service                | —                                 |
 | Git        | any     | Version control                    | https://git-scm.com               |
 
 ---
@@ -39,7 +40,7 @@ cd backend
 cp .env.example .env
 ```
 
-The minimum config to get running (the defaults in `.env.example` work out of the box with Docker):
+The minimum config to get running works with native PostgreSQL and Redis:
 
 ```env
 PORT=3001
@@ -74,8 +75,7 @@ bash dev.sh
 ```
 
 This single command handles everything:
-- Starts Docker containers (PostgreSQL + Redis)
-- Waits for databases to be healthy
+- Checks native PostgreSQL and Redis and creates the local database when possible
 - Runs pending Prisma migrations
 - Starts the backend (`http://localhost:3001`)
 - Starts the frontend (`https://localhost:3000` — HTTPS via `--experimental-https`)
@@ -84,7 +84,7 @@ This single command handles everything:
 - Starts the widget file watcher
 - Starts the dashboard cache invalidator
 
-Press `Ctrl+C` to stop everything (including Docker containers).
+Press `Ctrl+C` to stop the Chatr processes. PostgreSQL and Redis remain running as system services.
 
 ### Verify
 
@@ -255,25 +255,24 @@ Tests run automatically on every commit via Husky pre-commit hooks. Commits are 
 # Reset the database (drops all data, re-runs migrations)
 cd backend && npx prisma migrate reset
 
-# Nuclear reset — remove Docker volumes and start fresh
-docker compose down -v
+# Reset the local database and start fresh
+dropdb -h 127.0.0.1 chatr
 bash dev.sh
 ```
 
 ---
 
-## Deploying to AWS
+## Deploying to a VPS
 
-Chatr includes a one-command deploy script that provisions an EC2 instance with Nginx, SSL, PM2, and your full stack. All secrets live in `.env.deploy` (gitignored).
+Chatr includes deployment scripts for an Ubuntu VPS with Nginx, SSL, systemd, PostgreSQL, Redis, and the full stack. All secrets live in `.env.deploy` (gitignored).
 
-### 1. Set up AWS infrastructure
+### 1. Set up the VPS
 
 You'll need:
-- An **EC2 instance** (Ubuntu 22.04+) with ports 22, 80, 443 open
-- An **RDS PostgreSQL** instance (or any PostgreSQL server)
-- An **ElastiCache Redis** cluster (or any Redis server)
-- An **S3 bucket** for file uploads
-- A **domain** with DNS A records pointing to your EC2 IP
+- An **Ubuntu VPS** with ports 22, 80, and 443 open
+- PostgreSQL 16 and Redis 7 installed locally
+- Optional S3-compatible object storage for production uploads
+- A **domain** with DNS A records pointing to the VPS IP
 
 ### 2. Configure `.env.deploy`
 
@@ -286,7 +285,7 @@ Fill in your server address, SSH key path, database credentials, Redis host, JWT
 ### 3. Deploy
 
 ```bash
-# Full deploy (system packages, code, build, Nginx, SSL)
+# Full deploy (code, build, Nginx, SSL)
 bash aws.sh
 
 # Or deploy only what changed
@@ -308,8 +307,8 @@ Deployment is manual. Run `bash aws.sh` from the project root whenever you're re
 
 | Problem | Solution |
 |---------|----------|
-| `ECONNREFUSED` on port 5432 | `dev.sh` starts Docker automatically — make sure Docker Desktop is running |
-| `ECONNREFUSED` on port 6379 | Same as above — Redis runs in Docker via `dev.sh` |
+| `ECONNREFUSED` on port 5432 | Start PostgreSQL and confirm it listens on `127.0.0.1:5432` |
+| `ECONNREFUSED` on port 6379 | Start Redis and confirm `redis-cli ping` returns `PONG` |
 | Emails not sending | Check `MAILTRAP_API_KEY` in `.env`. Without it, codes print to the console |
 | SMS not sending | SMS is suppressed in dev by default. Set `ENABLE_SMS=1` to enable |
 | Luna not responding | Set `OPENAI_API_KEY` in `.env`. Without it, Luna is disabled |

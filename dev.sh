@@ -19,31 +19,56 @@ lsof -ti:5555 | xargs kill -9 2>/dev/null
 lsof -ti:6006 | xargs kill -9 2>/dev/null
 sleep 1
 
-# Check Docker
-if ! docker ps > /dev/null 2>&1; then
-    echo "⚠️  Starting Docker..."
-    colima start
-    sleep 2
+# Use native PostgreSQL and Redis. Docker is optional and no longer required
+# for the normal development workflow.
+echo "🐘 Checking local PostgreSQL..."
+if ! command -v psql >/dev/null 2>&1 || ! command -v pg_isready >/dev/null 2>&1; then
+    echo "❌ PostgreSQL client tools are required. Install PostgreSQL 16, then rerun dev.sh."
+    exit 1
+fi
+if ! pg_isready -h 127.0.0.1 -p 5432 >/dev/null 2>&1; then
+    if command -v brew >/dev/null 2>&1; then
+        brew services start postgresql@16 >/dev/null 2>&1 || brew services start postgresql >/dev/null 2>&1 || true
+    elif command -v systemctl >/dev/null 2>&1; then
+        sudo systemctl start postgresql || true
+    fi
+fi
+if ! pg_isready -h 127.0.0.1 -p 5432 >/dev/null 2>&1; then
+    echo "❌ PostgreSQL is not accepting connections on 127.0.0.1:5432."
+    exit 1
 fi
 
-# Start database containers
-echo "🐘 Starting database containers..."
-docker-compose up -d
-echo "✓ Database containers started"
-echo ""
+echo "🔴 Checking local Redis..."
+if ! command -v redis-cli >/dev/null 2>&1; then
+    echo "❌ redis-cli is required. Install Redis, then rerun dev.sh."
+    exit 1
+fi
+if ! redis-cli ping >/dev/null 2>&1; then
+    if command -v brew >/dev/null 2>&1; then
+        brew services start redis >/dev/null 2>&1 || true
+    elif command -v systemctl >/dev/null 2>&1; then
+        sudo systemctl start redis-server || true
+    else
+        redis-server --daemonize yes
+    fi
+fi
+if ! redis-cli ping >/dev/null 2>&1; then
+    echo "❌ Redis is not accepting connections on 127.0.0.1:6379."
+    exit 1
+fi
 
-# Wait for databases to be healthy
-echo "⏳ Waiting for databases to be ready..."
-for i in {1..30}; do
-    if docker ps --filter "name=chatr_postgres" --filter "health=healthy" | grep -q chatr_postgres; then
-        echo "✓ PostgreSQL is ready"
-        break
+# Create the development role/database when the local PostgreSQL user can do so.
+if psql -h 127.0.0.1 -d postgres -Atqc "select 1" >/dev/null 2>&1; then
+    psql -h 127.0.0.1 -d postgres -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='chatr_user') THEN CREATE ROLE chatr_user LOGIN PASSWORD 'chatr_password'; ELSE ALTER ROLE chatr_user WITH LOGIN PASSWORD 'chatr_password'; END IF; END \$\$;" >/dev/null
+    if [ -z "$(psql -h 127.0.0.1 -d postgres -Atqc "select 1 from pg_database where datname='chatr'")" ]; then
+        createdb -h 127.0.0.1 -O chatr_user chatr
     fi
-    if [ $i -eq 30 ]; then
-        echo "⚠️  Warning: PostgreSQL may not be ready yet"
-    fi
-    sleep 1
-done
+else
+    echo "⚠️  PostgreSQL is running, but the current user cannot create the Chatr role/database."
+    echo "   Create chatr_user/chatr manually, then rerun dev.sh."
+    exit 1
+fi
+echo "✓ PostgreSQL and Redis are ready"
 echo ""
 
 # Apply any pending database migrations and regenerate client
@@ -121,9 +146,8 @@ cleanup() {
   lsof -ti:3002 | xargs kill -9 2>/dev/null
   lsof -ti:5555 | xargs kill -9 2>/dev/null
   lsof -ti:6006 | xargs kill -9 2>/dev/null
-  echo "🐘 Stopping database containers..."
-  docker-compose down
-  echo "✅ All stopped."
+  echo "🐘 Leaving native PostgreSQL and Redis running."
+  echo "✅ All Chatr processes stopped."
   exit 0
 }
 trap cleanup INT TERM

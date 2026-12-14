@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.53 — 2026-12-14
+
+**Commit:** `db6650a` — Use native PostgreSQL and Redis for development
+
+---
+
 ## v0.1.52 — 2026-03-28
 
 **Commit:** `901cb2f` — feat: add admin reply, visitor context, and offline message form
