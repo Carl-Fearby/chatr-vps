@@ -6,7 +6,7 @@ import { authenticateToken } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
 import { getPresence, getAllOnlineUserIds, getMultiplePresences } from '../lib/redis';
 import { deleteWidgetGuestData } from '../lib/widgetHousekeeping';
-import { resolveVisitorLocation } from '../lib/visitorLocation';
+import { resolveVisitorLocationAsync } from '../lib/visitorLocation';
 
 const router = Router();
 
@@ -197,6 +197,9 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
       if (typeof getPresence === 'function') presence = await getPresence(g.id);
     } catch { /* Redis unavailable — report the guest as offline */ }
 
+    const context = (g.widgetContext && typeof g.widgetContext === 'object') ? g.widgetContext as Record<string, any> : {};
+    const resolvedLocation = await resolveVisitorLocationAsync(context.ipAddress || null, {});
+
     return {
       id: g.id,
       name: g.displayName,
@@ -208,10 +211,6 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
       createdAt: g.createdAt,
       hasConversation: totalMessages > 0,
       totalMessages,
-      ...(() => {
-        const context = (g.widgetContext && typeof g.widgetContext === 'object') ? g.widgetContext as Record<string, any> : {};
-        const resolvedLocation = resolveVisitorLocation(context.ipAddress || null, {});
-        return {
           currentPage: context.pageUrl || null,
           pageTitle: context.pageTitle || null,
           pathHistory: Array.isArray(context.pathHistory) ? context.pathHistory : [],
@@ -236,13 +235,11 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
           visitCount: Number(context.visitCount || 1),
           location: {
             ipAddress: context.ipAddress || null,
-            countryCode: context.countryCode || resolvedLocation.countryCode || null,
-            country: context.country || resolvedLocation.country || null,
-            region: context.region || resolvedLocation.region || null,
-            city: context.city || resolvedLocation.city || null,
+            countryCode: resolvedLocation.countryCode || context.countryCode || null,
+            country: resolvedLocation.country || context.country || null,
+            region: resolvedLocation.region || context.region || null,
+            city: resolvedLocation.city || context.city || null,
           },
-        };
-      })(),
       online: presence?.status === 'online',
       status: presence?.status || 'offline',
       firstMessage: firstMessage

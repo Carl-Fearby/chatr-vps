@@ -22,7 +22,7 @@ import {
   getBlockBetween,
 } from '../lib/conversation';
 import { registerRPCHandlers } from './rpcHandlers';
-import { getVisitorIp, resolveVisitorLocation } from '../lib/visitorLocation';
+import { getVisitorIp, resolveVisitorLocationAsync } from '../lib/visitorLocation';
 
 interface AuthenticatedSocket extends Socket {
   userId?: string;
@@ -182,7 +182,7 @@ export function setupSocketHandlers(io: Server) {
         const previous = (guest?.widgetContext && typeof guest.widgetContext === 'object')
           ? guest.widgetContext as Record<string, any> : {};
         const handshakeHeaders = socket.handshake.headers as Record<string, string | string[] | undefined>;
-        const serverLocation = resolveVisitorLocation(
+        const serverLocation = await resolveVisitorLocationAsync(
           getVisitorIp(handshakeHeaders, socket.handshake.address),
           handshakeHeaders,
         );

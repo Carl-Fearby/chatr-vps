@@ -11,7 +11,7 @@ import { authenticateToken } from '../middleware/auth';
 import { getPresence } from '../lib/redis';
 import { getOrCreateConversation } from '../lib/conversation';
 import { deleteWidgetGuestBatch, deleteWidgetGuestData } from '../lib/widgetHousekeeping';
-import { getVisitorIp, resolveVisitorLocation } from '../lib/visitorLocation';
+import { getVisitorIp, resolveVisitorLocationAsync } from '../lib/visitorLocation';
 
 const router = Router();
 
@@ -24,9 +24,9 @@ const widgetCors = cors({ origin: '*', credentials: false });
 router.use(widgetCors);
 router.options('/{*splat}', widgetCors);
 
-function getVisitorServerContext(req: Request): Record<string, string | null> {
+async function getVisitorServerContext(req: Request): Promise<Record<string, string | null>> {
   const ip = getVisitorIp(req.headers, req.ip);
-  return resolveVisitorLocation(ip, req.headers);
+  return resolveVisitorLocationAsync(ip, req.headers);
 }
 
 function mergeVisitorContext(previousValue: unknown, incoming: Record<string, any>, forceDetails = false): Record<string, any> {
@@ -64,7 +64,7 @@ router.post('/visitor-session', async (req: Request, res: Response) => {
     const incomingContext = req.body?.context && typeof req.body.context === 'object' ? req.body.context : {};
     const context = {
       ...incomingContext,
-      ...getVisitorServerContext(req),
+      ...(await getVisitorServerContext(req)),
       sessionStartedAt: new Date().toISOString(),
       visitCount: 1,
       returningVisitor: false,
@@ -372,7 +372,7 @@ router.post('/guest-session', async (req: Request, res: Response) => {
 
     const trimmedName = guestName.trim().slice(0, 60);
     const trimmedEmail = contactEmail?.trim().slice(0, 255) || null;
-    const enrichedContext: Record<string, any> | undefined = context ? { ...context, ...getVisitorServerContext(req), detailsEntered: true } : undefined;
+    const enrichedContext: Record<string, any> | undefined = context ? { ...context, ...(await getVisitorServerContext(req)), detailsEntered: true } : undefined;
 
     // Find support agent
     const agent = await prisma.user.findFirst({

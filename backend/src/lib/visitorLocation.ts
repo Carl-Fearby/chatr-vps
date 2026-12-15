@@ -1,4 +1,6 @@
 import geoip from 'geoip-lite';
+import { isIP } from 'node:net';
+import { redis } from './redis';
 
 type HeaderMap = Record<string, string | string[] | undefined>;
 
@@ -22,4 +24,48 @@ export function resolveVisitorLocation(ip: string | null, headers: HeaderMap = {
     region: header(headers, 'x-region') || header(headers, 'x-vercel-ip-country-region') || geo?.region || null,
     city: header(headers, 'x-city') || header(headers, 'x-vercel-ip-city') || geo?.city || null,
   };
+}
+
+function isPublicIp(ip: string | null): boolean {
+  if (!ip || !isIP(ip)) return false;
+  if (ip === '::1' || ip === '127.0.0.1') return false;
+  if (ip.includes(':')) {
+    return !(/^(fc|fd|fe[89ab])/.test(ip.toLowerCase()) || ip.toLowerCase().startsWith('::ffff:127.'));
+  }
+  const octets = ip.split('.').map(Number);
+  const [a, b] = octets;
+  return a !== 10 && a !== 127 && !(a === 192 && b === 168) && !(a === 172 && b >= 16 && b <= 31) && !(a === 169 && b === 254);
+}
+
+const GEO_CACHE_TTL = 7 * 24 * 60 * 60;
+
+/** Resolve public IPs with a cached server-side provider result, falling back locally. */
+export async function resolveVisitorLocationAsync(ip: string | null, headers: HeaderMap = {}) {
+  const local = resolveVisitorLocation(ip, headers);
+  if (!isPublicIp(ip)) return local;
+
+  const cacheKey = `chatr:visitor:geoip:${ip}`;
+  try {
+    const cached = await redis.get(cacheKey);
+    if (cached) return { ...local, ...JSON.parse(cached), ipAddress: ip };
+
+    const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip || '')}`, {
+      signal: AbortSignal.timeout(2500),
+      headers: { accept: 'application/json' },
+    });
+    if (!response.ok) return local;
+    const data = await response.json() as Record<string, any>;
+    if (data.success === false) return local;
+
+    const external = {
+      countryCode: typeof data.country_code === 'string' ? data.country_code : local.countryCode,
+      country: typeof data.country === 'string' ? data.country : local.country,
+      region: typeof data.region === 'string' ? data.region : local.region,
+      city: typeof data.city === 'string' ? data.city : local.city,
+    };
+    await redis.set(cacheKey, JSON.stringify(external), 'EX', GEO_CACHE_TTL);
+    return { ...local, ...external, ipAddress: ip };
+  } catch {
+    return local;
+  }
 }
