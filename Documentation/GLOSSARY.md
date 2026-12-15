@@ -29,32 +29,18 @@ Technical terms used throughout the Chatr documentation.
 
 | Term | Definition |
 |------|-----------|
-| **VPS image** | Amazon Machine Image — a template containing the OS and software for launching VPS instances. Chatr uses Ubuntu 24.04 LTS. |
-| **ASG** | Auto Scaling Group — automatically launches or terminates VPS instances based on demand. Suggested for scaling TURN servers. |
-| **Certbot** | A command-line tool that obtains and renews TLS certificates from Let's Encrypt automatically. |
-| **VPS monitoring** | VPS monitoring service for metrics (CPU, memory, network), logs, and alarms on VPS and other services. |
-| **Coturn** | Open-source TURN/STUN server software. Used in the TURN factory guide for relaying WebRTC media. |
-| **VPS** | Amazon Elastic Compute Cloud — the virtual server that runs the Chatr backend and frontend in production. |
-| **static IP** | A static public IPv4 address in VPS. Associated with an VPS instance so the IP doesn't change on reboot. |
-| **Redis** | VPS managed service for Redis (or Valkey). Chatr uses it for presence, caching, and rate limiting in production. |
-| **SSD** | A general-purpose SSD volume type for VPS EBS storage. The default and recommended choice for VPS and PostgreSQL. |
-| **server credentials** | VPS Identity and Access Management — controls who can access which VPS resources. Used to grant local file storage upload permissions. |
-| **Let's Encrypt** | A free Certificate Authority that issues TLS certificates. Used with Certbot for production HTTPS. |
-| **Nginx** | A reverse proxy server that handles TLS termination, gzip compression, and routing for the production deployment. |
-| **PM2** | A Node.js process manager that keeps applications running, handles restarts, and supports cluster mode for multi-core scaling. |
-| **PostgreSQL** | Amazon Relational Database Service — managed PostgreSQL instance used in production. |
-| **PostgreSQL Parameter Group** | A configuration set for tuning database parameters like `max_connections` on PostgreSQL instances. |
-| **Redis** | An in-memory data store used for rate limiting, verification code storage, token blacklisting, and presence tracking. |
-| **Region** | An VPS geographic area (e.g., `eu-west-2` for London). All Chatr services run in the same region. |
-| **Reverse Proxy** | A server (Nginx) that sits between clients and backend services, forwarding requests and handling TLS, compression, and caching. |
-| **local file storage** | Amazon Simple Storage Service — object storage used in production for uploaded files (images, audio, video). Local development uses the filesystem (`/uploads`). |
-| **firewall** | A stateful firewall in VPS that controls inbound and outbound traffic to VPS, PostgreSQL, and Redis instances. |
-| **SSH / SCP** | Secure Shell (remote terminal access) and Secure Copy (file transfer). Used for deploying to and managing VPS instances. |
-| **network segment** | A subdivision of a private network's IP range. PostgreSQL and Redis sit in private subnets not reachable from the internet. |
-| **systemd** | The Linux init system that manages services. PM2 registers startup hooks with systemd so apps survive reboots. |
-| **TLS Termination** | Decrypting HTTPS traffic at the reverse proxy (Nginx) so backend services receive plain HTTP. |
-| **Valkey** | A Redis-compatible open-source engine offered as an Redis option. |
-| **private network** | Virtual Private Cloud — an isolated network in VPS. Chatr's PostgreSQL and Redis are in private private network subnets. |
+| **VPS** | A virtual private server. Chatr runs the website, frontend, API, PostgreSQL and Redis on one Ubuntu server. |
+| **SSH** | Secure Shell provides remote access to the server for deployments and maintenance. |
+| **systemd** | The Linux service manager that starts and restarts Chatr’s website, frontend and backend independently. |
+| **Nginx** | The reverse proxy that accepts HTTPS requests and forwards them to the appropriate local service. |
+| **Reverse Proxy** | A server that routes incoming requests to applications behind it. |
+| **TLS Termination** | Nginx decrypts HTTPS traffic before forwarding requests to local services. |
+| **Certbot** | A command-line tool for obtaining and renewing TLS certificates from Let's Encrypt. |
+| **Let's Encrypt** | A certificate authority that issues free TLS certificates. |
+| **Coturn** | A TURN/STUN server that helps WebRTC clients connect when a direct connection is unavailable. |
+| **PostgreSQL** | The relational database on the VPS that stores users, conversations and messages. |
+| **Redis** | A local in-memory data store for presence, caching, rate limiting and verification codes. |
+| **Local file storage** | The backend writes uploads and image variants to `backend/uploads` on the VPS and serves them under `/uploads/`. |
 
 ## Backend Libraries & Services
 
@@ -67,7 +53,7 @@ Technical terms used throughout the Chatr documentation.
 | **Helmet** | Express middleware that sets security-related HTTP headers (e.g., `X-Frame-Options`, `Content-Security-Policy`). |
 | **ioredis** | A robust Node.js Redis client library used by the Chatr backend. |
 | **Mailtrap** | An email API and testing service used for sending transactional emails (verification codes, password resets). |
-| **Multer** | Express middleware for handling `multipart/form-data` file uploads. Saves files to disk or local file storage. |
+| **Multer** | Express middleware for handling `multipart/form-data` file uploads. Saves uploads to disk. |
 | **music-metadata** | A library for reading audio file metadata (duration, format) from uploaded voice notes. |
 | **Node.js** | A JavaScript runtime for server-side code. Chatr runs on Node.js 20. |
 | **qrcode** | A library for generating QR code images. Used to produce the QR code during 2FA setup. |
@@ -156,7 +142,7 @@ Technical terms used throughout the Chatr documentation.
 | **Read Receipt** | A marker indicating that a recipient has seen a message. Transmitted via Socket.IO and stored per-message. |
 | **RPC (Remote Procedure Call)** | A request/response pattern over Socket.IO where the client emits an event and awaits a callback reply. Used by `socketRPC` as a faster alternative to REST. |
 | **socketFirst** | A Chatr pattern that tries a Socket.IO RPC first and falls back to a REST API call if the socket is disconnected. |
-| **Sticky Sessions** | Load-balancer affinity that routes a client's requests to the same server. Required when scaling Socket.IO across multiple PM2 workers with the Redis adapter. |
+| **Sticky Sessions** | A load balancer can route requests from the same client to the same server. This matters when multiple Socket.IO servers support HTTP long polling. |
 | **Typing Indicator** | A real-time signal that a user is composing a message, broadcast via Socket.IO to conversation participants. |
 
 ## Media & Audio

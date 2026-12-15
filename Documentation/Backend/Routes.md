@@ -43,7 +43,7 @@ See [Authentication](./Authentication.md) for full detail.
 | `GET` | `/me` | ✅ | Get own profile |
 | `GET` | `/:username` | ❌ | Get user profile by username |
 | `PUT` | `/me` | ✅ | Update own profile |
-| `POST` | `/profile-image` | ✅ | Upload profile image (Multer → local file storage or local) |
+| `POST` | `/profile-image` | ✅ | Upload profile image (Multer → `backend/uploads`) |
 | `DELETE` | `/profile-image` | ✅ | Delete profile image |
 | `POST` | `/cover-image` | ✅ | Upload cover image |
 | `DELETE` | `/cover-image` | ✅ | Delete cover image |

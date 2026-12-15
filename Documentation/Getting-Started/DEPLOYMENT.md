@@ -20,11 +20,13 @@ Uploaded files and generated image variants are stored on the VPS under `backend
 
 ## Deployment checklist
 
-1. Sync the source while preserving `.env`, `backend/uploads`, and installed dependencies.
-2. Run `npm ci`, Prisma client generation and database migrations on the VPS.
-3. Build the widget, backend, frontend and marketing website.
-4. Restart the three systemd services.
-5. Check `/api/health`, the widget demo and a live visitor conversation.
+1. Connect to the VPS over SSH. Identify the affected service in the table above. The marketing website uses a separate repository from the chat application.
+2. Back up the current release. Sync the changed files, preserving environment files, `backend/uploads` and installed dependencies.
+3. For application updates, install changed dependencies, regenerate the Prisma client if the schema changed and apply pending migrations after backing up PostgreSQL. Rebuild the widget if its source changed.
+4. Build the affected service in its project directory. After a successful build, restart that service with systemd and check its status. For example, a website update uses `sudo systemctl restart chatr-website.service` followed by `systemctl is-active chatr-website.service`.
+5. Verify the affected public pages. For backend updates, check `/api/health` and test a live conversation. For documentation changes, open the edited pages in the website’s docs viewer.
+
+The website reads Markdown from the app’s `Documentation/` directory at request time. Markdown-only updates take effect without rebuilding or restarting the website.
 
 ## Environment
 

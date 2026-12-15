@@ -76,14 +76,14 @@ graph TB
 
 ### Infrastructure (Production)
 
-| Service | VPS Product | Spec |
+| Service | Technology | Configuration |
 |---------|------------|------|
 | App Server | VPS | Ubuntu 24.04 |
 | Database | PostgreSQL | pg16, local |
 | Cache | Redis | local |
-| File Storage | VPS filesystem | `/uploads` |
+| File Storage | VPS filesystem | `backend/uploads` |
 | Reverse Proxy | Nginx | on VPS |
-| Process Manager | PM2 | on VPS |
+| Process Manager | systemd | Separate website, frontend and backend services |
 | SSL | Let's Encrypt (Certbot) | — |
 
 ## Request Lifecycle
@@ -101,7 +101,7 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     B->>N: HTTPS request
-    N->>E: proxy_pass :3001
+    N->>E: proxy_pass :3101
     E->>J: authenticateToken middleware
     J-->>E: "req.user = { userId, username }"
     E->>R: route handler
@@ -151,7 +151,7 @@ sequenceDiagram
     participant R as Recipient
 
     C->>API: POST /api/messages/upload (multipart)
-    API->>API: Multer saves file to disk/local file storage
+    API->>API: Multer saves file to backend/uploads
     API->>DB: prisma.message.create (fileUrl, type)
     API-->>C: "{ messageId, fileUrl, needsWaveformGeneration }"
     C->>SV: "message:send { messageId, recipientId }"
@@ -248,4 +248,4 @@ flowchart TD
 
 ## See Also
 
-- [VPS Infrastructure](./VPS.md) — VPS, PostgreSQL, Redis, local file storage, Nginx ports and config
+- [VPS deployment](../Getting-Started/DEPLOYMENT.md) — services, ports, storage and deployment checks

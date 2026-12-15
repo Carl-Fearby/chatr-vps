@@ -4,6 +4,15 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.90 — 2026-12-15
+
+**Commit:** `e2d523a` — Document the current single-VPS deployment and storage layout
+
+- Correct the production API port and explain how systemd manages each service.
+- Replace obsolete deployment instructions with the SSH checklist and local storage guidance.
+
+---
+
 ## v0.1.89 — 2026-12-15
 
 **Commit:** `157739e` — Refresh documentation screenshots and remove obsolete deployment settings

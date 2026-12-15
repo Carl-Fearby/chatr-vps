@@ -269,7 +269,7 @@ Current version stored in `src/version.ts`. Auto-incremented by `scripts/increme
 | `NEXT_PUBLIC_WS_URL` | WebSocket server URL | `https://api.chatr-app.online` |
 | `NEXT_PUBLIC_PRODUCT_NAME` | App display name | `Chatr` |
 
-Set at build time. In production written to `frontend/.env.production` by `deployVPS.sh`.
+Set these values before building the frontend. Preserve the server’s production environment files during deployment.
 
 ---
 

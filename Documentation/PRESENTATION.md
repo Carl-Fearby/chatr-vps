@@ -213,7 +213,7 @@ bash dev.sh
 | Profile image upload | Crop, resize, and upload profile photos |
 | Cover image upload | Banner-style cover photo with crop tool |
 | Image processing | Server-side Sharp resizing (multiple variants: 400px, 320px, 96px) |
-| local file storage storage | Production file storage on local VPS storage, local dev fallback |
+| File storage | Uploaded media and image variants live in `backend/uploads` on the VPS. |
 
 ### 7.4 Presence & Status
 
@@ -631,7 +631,7 @@ Circular avatar, 16:9 cover banner with built-in crop tools. Display name, bio, 
 | **Storage** | local VPS storage (production), local filesystem (development) |
 | **Image processing** | Sharp (multi-variant resizing) |
 | **Auth** | JWT (7-day), TOTP 2FA (Speakeasy), Redis token blacklist |
-| **Deployment** | VPS VPS + PostgreSQL + Redis + local file storage, PM2 (cluster mode), Nginx |
+| **Deployment** | One Ubuntu VPS with Nginx, systemd, PostgreSQL, Redis and local file storage |
 | **Containers** | Docker Compose (PostgreSQL + Redis for local dev) |
 | **Monorepo** | npm workspaces (frontend, backend) |
 
@@ -720,25 +720,26 @@ graph TD
     Widget([Widget]) --> Nginx
 
     Nginx --> NextJS[Next.js 16<br/>port 3000<br/>React 19 SSR]
-    Nginx --> Express[Express + Socket.IO<br/>port 3001]
+    Nginx --> Express[Express + Socket.IO<br/>port 3101]
+    Nginx --> Website[Marketing website<br/>port 3002]
 
     Express --> PostgreSQL[(PostgreSQL 16<br/>Prisma ORM)]
     Express --> Redis[(Redis 7<br/>pub/sub · presence<br/>sessions · rate limits)]
-    Express --> local file storage[(local VPS storage<br/>file storage)]
+    Express --> Files[(VPS filesystem<br/>backend/uploads)]
 
     NextJS --> Express
 ```
 
-PM2 runs the backend in **cluster mode** (`instances: 'max'`) with the Redis adapter enabling Socket.IO to broadcast across all worker processes.
+The website, chat frontend and API run as separate systemd services on one VPS. Nginx routes each domain to its service and forwards WebSocket connections to the API.
 
-### 16.8 Infrastructure Scaling
+### 16.8 Capacity and recovery
 
-- **PM2 Cluster Mode** — Backend runs in cluster mode across all CPU cores. Add instances behind a load balancer for horizontal scaling — no code changes.
-- **Managed PostgreSQL (PostgreSQL)** — Automated backups, point-in-time recovery, read replicas for scaling reads. Prisma handles connection pooling.
-- **Redis Adapter (Redis)** — Socket.IO Redis adapter enables WebSocket events across multiple backend instances. Managed Redis with failover.
-- **local file storage Media Storage** — All uploaded files stored in local file storage with server-side processing (Sharp for images). CDN-ready URLs, unlimited storage.
-- **Nginx Reverse Proxy** — SSL termination, WebSocket proxying, gzip compression, and static asset caching. Let's Encrypt auto-renewal.
-- **Zero-Downtime Deploy** — PM2 handles rolling restarts. Deploy new code while existing connections stay active. No maintenance windows.
+- **Database** — PostgreSQL runs on the same VPS as the application. Back up the database and test restores.
+- **Cache** — Redis runs locally and supports presence, caching and rate limiting.
+- **Media** — Uploads consume space on the VPS. Monitor free disk space and back up `backend/uploads` alongside the database.
+- **Service restarts** — Restarting the API can interrupt active connections. Verify that clients reconnect after deployment.
+
+Scaling beyond one VPS would require a plan for shared media, database access and Socket.IO events across servers.
 
 ### 16.9 Security Architecture
 
@@ -752,7 +753,7 @@ PM2 runs the backend in **cluster mode** (`instances: 'max'`) with the Redis ada
 ### 16.10 Deployment Options
 
 - **Local (Docker)** — `bash dev.sh` — Docker Compose spins up PostgreSQL and Redis. All servers start with hot reload. Ready in under 60 seconds.
-- **VPS (Production)** — `bash systemd deployment` — Deploys to VPS with PostgreSQL, Redis, local file storage, Nginx, SSL, and PM2 cluster mode.
+- **VPS (Production)** — Deploy over SSH and restart the affected systemd service. See the [deployment checklist](./Getting-Started/DEPLOYMENT.md).
 - **Any Cloud** — Standard Node.js + PostgreSQL + Redis. Works on DigitalOcean, Hetzner, Railway, Render, Azure, GCP — anywhere that runs Docker or Node.js.
 
 ### 16.11 Live URLs
@@ -1029,7 +1030,7 @@ scripts/              # Dev & deploy tools
 | 50 agents | £23,400 | £0 | £23,400 | £117,000 |
 | 100 agents | £46,800 | £0 | £46,800 | £234,000 |
 
-> **Infrastructure cost:** A single VPS VPS t3.small (~£15/month) runs the entire Chatr platform — backend, frontend, and widget. Add PostgreSQL and Redis for managed databases and you're still under £100/month total, regardless of team size.
+> **Infrastructure cost** depends on VPS capacity, storage, backup retention and traffic. PostgreSQL and Redis share the application server.
 
 ### ROI Analysis
 
@@ -1037,7 +1038,7 @@ scripts/              # Dev & deploy tools
 - **50-Person Team** — £23,400/yr saved vs. Intercom. Over 5 years, that's £117,000 back in your budget.
 - **White-Label Reseller** — Unlimited. Deploy per-client instances. Charge clients a flat fee while your cost stays at £0/seat.
 
-> **Total cost of ownership:** Chatr costs nothing to license. Your only expense is infrastructure — a single VPS VPS instance (from ~£15/month) runs the entire platform. Compare that to £39–99/seat/month for Intercom, Drift, or Zendesk.
+> **Total cost of ownership** includes hosting, maintenance and any external services such as email and SMS. Chatr has no per-seat licence fee.
 
 ### Build vs Buy
 
@@ -1142,7 +1143,7 @@ Feature-for-feature comparison with the biggest names in messaging and live chat
 
 8. **Accessibility** — ARIA roles, live regions, keyboard navigation, focus management, screen reader labels — throughout every component.
 
-9. **Production deployment** — VPS (VPS + PostgreSQL + Redis + local file storage), PM2 cluster mode, Nginx reverse proxy, Docker Compose for local dev.
+9. **Production deployment** — Nginx routes requests to systemd services on an Ubuntu VPS with local PostgreSQL, Redis and media storage.
 
 10. **Mobile-first** — Responsive design, safe area insets, bottom navigation, slide-up sheets, touch-friendly interactions.
 
@@ -1173,7 +1174,7 @@ Feature-for-feature comparison with the biggest names in messaging and live chat
 
 **It Is Built on Proven Technology** — React 19, Next.js 16, Node.js, PostgreSQL, Redis, VPS — the same stack trusted by Slack, Shopify, Netflix, and Uber. Any JavaScript developer can be productive on day one.
 
-**It Scales Without Rewriting** — PM2 cluster mode, Socket.IO Redis adapter, managed PostgreSQL, local file storage. Scaling means adding servers, not rewriting architecture.
+**Self-hosting** — The current deployment runs on one VPS. Operators control the database, uploaded media and backup schedule.
 
 **It Demonstrates Exceptional Engineering Range** — Frontend. Backend. Real-time WebSocket infrastructure. AI integration. Cloud deployment. Database design. Security. Accessibility. Three-tier testing. Developer tooling. Analytics dashboard. Email/SMS services. Embeddable widget. All designed, built, tested, documented, and deployed by a single developer in 30 days.
 

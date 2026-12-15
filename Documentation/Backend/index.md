@@ -2,7 +2,7 @@
 
 ## Overview
 
-The backend is an Express 4 application written in TypeScript, running on Node.js 20. It serves both a REST API and a Socket.io WebSocket server on a single HTTP port (`3001`). Prisma ORM manages all database access to PostgreSQL. Redis is used for presence state. File uploads are handled by Multer and stored locally in development or on local file storage in production.
+The backend is an Express 4 application written in TypeScript. Its REST API and Socket.IO server share one port, `3001` in local development and `3101` on the production VPS. Prisma manages database access to PostgreSQL. Redis tracks presence. Multer writes uploads to `backend/uploads`.
 
 ---
 
@@ -124,7 +124,7 @@ process.on('SIGTERM', gracefulShutdown);
 process.on('SIGINT', gracefulShutdown);
 ```
 
-This ensures PM2 restarts are clean with no dangling connections.
+The backend closes connections when systemd stops or restarts the service.
 
 ---
 

@@ -242,42 +242,11 @@ bash dev.sh
 
 ## Deploying to a VPS
 
-Chatr includes deployment scripts for an Ubuntu VPS with Nginx, SSL, systemd, PostgreSQL, Redis, and the full stack. All secrets live in `.env.deploy` (gitignored).
+Chatr runs on one Ubuntu VPS. Nginx routes requests to the website, chat frontend and API. Each runs as a separate systemd service. PostgreSQL and Redis run locally.
 
-### 1. Set up the VPS
+Deploy over SSH from the repository for the service you changed. The marketing website has its own repository and build. Preserve the server’s environment files and `backend/uploads` when syncing code.
 
-You'll need:
-- An **Ubuntu VPS** with ports 22, 80, and 443 open
-- PostgreSQL 16 and Redis 7 installed locally
-- Optional local file storage-compatible object storage for production uploads
-- A **domain** with DNS A records pointing to the VPS IP
-
-### 2. Configure `.env.deploy`
-
-```bash
-cp .env.deploy.example .env.deploy
-```
-
-Fill in your VPS SSH alias, local database credentials, Redis host, JWT secret, and domain. See `.env.deploy.example` for documentation of every field.
-
-### 3. Deploy
-
-```bash
-# Deploy from the project root using the VPS deployment procedure.
-# Preserve backend/.env and backend/uploads, then run:
-npm ci
-npx prisma generate
-npx prisma migrate deploy
-npm run widget:build
-npm run build
-sudo systemctl restart chatr-backend chatr-frontend chatr-website
-```
-
-> **Note:** The marketing website is deployed separately from the `chatr-website` repository. A top-level `deploy.sh` in the project root orchestrates deploying both the app (`app.chatr-app.online`) and website (`chatr-app.online`).
-
-### Deploying
-
-Deployment is manual. Use the VPS deployment checklist whenever you're ready to ship.
+See the [VPS deployment checklist](./Getting-Started/DEPLOYMENT.md) for service names, ports and verification steps.
 
 ---
 

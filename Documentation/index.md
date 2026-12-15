@@ -7,7 +7,7 @@ Chatr is a real-time messaging platform built on a Node.js/Express backend and N
 | Section | Description |
 |---------|-------------|
 | [Architecture](./Architecture/index.md) | System design, component diagram, data flow |
-| [Deployment](./Getting-Started/Deployment.md) | VPS deployment, services, ports and config |
+| [Deployment](./Getting-Started/DEPLOYMENT.md) | VPS deployment, services, ports and config |
 | [API Reference](./API/Rest_Api.md) | All REST endpoints, request/response schemas |
 | [WebSocket](./WebSocket/Events.md) | Socket.io events, payloads, connection lifecycle |
 | [Database](./Database/Schema.md) | Prisma schema, models, indexes, migrations |
