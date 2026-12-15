@@ -4,6 +4,15 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.89 — 2026-12-15
+
+**Commit:** `157739e` — Refresh documentation screenshots and remove obsolete deployment settings
+
+- Capture the public documentation viewer and reject common error pages.
+- Remove legacy deployment and storage examples.
+
+---
+
 ## v0.1.88 — 2026-12-15
 
 **Commit:** `aca7696` — Show visitor IP in admin details
@@ -144,7 +153,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ## v0.1.65 — 2026-12-15
 
-**Commit:** `d012872` — chore: remove AWS infrastructure dependencies
+**Commit:** `d012872` — chore: remove legacy infrastructure dependencies
 
 ---
 
@@ -272,7 +281,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 - Capture 44-admin-empty at 600x450 @2x showing contacts list
 - Capture 45-admin-contacts at 600x450 @2x after clicking first contact
-- Fix deployAWS.sh SSH_OPTS to use bash array for paths with spaces
+- Fix SSH deployment options for paths with spaces
 
 ---
 
@@ -350,7 +359,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 **Commit:** `ddfd51a` — fix: add missing privacy columns migration and CORS for split domains
 
 - Add migration for missing privacy columns in the database schema.  
-- Update deployAWS.sh to allow URL environment overrides for subdomain configuration.  
+- Allow URL environment overrides for subdomain configuration.
 - Include WEBSITE_URL in the backend environment template for better configuration.
 
 ---
@@ -363,9 +372,9 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ## v0.1.38 — 2026-03-26
 
-**Commit:** `0f857bc` — fix: update aws.sh storybook target to use public/storybook/ path
+**Commit:** `0f857bc` — fix: update Storybook deploy target to use public/storybook/ path
 
-- Fixes the storybook target in aws.sh to use the public/storybook/ path.  
+- Fixes the Storybook target to use the public/storybook/ path.
 - Updates local deploy helper to align with the new storybook build approach.  
 - Ensures rsync transfers storybook to the correct server path.
 
@@ -412,7 +421,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 - Storybook build now reports failures instead of silently continuing
 - Added Storybook static files health check to deploy step 7
 - Added storybook-static/ to frontend .gitignore
-- Updated Deployment.md, AWS.md, and PRESENTATION.md to reflect all
+- Updated deployment and presentation docs to reflect all
   service URLs and new log paths
 - Chrome-specific solid nav background for SiteNav (backdrop-filter fix)
 
@@ -575,7 +584,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 - Add self-contained maintenance.html with inline base64 logo/favicon,
   animated progress bar, and auto-refresh when site comes back
-- Wire maintenance mode into aws.sh and deployAWS.sh — Nginx swaps to
+- Wire maintenance mode into the deployment flow — Nginx swaps to
   the maintenance page before build, restores real config after deploy
 - Add animated BackgroundBlobs to all public site pages via SiteNav
 - Skip-to-content link fix: use clip-rect sr-only pattern instead of
@@ -619,7 +628,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 **Commit:** `67150e9` — docs: replace infrastructure ASCII art with Mermaid graph, fix auto-deploy references
 
 - Replace ASCII infrastructure diagram with Mermaid graph in PRESENTATION.md
-- Correct docs to state deployment is manual via bash aws.sh (no auto-deploy)
+- Correct docs to state deployment is manual via SSH (no auto-deploy)
 - Remove false auto-deploy claim from technology page
 
 ---
@@ -663,7 +672,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ## v0.1.13 — 2026-03-22
 
-**Commit:** `dc906fc` — fix: use TLS (rediss://) for ElastiCache Redis connection
+**Commit:** `dc906fc` — fix: use TLS (rediss://) for Redis connection
 
 ---
 
@@ -671,10 +680,10 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 **Commit:** `644922c` — fix: remove hardcoded secrets from deploy scripts and production code
 
-- Remove personal email defaults from deployAWS.sh and seed scripts
+- Remove personal email defaults from deployment and seed scripts
 - Add Mailtrap/SMS env vars to deploy pipeline so production emails work
 - Update .env.deploy.example with all available configuration options
-- Add comprehensive "Deploying to AWS" section to GETTING_STARTED.md
+- Add comprehensive VPS deployment section to GETTING_STARTED.md
 - Fix Nginx config: www→non-www redirect, Nginx-level CORS for API
 
 ---
@@ -702,14 +711,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 **Commit:** `b81532c` — feat: open source deployment pipeline and getting started guide
 
 - Add GETTING_STARTED.md with full setup guide (Mailtrap, SMS Works,
-  OpenAI, AWS S3) and deployment instructions
-- Extract all secrets from aws.sh and deployAWS.sh into .env.deploy
-  (gitignored) so deploy scripts are safe to ship in the repo
-- Add .env.deploy.example documenting every deployment variable
+- OpenAI and deployment instructions
+- Move deployment secrets into environment configuration outside the repo
 - Expand backend/.env.example with all optional service keys
 - Add SiteFooter to docs page
-- Add auto-deploy to AWS on commit via post-commit hook
-- Un-gitignore aws.sh and deployAWS.sh for open source users
+- Add deployment automation via the post-commit hook
+- Track the SSH deployment helper for open source users
 
 ---
 
@@ -913,7 +920,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 - Add E2E registration tests for API and browser UI panel flow
 - Rewrite profile E2E tests for display name, names, gender, avatar, cover image
 - Add test user deletion endpoint and API helpers for E2E cleanup
-- Configure next.config.js image remotePatterns for localhost and AWS
+- Configure next.config.js image handling for local development
 - Remove homepage auto-redirect to app for logged-in users
 - Footer Create Account opens AuthPanel via custom event
 - Fix unit tests for new auth flow and connected state guards
@@ -1028,7 +1035,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 - Add test cleanup endpoints and prisma connection pooling
 - Add socket RPC handlers and frontend socketRPC client
 - Fix test setup to mock shared prisma module
-- AWS deployment docs, ecosystem PM2 config, docker-compose updates
+- Deployment docs, ecosystem PM2 config, and docker-compose updates
 
 ---
 
@@ -1439,7 +1446,7 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 - Add useGroupMessageInput to hooks and architecture docs
 - Add widget test section to Testing docs
 - Rewrite README.md with correct links, test counts, and widget info
-- Fix "chatrr" typos in DEPLOY_AWS.md
+- Fix deployment documentation typos
 
 ---
 

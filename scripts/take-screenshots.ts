@@ -5,6 +5,7 @@ import { prisma } from '../backend/src/lib/prisma';
 
 const FRONTEND = process.env.E2E_FRONTEND_URL || 'https://localhost:3000';
 const API = process.env.E2E_BACKEND_URL || 'http://localhost:3001';
+const DOCS = process.env.E2E_DOCS_URL || 'https://localhost:3003';
 const AUTH_A = path.join(__dirname, '..', 'e2e', '.auth', 'user-a.json');
 const AUTH_B = path.join(__dirname, '..', 'e2e', '.auth', 'user-b.json');
 const OUT = path.join(__dirname, '..', 'screenshots');
@@ -25,6 +26,10 @@ function getUserId(authFile: string): string {
 }
 
 async function shot(page: Page, name: string, fullPage = false) {
+  const status = page.url().startsWith('http') ? await page.evaluate(() => document.body?.innerText || '').catch(() => '') : '';
+  if (/This page could not be found|Application error|Unhandled Runtime Error|\b1 Issue\b/i.test(status)) {
+    throw new Error(`Refusing to save ${name}.png because the page contains an error state (${page.url()})`);
+  }
   const file = path.join(OUT, `${name}.png`);
   await page.screenshot({ path: file, fullPage });
   console.log(`  ${name}.png${fullPage ? ' (full page)' : ''}`);
@@ -528,7 +533,11 @@ async function main() {
 
   // ── Docs + Email preview ───────────────────────────────────────────────
   console.log('\n[12] Docs & Email templates...');
-  await m.goto('/docs');
+  // The selectable documentation viewer is served by the public website,
+  // not the authenticated chat frontend. Keep this target explicit so a
+  // missing route cannot silently turn into a captured Next 404 page.
+  await m.goto(`${DOCS}/docs`);
+  await m.waitForSelector('text=Glossary', { timeout: 15_000 });
   await m.waitForTimeout(2500);
   await shot(m, '12-docs');
 
