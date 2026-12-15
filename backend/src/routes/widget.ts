@@ -11,6 +11,7 @@ import { authenticateToken } from '../middleware/auth';
 import { getPresence } from '../lib/redis';
 import { getOrCreateConversation } from '../lib/conversation';
 import { deleteWidgetGuestBatch, deleteWidgetGuestData } from '../lib/widgetHousekeeping';
+import geoip from 'geoip-lite';
 
 const router = Router();
 
@@ -30,12 +31,13 @@ function getVisitorServerContext(req: Request): Record<string, string | null> {
     const value = req.headers[name];
     return typeof value === 'string' ? value.slice(0, 120) : null;
   };
+  const geo = ip ? geoip.lookup(ip) : null;
   return {
     ipAddress: ip,
-    countryCode: header('cf-ipcountry') || header('x-country-code') || header('x-vercel-ip-country'),
-    country: header('x-country-name') || header('x-vercel-ip-country-region'),
-    region: header('x-region') || header('x-vercel-ip-country-region'),
-    city: header('x-city') || header('x-vercel-ip-city'),
+    countryCode: header('cf-ipcountry') || header('x-country-code') || header('x-vercel-ip-country') || geo?.country || null,
+    country: header('x-country-name') || geo?.country || null,
+    region: header('x-region') || header('x-vercel-ip-country-region') || geo?.region || null,
+    city: header('x-city') || header('x-vercel-ip-city') || geo?.city || null,
   };
 }
 
