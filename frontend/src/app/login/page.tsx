@@ -12,12 +12,19 @@ import styles from "./login.module.css";
 
 const API = getApiBase();
 const PRODUCT_NAME = process.env.NEXT_PUBLIC_PRODUCT_NAME || "Chatr";
+type VerificationStep = {
+  userId: string;
+  email?: string;
+  verificationType: "email" | "login" | "phone";
+  verificationMethod?: "email" | "sms";
+};
 
 export default function LoginPage() {
   const router = useRouter();
   const { openPanel } = usePanels();
   const { showToast } = useToast();
   const [view, setView] = useState<"login" | "register">("login");
+  const [verificationStep, setVerificationStep] = useState<VerificationStep | null>(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -140,23 +147,13 @@ export default function LoginPage() {
       const data = await api.auth.login(email, password, undefined, verificationMethod);
       if (data.requiresEmailVerification) {
         showToast("Please verify your email first", "warning");
-        openPanel(
-          "email-verification",
-          <EmailVerificationContent userId={data.userId} verificationType="email" />,
-          "Verify Email",
-          "center"
-        );
+        setVerificationStep({ userId: data.userId, verificationType: "email" });
         setLoading(false);
         return;
       }
       if (data.requiresPhoneVerification) {
         showToast("Please verify your phone number first", "warning");
-        openPanel(
-          "phone-verification",
-          <EmailVerificationContent userId={data.userId} verificationType="phone" />,
-          "Verify Phone Number",
-          "center"
-        );
+        setVerificationStep({ userId: data.userId, verificationType: "phone", verificationMethod: "sms" });
         setLoading(false);
         return;
       }
@@ -168,16 +165,11 @@ export default function LoginPage() {
         showToast(msg, "info");
         localStorage.setItem("temp_login_email", email);
         localStorage.setItem("temp_login_password", password);
-        openPanel(
-          "login-verification",
-          <EmailVerificationContent
-            userId={data.userId}
-            verificationType="login"
-            verificationMethod={data.verificationMethod === "sms" ? "sms" : "email"}
-          />,
-          "Verify Login",
-          "center"
-        );
+        setVerificationStep({
+          userId: data.userId,
+          verificationType: "login",
+          verificationMethod: data.verificationMethod === "sms" ? "sms" : "email",
+        });
         setLoading(false);
         return;
       }
@@ -244,10 +236,7 @@ export default function LoginPage() {
       setRegPassword("");
       setConfirmPassword("");
       setTimeout(() => {
-        openPanel(
-          "Verify Your Email",
-          <EmailVerificationContent userId={data.userId} email={userEmail} />
-        );
+        setVerificationStep({ userId: data.userId, email: userEmail, verificationType: "email" });
       }, 100);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Registration failed";
@@ -264,6 +253,13 @@ export default function LoginPage() {
   const isUsernameInvalid = () =>
     username && (username.length < 3 || username.length > 20 || !/^[a-zA-Z0-9_]+$/.test(username));
 
+  const resetVerification = () => {
+    localStorage.removeItem("temp_login_email");
+    localStorage.removeItem("temp_login_password");
+    setVerificationStep(null);
+    setError("");
+  };
+
   return (
     <div className={styles.page}>
       <div className={styles.card}>
@@ -278,9 +274,34 @@ export default function LoginPage() {
           />
         </div>
 
-        {error && <div className={styles.error}>{error}</div>}
+        {verificationStep ? (
+          <div className={styles.verificationView}>
+            <button type="button" className={styles.backButton} onClick={resetVerification}>
+              <i className="fas fa-arrow-left" /> Back
+            </button>
+            <div className={styles.verificationHeading}>
+              <h1>
+                {verificationStep.verificationType === "login"
+                  ? "Verify your login"
+                  : verificationStep.verificationType === "phone"
+                    ? "Verify your phone"
+                    : "Verify your email"}
+              </h1>
+              <p>Enter the verification code to continue securely.</p>
+            </div>
+            <EmailVerificationContent
+              userId={verificationStep.userId}
+              email={verificationStep.email}
+              verificationType={verificationStep.verificationType}
+              verificationMethod={verificationStep.verificationMethod}
+              onNextVerification={({ userId, verificationType }) =>
+                setVerificationStep({ userId, verificationType, verificationMethod: "sms" })
+              }
+            />
+          </div>
+        ) : error && <div className={styles.error}>{error}</div>}
 
-        {view === "login" ? (
+        {!verificationStep && (view === "login" ? (
           <form onSubmit={handleLogin}>
             <div className="form-group">
               <label className="form-label">Email or Username</label>
@@ -564,7 +585,7 @@ export default function LoginPage() {
               </button>
             </p>
           </form>
-        )}
+        ))}
 
       </div>
     </div>

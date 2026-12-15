@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.73 — 2026-12-15
+
+**Commit:** `a7cd3b0` — Replace app OTP panel with full auth step
+
+---
+
 ## v0.1.72 — 2026-12-15
 
 **Commit:** `a984330` — Remove website reference from app auth forms

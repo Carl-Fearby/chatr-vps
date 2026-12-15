@@ -19,6 +19,7 @@ interface EmailVerificationProps {
   verificationCode?: string; // For demo purposes only
   verificationType?: 'email' | 'login' | 'phone'; // Type of verification
   verificationMethod?: 'email' | 'sms';
+  onNextVerification?: (next: { userId: string; verificationType: 'phone' }) => void;
 }
 
 export function EmailVerificationContent({
@@ -27,6 +28,7 @@ export function EmailVerificationContent({
   verificationCode,
   verificationType = 'email',
   verificationMethod = 'email',
+  onNextVerification,
 }: EmailVerificationProps) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -215,6 +217,11 @@ export function EmailVerificationContent({
         if (data.phoneNumber) {
           showToast('Email verified! Now verify your phone number.', 'success');
           setCode(['', '', '', '', '', '']);
+          if (onNextVerification) {
+            onNextVerification({ userId: data.userId, verificationType: 'phone' });
+            setLoading(false);
+            return;
+          }
           closeAllPanels();
           setTimeout(() => {
             openPanel(
