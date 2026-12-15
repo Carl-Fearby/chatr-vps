@@ -1,4 +1,5 @@
 import { prisma } from './prisma';
+import { collectAttachmentUrls, deleteMessageFiles } from './widgetHousekeeping';
 
 function sortIds(a: string, b: string): [string, string] {
   return a < b ? [a, b] : [b, a];
@@ -113,17 +114,18 @@ export async function declineConversation(
   if (convo.initiatorId === userId) return null;
   if (convo.participantA !== userId && convo.participantB !== userId) return null;
 
-  // Delete all messages between the two participants
-  await prisma.message.deleteMany({
-    where: {
-      OR: [
-        { senderId: convo.participantA, recipientId: convo.participantB },
-        { senderId: convo.participantB, recipientId: convo.participantA },
-      ],
-    },
-  });
+  // Delete all messages between the two participants, plus their attachments
+  const messageWhere = {
+    OR: [
+      { senderId: convo.participantA, recipientId: convo.participantB },
+      { senderId: convo.participantB, recipientId: convo.participantA },
+    ],
+  };
+  const attachmentUrls = await collectAttachmentUrls(messageWhere);
+  await prisma.message.deleteMany({ where: messageWhere });
 
   await prisma.conversation.delete({ where: { id: conversationId } });
+  await deleteMessageFiles(attachmentUrls);
   return { participantA: convo.participantA, participantB: convo.participantB, initiatorId: convo.initiatorId };
 }
 
@@ -141,16 +143,17 @@ export async function nukeConversation(
   if (!convo) return null;
   if (convo.participantA !== userId && convo.participantB !== userId) return null;
 
-  await prisma.message.deleteMany({
-    where: {
-      OR: [
-        { senderId: convo.participantA, recipientId: convo.participantB },
-        { senderId: convo.participantB, recipientId: convo.participantA },
-      ],
-    },
-  });
+  const messageWhere = {
+    OR: [
+      { senderId: convo.participantA, recipientId: convo.participantB },
+      { senderId: convo.participantB, recipientId: convo.participantA },
+    ],
+  };
+  const attachmentUrls = await collectAttachmentUrls(messageWhere);
+  await prisma.message.deleteMany({ where: messageWhere });
 
   await prisma.conversation.delete({ where: { id: conversationId } });
+  await deleteMessageFiles(attachmentUrls);
   return { participantA: convo.participantA, participantB: convo.participantB };
 }
 
@@ -164,18 +167,19 @@ export async function nukeByParticipants(
 ): Promise<{ participantA: string; participantB: string } | null> {
   const [pA, pB] = sortIds(userId, otherId);
 
-  await prisma.message.deleteMany({
-    where: {
-      OR: [
-        { senderId: pA, recipientId: pB },
-        { senderId: pB, recipientId: pA },
-      ],
-    },
-  });
+  const messageWhere = {
+    OR: [
+      { senderId: pA, recipientId: pB },
+      { senderId: pB, recipientId: pA },
+    ],
+  };
+  const attachmentUrls = await collectAttachmentUrls(messageWhere);
+  await prisma.message.deleteMany({ where: messageWhere });
 
   await prisma.conversation.deleteMany({
     where: { participantA: pA, participantB: pB },
   });
+  await deleteMessageFiles(attachmentUrls);
 
   return { participantA: pA, participantB: pB };
 }

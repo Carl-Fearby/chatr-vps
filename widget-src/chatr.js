@@ -5,7 +5,7 @@
  * Simplest usage — all config as data attributes on the script tag:
  *   <script
  *     src="https://api.chatr-app.online/widget/chatr.js"
- *     data-accent-color="#f97316"
+ *     data-accent-color="#00beff"
  *     data-title="Support Chat"
  *     data-greeting="Hi there 👋 How can we help?"
  *   ></script>
@@ -13,7 +13,7 @@
  * Alternative: set window.ChatrWidgetConfig before the script tag:
  *   window.ChatrWidgetConfig = {
  *     apiUrl: 'https://api.chatr-app.online',  // override API base URL
- *     accentColor: '#f97316',                  // override accent colour
+ *     accentColor: '#00beff',                  // override accent colour
  *     greeting: 'Hi! How can we help you?',    // override greeting text
  *     title: 'Support Chat',                   // override chat header title
  *     devMode: true,                           // always start fresh (no session persistence)
@@ -23,6 +23,7 @@
  */
 (function () {
   'use strict';
+  function on(e,t,f,o){e.addEventListener(t,f,o)}
 
   // ── Config ──────────────────────────────────────────────────────────────────
   var cfg = window.ChatrWidgetConfig || {};
@@ -59,7 +60,9 @@
   }
 
   var API_URL = detectApiUrl();
-  var ACCENT   = cfg.accentColor || getScriptAttr('data-accent-color') || '#f97316';
+  var DEFAULT_ACCENT  = '#00beff';
+  var DEFAULT_ACCENT2 = '#007fff';
+  var ACCENT   = cfg.accentColor || getScriptAttr('data-accent-color') || DEFAULT_ACCENT;
 
   // Derive a second gradient stop from the accent colour.
   // Shifts hue by -30° and reduces lightness by 15% for a natural-looking gradient.
@@ -103,7 +106,7 @@
     return hslToHex(hsl[0] - 30, hsl[1], hsl[2] - 15);
   }
 
-  var ACCENT2 = (cfg.accentColor2 != null ? cfg.accentColor2 : null) || getScriptAttr('data-accent-color-2') || deriveAccent2(ACCENT);
+  var ACCENT2 = (cfg.accentColor2 != null ? cfg.accentColor2 : null) || getScriptAttr('data-accent-color-2') || ((cfg.accentColor || getScriptAttr('data-accent-color')) ? deriveAccent2(ACCENT) : DEFAULT_ACCENT2);
 
   var TITLE    = cfg.title       || getScriptAttr('data-title')        || 'Support Chat';
   var GREETING = cfg.greeting    || getScriptAttr('data-greeting')     || 'Hi there 👋 How can we help you today?';
@@ -121,6 +124,7 @@
   var ICONS_URL = API_URL + '/widget/icons/';
   var INLINE_ICONS = {
     chat: "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z%27/%3E%3C/svg%3E",
+    chevron: "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m5 9 7 7 7-7%27/%3E%3C/svg%3E",
     send: "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27%23000%27 stroke=%27%23000%27 stroke-width=%271%27%3E%3Cpolygon points=%2722 2 15 22 11 13 2 9 22 2%27/%3E%3Cline x1=%2722%27 y1=%272%27 x2=%2711%27 y2=%2713%27/%3E%3C/svg%3E",
     attach: "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48%27/%3E%3C/svg%3E",
     play: "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27%23000%27%3E%3Cpolygon points=%275 3 19 12 5 21 5 3%27/%3E%3C/svg%3E",
@@ -128,7 +132,7 @@
   };
   function ico(name, w, h) {
     var u = "url('" + (INLINE_ICONS[name] || ICONS_URL + name + '.svg') + "')";
-    return '<span class="chatr-ico" style="width:' + w + 'px;height:' + (h || w) + 'px;-webkit-mask-image:' + u + ';mask-image:' + u + '"></span>';
+    return '<span class="chatr-ico" style="width:' + w + 'px;height:' + (h || w) + 'px;mask-image:' + u + '"></span>';
   }
   var ICO_COPY   = '\u29C9';
   var ICO_CHECK  = '\u2713';
@@ -219,23 +223,23 @@
   // ── Theme token data (defined once, reused for all selectors) ────────────────
   var THEME_DARK = {
     '--cw-bg':'#0f172a','--cw-bg2':'#1e293b',
-    '--cw-border':'rgba(255,255,255,.08)','--cw-border2':'rgba(255,255,255,.12)',
+    '--cw-border':'#fff1','--cw-border2':'#fff2',
     '--cw-text':'#f1f5f9','--cw-text2':'#e2e8f0','--cw-text3':'#94a3b8','--cw-text4':'#64748b',
-    '--cw-input-bg':'rgba(255,255,255,.07)','--cw-recv-bg':'rgba(255,255,255,.1)','--cw-recv-text':'#e2e8f0',
-    '--cw-greet-bg':'rgba(255,255,255,.06)','--cw-scroll':'rgba(255,255,255,.15)','--cw-shadow':'rgba(0,0,0,.5)',
+    '--cw-input-bg':'#fff1','--cw-recv-bg':'#fff2','--cw-recv-text':'#e2e8f0',
+    '--cw-greet-bg':'#fff1','--cw-scroll':'#fff2','--cw-shadow':'#0008',
     '--cw-powered':'#334155','--cw-powered-a':'#475569',
-    '--cw-audio-sent-bg':'rgba(255,255,255,.15)','--cw-audio-play-bg':'rgba(255,255,255,.2)',
-    '--cw-audio-play-color':'#fff','--cw-audio-bar':'rgba(255,255,255,.3)'
+    '--cw-audio-sent-bg':'#fff2','--cw-audio-play-bg':'#fff3',
+    '--cw-audio-play-color':'#fff','--cw-audio-bar':'#fff5'
   };
   var THEME_LIGHT = {
     '--cw-bg':'#ffffff','--cw-bg2':'#f8fafc',
-    '--cw-border':'rgba(0,0,0,.08)','--cw-border2':'rgba(0,0,0,.12)',
+    '--cw-border':'#0001','--cw-border2':'#0002',
     '--cw-text':'#0f172a','--cw-text2':'#1e293b','--cw-text3':'#475569','--cw-text4':'#94a3b8',
-    '--cw-input-bg':'rgba(0,0,0,.04)','--cw-recv-bg':'#f1f5f9','--cw-recv-text':'#1e293b',
-    '--cw-greet-bg':'#f1f5f9','--cw-scroll':'rgba(0,0,0,.15)','--cw-shadow':'rgba(0,0,0,.15)',
+    '--cw-input-bg':'#0001','--cw-recv-bg':'#f1f5f9','--cw-recv-text':'#1e293b',
+    '--cw-greet-bg':'#f1f5f9','--cw-scroll':'#0002','--cw-shadow':'#0002',
     '--cw-powered':'#94a3b8','--cw-powered-a':'#64748b',
-    '--cw-audio-sent-bg':'rgba(0,0,0,.06)','--cw-audio-play-bg':'rgba(0,0,0,.1)',
-    '--cw-audio-play-color':'#1e293b','--cw-audio-bar':'rgba(0,0,0,.2)'
+    '--cw-audio-sent-bg':'#0001','--cw-audio-play-bg':'#0002',
+    '--cw-audio-play-color':'#1e293b','--cw-audio-bar':'#0003'
   };
   function themeVars(obj) {
     var s = '';
@@ -258,11 +262,17 @@
       'position:fixed;bottom:24px;right:24px;z-index:2147483647;',
       'width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;',
       'background:' + ACCENT + ';color:#fff;font-size:24px;',
-      'box-shadow:0 4px 16px rgba(0,0,0,.3);',
+      'box-shadow:0 4px 16px #0005;',
       'display:flex;align-items:center;justify-content:center;',
       'transition:transform .2s,box-shadow .2s;',
     '}',
-    '#chatr-widget-btn:hover{transform:scale(1.1);box-shadow:0 6px 24px rgba(0,0,0,.4)}',
+    '#chatr-widget-btn:hover{transform:scale(1.1);box-shadow:0 6px 24px #0006}',
+    '#chatr-widget-btn.is-open{transform:none}',
+    '#chatr-widget-btn.is-open:hover{transform:scale(1.06)}',
+    '.chatr-launcher-icon{position:absolute;display:flex;align-items:center;justify-content:center;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}',
+    '.chatr-launcher-chevron{opacity:0;transform:rotate(-90deg) scale(.7)}',
+    '#chatr-widget-btn.is-open .chatr-launcher-chat{opacity:0;transform:rotate(90deg) scale(.7)}',
+    '#chatr-widget-btn.is-open .chatr-launcher-chevron{opacity:1;transform:rotate(0) scale(1)}',
     '#chatr-widget-badge{',
       'position:absolute;top:-4px;right:-4px;',
       'background:#ef4444;color:#fff;font-size:11px;font-weight:700;',
@@ -277,7 +287,7 @@
       'background:var(--cw-bg);border-radius:16px;',
       'box-shadow:0 8px 40px var(--cw-shadow);',
       'display:flex;flex-direction:column;overflow:hidden;',
-      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;',
+      'font-family:system-ui,sans-serif;',
       'border:1px solid var(--cw-border);',
       'opacity:0;transform:translateY(12px) scale(.97);',
       'transition:opacity .25s,transform .25s,background .2s,border-color .2s;pointer-events:none;',
@@ -290,28 +300,26 @@
     '}',
     '#chatr-w-header-avatar{',
       'width:42px;height:42px;border-radius:50%;object-fit:cover;',
-      'border:2px solid rgba(255,255,255,.4);flex-shrink:0;',
-      'background:rgba(255,255,255,.2);display:flex;align-items:center;',
+      'border:2px solid #fff6;flex-shrink:0;',
+      'background:#fff3;display:flex;align-items:center;',
       'justify-content:center;font-size:18px;color:#fff;font-weight:700;overflow:hidden;',
     '}',
     '#chatr-w-header-info{flex:1;min-width:0}',
     '#chatr-w-header-name{color:#fff;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '#chatr-w-header-status{color:rgba(255,255,255,.75);font-size:12px;display:flex;align-items:center;gap:4px}',
+    '#chatr-w-header-status{color:#fffb;font-size:12px;display:flex;align-items:center;gap:4px}',
     '.chatr-status-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;flex-shrink:0}',
-    '#chatr-w-close{background:none;border:none;color:rgba(255,255,255,.8);cursor:pointer;font-size:20px;padding:4px;line-height:1;flex-shrink:0}',
+    '#chatr-w-close{background:none;border:none;color:#fffc;cursor:pointer;font-size:20px;padding:4px;line-height:1;flex-shrink:0}',
     '#chatr-w-close:hover{color:#fff}',
     '#chatr-w-end-btn{',
-      'background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.25);',
-      'color:rgba(255,255,255,.9);cursor:pointer;font-size:11px;font-weight:600;',
+      'background:#0004;border:1px solid #fff4;',
+      'color:#fffe;cursor:pointer;font-size:11px;font-weight:600;',
       'font-family:inherit;letter-spacing:.4px;text-transform:uppercase;',
       'border-radius:20px;padding:4px 12px;flex-shrink:0;',
       'transition:background .2s,border-color .2s,color .2s;white-space:nowrap;',
     '}',
-    '#chatr-w-end-btn:hover{background:rgba(220,38,38,.7);border-color:rgba(220,38,38,.8);color:#fff}',
-    '#chatr-w-reset-btn{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);cursor:pointer;font-family:inherit;font-size:10px;border-radius:12px;padding:3px 7px;flex-shrink:0}',
-    '#chatr-w-reset-btn:hover{background:rgba(220,38,38,.75);color:#fff}',
+    '#chatr-w-end-btn:hover{background:#dc2626b3;border-color:#dc2626cc;color:#fff}',
     /* Body */
-    '#chatr-w-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;background:var(--cw-bg)}',
+    '#chatr-w-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--cw-bg)}',
     '#chatr-w-body::-webkit-scrollbar{width:4px}',
     '#chatr-w-body::-webkit-scrollbar-track{background:transparent}',
     '#chatr-w-body::-webkit-scrollbar-thumb{background:var(--cw-scroll);border-radius:2px}',
@@ -330,8 +338,8 @@
     '.chatr-btn{background:' + ACCENT + ';color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;font-family:inherit}',
     '.chatr-btn:hover{opacity:.9}',
     '.chatr-btn:disabled{opacity:.5;cursor:not-allowed}',
-    '.chatr-details-backdrop{position:absolute;inset:0;z-index:20;background:rgba(2,6,23,.78);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}',
-    '.chatr-details-dialog{width:100%;max-width:340px;background:var(--cw-bg2);border:1px solid var(--cw-border2);border-radius:14px;padding:18px;box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.4)}',
+    '.chatr-details-backdrop{position:absolute;inset:0;z-index:20;background:#020617c7;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}',
+    '.chatr-details-dialog{width:100%;max-width:340px;background:var(--cw-bg2);border:1px solid var(--cw-border2);border-radius:14px;padding:18px;box-sizing:border-box;box-shadow:0 12px 40px #0006}',
     '.chatr-details-dialog h3{margin:0 0 6px;color:var(--cw-text);font-size:17px}',
     '.chatr-details-dialog p{margin:0 0 16px;color:var(--cw-text3);font-size:13px;line-height:1.45}',
     '.chatr-details-actions{display:flex;gap:8px;margin-top:14px}',
@@ -360,13 +368,13 @@
     '@keyframes chatr-bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}',
     '@keyframes chatr-spinner{to{transform:rotate(360deg)}}',
     '.chatr-spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:chatr-spinner .7s linear infinite}',
-    '.chatr-ico{display:inline-block;background:currentColor;-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;mask-size:contain;mask-repeat:no-repeat;mask-position:center}',
+    '.chatr-ico{display:inline-block;background:currentColor;mask-size:contain;mask-repeat:no-repeat;mask-position:center}',
     /* Footer / input */
     '#chatr-w-footer{padding:10px 12px;border-top:1px solid var(--cw-border);background:var(--cw-bg);display:flex;gap:8px;align-items:center;flex-shrink:0}',
     '#chatr-w-input{',
       'flex:1;background:var(--cw-input-bg);border:1px solid var(--cw-border2);',
       'border-radius:20px;padding:10px 14px;color:var(--cw-text);font-size:14px;',
-      'outline:none;resize:none;max-height:100px;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;font-family:inherit;line-height:1.4;transition:border-color .2s;',
+      'outline:none;resize:none;max-height:100px;overflow-y:auto;scrollbar-width:none;font-family:inherit;line-height:1.4;transition:border-color .2s;',
     '}',
     '#chatr-w-input::-webkit-scrollbar{display:none}',
     '#chatr-w-input:focus{border-color:' + ACCENT + '}',
@@ -384,31 +392,39 @@
     '.chatr-file-size{color:var(--cw-text4);font-size:11px}',
     '.chatr-img-bubble{max-width:200px;border-radius:10px;display:block;cursor:pointer}',
     '.chatr-video-bubble{width:100%;max-width:260px;border-radius:10px;display:block;cursor:default;background:#000}',
+    '#chatr-lb{background:#000;border:0}',
+    '#chatr-lb::backdrop{background:#000}',
     '.chatr-text-clip{overflow:hidden;position:relative;transition:max-height .35s ease}',
     '.chatr-text-fade{position:absolute;bottom:0;left:0;right:0;height:60px;pointer-events:none}',
     '.chatr-msg.sent .chatr-text-fade{background:linear-gradient(to bottom,transparent,' + ACCENT + ')}',
     '.chatr-msg.recv .chatr-text-fade{background:linear-gradient(to bottom,transparent,var(--cw-recv-bg))}',
     '.chatr-read-more{display:block;margin:6px auto 0;cursor:pointer;font-size:10px;font-weight:600;padding:3px 12px;border-radius:12px;text-align:center;transition:background .15s}',
-    '.chatr-msg.sent .chatr-read-more{color:rgba(255,255,255,.95);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}',
-    '.chatr-msg.sent .chatr-read-more:hover{background:rgba(255,255,255,.2)}',
-    '.chatr-msg.recv .chatr-read-more{color:var(--cw-text);background:rgba(128,128,128,.1);border:1px solid rgba(128,128,128,.2)}',
-    '.chatr-msg.recv .chatr-read-more:hover{background:rgba(128,128,128,.18)}',
+    '.chatr-msg.sent .chatr-read-more{color:#fffe;background:#fff2;border:1px solid #fff4}',
+    '.chatr-msg.sent .chatr-read-more:hover{background:#fff3}',
+    '.chatr-msg.recv .chatr-read-more{color:var(--cw-text);background:#8080801a;border:1px solid #80808033}',
+    '.chatr-msg.recv .chatr-read-more:hover{background:#8080802e}',
     '.chatr-system-msg{text-align:center;color:var(--cw-text4);font-size:12px;padding:4px 0}',
     '#chatr-w-powered{text-align:center;font-size:10px;color:var(--cw-powered);padding:4px 0 8px;flex-shrink:0;background:var(--cw-bg)}',
     '#chatr-w-powered a{color:var(--cw-powered-a);text-decoration:none}',
     '#chatr-w-powered a:hover{color:var(--cw-text4)}',
+    '@media (max-width:600px){',
+      '#chatr-widget-panel{inset:0;bottom:auto;right:auto;width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0;border:0}',
+      '#chatr-widget-panel.open{z-index:2147483647}',
+      '#chatr-widget-btn{bottom:16px;right:16px}',
+      '#chatr-w-header{padding-top:max(14px,env(safe-area-inset-top));}',
+    '}',
     /* Audio player */
     '.chatr-audio{display:flex;flex-direction:column;gap:4px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:14px;background:var(--cw-recv-bg);overflow:hidden}',
     '.chatr-msg.sent .chatr-audio{background:var(--cw-audio-sent-bg)}',
     '.chatr-audio-controls{display:flex;align-items:center;gap:8px;width:100%;min-width:0}',
-    '.chatr-audio-play{width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;background:var(--cw-audio-play-bg);color:var(--cw-audio-play-color);transition:opacity .2s}',
+    '.chatr-audio-play{width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;background:var(--cw-audio-play-bg);color:var(--cw-audio-play-color);transition:opacity .2s}',
     '.chatr-audio-play:hover{opacity:.8}',
     '.chatr-audio-play:disabled{opacity:.4;cursor:not-allowed}',
     '.chatr-audio-canvas{flex:1;min-width:0;height:36px;min-height:36px;cursor:pointer;display:block}',
     '.chatr-audio-bottom{display:flex;justify-content:space-between;font-size:10px;color:var(--cw-text4);padding:0 2px}',
     /* Code blocks */
-    '.chatr-code-block{margin:4px 0;border-radius:8px;overflow:hidden;background:#0d1117;border:1px solid rgba(255,255,255,0.08);font-size:12px;color:#e6edf3;width:100%;box-sizing:border-box}',
-    '.chatr-code-header{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;background:#161b22;border-bottom:1px solid rgba(255,255,255,0.06);user-select:none}',
+    '.chatr-code-block{margin:4px 0;border-radius:8px;overflow:hidden;background:#0d1117;border:1px solid #fff1;font-size:12px;color:#e6edf3;width:100%;box-sizing:border-box}',
+    '.chatr-code-header{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;background:#161b22;border-bottom:1px solid #fff1;user-select:none}',
     '.chatr-code-lang{font-size:10px;font-weight:600;color:#7d8590;text-transform:lowercase;letter-spacing:.5px}',
     '.chatr-code-copy{background:none;border:none;cursor:pointer;color:#7d8590;font-size:10px;padding:2px 4px;border-radius:4px;transition:color .15s}',
     '.chatr-code-copy:hover{color:#e6edf3}',
@@ -421,19 +437,30 @@
     '.chatr-tok-punctuation{color:#c9d1d9}',
     '.chatr-tok-plain{color:#e6edf3}',
   ].join('');
-  document.head.appendChild(style);
+  document.head.append(style);
 
 
   // ── Build DOM ────────────────────────────────────────────────────────────────
   var btn = document.createElement('button');
   btn.id = 'chatr-widget-btn';
-  btn.setAttribute('aria-label', 'Open support chat');
-  btn.innerHTML = ico('chat', 26);
 
   var badge = document.createElement('span');
   badge.id = 'chatr-widget-badge';
   badge.style.display = 'none';
-  btn.appendChild(badge);
+
+  function setLauncherState(open) {
+    if (!btn.querySelector('.chatr-launcher-icon')) {
+      btn.innerHTML = '<span class="chatr-launcher-icon chatr-launcher-chat">' + ico('chat', 26) + '</span>' +
+        '<span class="chatr-launcher-icon chatr-launcher-chevron">' + ico('chevron', 26) + '</span>';
+      btn.append(badge);
+    }
+    btn.classList.toggle('is-open', open);
+    var label = open ? 'Minimise chat' : 'Open support chat';
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  }
+
+  setLauncherState(!!state.open);
 
   var panel = document.createElement('div');
   panel.id = 'chatr-widget-panel';
@@ -448,7 +475,7 @@
         '<div id="chatr-w-header-status"><span class="chatr-status-dot"></span><span id="chatr-w-status-text">Loading…</span></div>',
       '</div>',
       '<button id="chatr-w-end-btn" style="display:none" aria-label="End chat">End Chat</button>',
-      '<button id="chatr-w-close" aria-label="Close chat">×</button>',
+      '<button id="chatr-w-close" aria-label="Minimise chat">' + ico('chevron', 22) + '</button>',
     '</div>',
     '<div id="chatr-w-body" role="log" aria-live="polite"></div>',
     '<div id="chatr-w-footer" style="display:none">',
@@ -460,8 +487,8 @@
     '<div id="chatr-w-powered"><a href="https://chatr-app.online" target="_blank" rel="noopener">Powered by Chatr</a></div>',
   ].join('');
 
-  document.body.appendChild(btn);
-  document.body.appendChild(panel);
+  document.body.append(btn);
+  document.body.append(panel);
 
   // Restore the visual open state immediately. The support-agent request and
   // socket reconnect are asynchronous; waiting for either one made the first
@@ -508,7 +535,7 @@
 
   // ── Code block support ───────────────────────────────────────────────────────
 
-  var CODE_KEYWORDS = new Set('const let var function return if else for while do switch case break continue class extends new this super import export default from async await try catch finally throw typeof instanceof in of void delete static get set public private protected readonly interface type enum namespace declare abstract as is def lambda pass None True False and or not with yield global nonlocal assert raise except elif fn mut use mod struct impl trait where match Some Ok Err func go defer chan map range select package null undefined true false'.split(' '));
+  var CODE_KEYWORDS = new Set('const let var function return if else for while do switch case break continue class extends new this super import export default from async await try catch finally throw typeof instanceof in of void delete static get set def lambda pass None True False and or not yield assert except elif fn use trait match func go chan map range select package null undefined true false'.split(' '));
 
   function tokeniseCode(code) {
     var tokens = [];
@@ -624,8 +651,8 @@
         setTimeout(function() { copyBtn.textContent = ICO_COPY + ' Copy'; }, 2000);
       });
     };
-    header.appendChild(langEl);
-    header.appendChild(copyBtn);
+    header.append(langEl);
+    header.append(copyBtn);
     // code body
     var pre = document.createElement('pre');
     pre.className = 'chatr-code-pre';
@@ -636,11 +663,11 @@
       var span = document.createElement('span');
       span.className = 'chatr-tok-' + tokens[i].t;
       span.textContent = tokens[i].v;
-      code.appendChild(span);
+      code.append(span);
     }
-    pre.appendChild(code);
-    block.appendChild(header);
-    block.appendChild(pre);
+    pre.append(code);
+    block.append(header);
+    block.append(pre);
     return block;
   }
 
@@ -700,6 +727,12 @@
     return API_URL + '/' + imgSrc.replace(/^\//, '');
   }
 
+  function resolveAssetUrl(src) {
+    if (!src) return '';
+    if (/^(https?:|blob:|data:)/.test(src)) return src;
+    return API_URL + '/' + String(src).replace(/^\//, '');
+  }
+
   function setAvatarContent(imgSrc, name) {
     var url = buildAvatarUrl(imgSrc);
     if (url) {
@@ -708,7 +741,7 @@
       img.style.cssText = AVATAR_IMG_CSS;
       img.onerror = function () { elAvatar.textContent = '?'; };
       elAvatar.innerHTML = '';
-      elAvatar.appendChild(img);
+      elAvatar.append(img);
     } else {
       elAvatar.innerHTML = '';
       elAvatar.textContent = '?';
@@ -760,8 +793,8 @@
       startSession(name, msg, email);
     }
 
-    startBtn.addEventListener('click', tryStart);
-    msgInput.addEventListener('keydown', function (e) {
+    on(startBtn,'click', tryStart);
+    on(msgInput,'keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); tryStart(); }
     });
 
@@ -772,8 +805,6 @@
   function renderOfflineForm() {
     elBody.innerHTML = [
       '<div id="chatr-w-intro">',
-        '<div id="chatr-w-greeting" style="margin-bottom:0.25rem">' + firstName(state.supportName) + ' is away right now</div>',
-        '<div style="font-size:0.8rem;opacity:0.7;margin-bottom:1rem">Leave a message and we\'ll get back to you by email.</div>',
         '<div class="chatr-field">',
           '<label class="chatr-label" for="chatr-w-name-input">Your name</label>',
           '<input class="chatr-input" id="chatr-w-name-input" type="text" placeholder="What should we call you?" autocomplete="given-name" maxlength="60"/>',
@@ -833,8 +864,8 @@
       });
     }
 
-    sendBtn.addEventListener('click', trySubmit);
-    msgInput.addEventListener('keydown', function (e) {
+    on(sendBtn,'click', trySubmit);
+    on(msgInput,'keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); trySubmit(); }
     });
 
@@ -856,7 +887,7 @@
         '<div class="chatr-details-actions"><button type="button" class="chatr-details-cancel">Not now</button><button type="submit" class="chatr-btn">Save details</button></div>',
       '</form>',
     ].join('');
-    panel.appendChild(backdrop);
+    panel.append(backdrop);
     var form = backdrop.querySelector('form');
     var nameInput = document.getElementById('chatr-details-name');
     var emailInput = document.getElementById('chatr-details-email');
@@ -870,7 +901,7 @@
       }).catch(function () {});
       backdrop.remove();
     });
-    form.addEventListener('submit', function (event) {
+    on(form,'submit', function (event) {
       event.preventDefault();
       var firstName = nameInput.value.trim();
       var email = emailInput.value.trim();
@@ -961,13 +992,13 @@
     var timeEl = document.createElement('span');
     timeEl.textContent = '0:00 / ' + fmtSecs(duration);
 
-    bottom.appendChild(timeEl);
+    bottom.append(timeEl);
 
-    controls.appendChild(playBtn);
-    controls.appendChild(canvas);
-    wrap.appendChild(controls);
-    wrap.appendChild(bottom);
-    container.appendChild(wrap);
+    controls.append(playBtn);
+    controls.append(canvas);
+    wrap.append(controls);
+    wrap.append(bottom);
+    container.append(wrap);
 
     // Audio element
     var audio = document.createElement('audio');
@@ -985,7 +1016,7 @@
 
     var _inactiveBarColor = '';
     function getInactiveBarColor() {
-      _inactiveBarColor = getComputedStyle(panel).getPropertyValue('--cw-audio-bar').trim() || 'rgba(255,255,255,0.3)';
+      _inactiveBarColor = getComputedStyle(panel).getPropertyValue('--cw-audio-bar').trim() || '#fff5';
       return _inactiveBarColor;
     }
 
@@ -1023,7 +1054,7 @@
         var barCenter = x + barW / 2;
         var passed = progress > 0 && barCenter <= progressX;
         ctx.fillStyle = passed
-          ? (isSent ? '#f97316' : '#3b82f6')
+          ? (isSent ? ACCENT : '#3b82f6')
           : barInactive;
         ctx.beginPath();
         ctx.roundRect ? ctx.roundRect(x, y, barW, barH, 1) : ctx.rect(x, y, barW, barH);
@@ -1036,7 +1067,7 @@
       drawWave(false);
     }
 
-    canvas.addEventListener('click', function(e) {
+    on(canvas,'click', function(e) {
       if (!audioLoaded || duration <= 0) return;
       var rect = canvas.getBoundingClientRect();
       if (rect.width < 4) return;
@@ -1053,7 +1084,7 @@
     }
 
     // Play/pause
-    playBtn.addEventListener('click', function(e) {
+    on(playBtn,'click', function(e) {
       e.stopPropagation();
       if (!audioLoaded) return;
       if (isPlaying) {
@@ -1084,9 +1115,9 @@
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     }
 
-    audio.addEventListener('loadedmetadata', syncDuration);
+    on(audio,'loadedmetadata', syncDuration);
 
-    audio.addEventListener('canplay', function() {
+    on(audio,'canplay', function() {
       audioLoaded = true;
       syncDuration();
       playBtn.disabled = false;
@@ -1095,20 +1126,20 @@
       requestAnimationFrame(drawWave);
     });
 
-    audio.addEventListener('timeupdate', function() {
+    on(audio,'timeupdate', function() {
       currentTime = audio.currentTime;
       syncDuration();
       if (!isPlaying) updateUI();
     });
 
-    audio.addEventListener('play', function() {
+    on(audio,'play', function() {
       isPlaying = true;
       playBtn.innerHTML = ico('pause', 12);
       playBtn.setAttribute('aria-label', 'Pause voice message');
       startRAF();
     });
 
-    audio.addEventListener('pause', function() {
+    on(audio,'pause', function() {
       isPlaying = false;
       stopRAF();
       playBtn.innerHTML = ico('play', 12);
@@ -1116,7 +1147,7 @@
       updateUI();
     });
 
-    audio.addEventListener('ended', function() {
+    on(audio,'ended', function() {
       isPlaying = false;
       stopRAF();
       currentTime = 0;
@@ -1129,6 +1160,12 @@
     requestAnimationFrame(function() { drawWave(true); });
     audio.load();
   }
+
+
+  var lightboxEl = document.createElement('dialog');
+  lightboxEl.id = 'chatr-lb';
+  lightboxEl.onclick = lightboxEl.close;
+  panel.append(lightboxEl);
 
   function renderMessage(msg) {
     var isSent = msg.senderId === state.guestId;
@@ -1157,13 +1194,17 @@
       var timeDiv = document.createElement('div');
       timeDiv.className = 'chatr-msg-time';
       timeDiv.textContent = formatTime(msg.createdAt || msg.timestamp);
-      playerCol.appendChild(timeDiv);
-      wrap.appendChild(playerCol);
+      playerCol.append(timeDiv);
+      wrap.append(playerCol);
     } else {
       if (isImageMsg) {
         var uploading = msg._uploading ? 'opacity:.5' : '';
-        var imgHtml = '<img class="chatr-img-bubble" src="' + escHtml(msg.content) + '" alt="' + escHtml(msg.fileName || 'image') + '" style="' + uploading + '" onclick="var a=document.createElement(\'a\');a.href=this.src;a.download=' + JSON.stringify(msg.fileName || 'image') + ';a.target=\'_blank\';a.click()" />';
+        var imgHtml = '<img class="chatr-img-bubble" src="' + escHtml(msg.content) + '" alt="' + escHtml(msg.fileName || 'image') + '" style="' + uploading + '" />';
         wrap.innerHTML = avatarHtml + '<div style="display:flex;flex-direction:column;' + (isSent ? 'align-items:flex-end' : '') + '">' + imgHtml + '<div class="chatr-msg-time">' + formatTime(msg.createdAt || msg.timestamp) + '</div></div>';
+        var imgEl = wrap.querySelector('.chatr-img-bubble');
+        if (imgEl) {
+          imgEl.onclick = () => lightboxEl.showModal(lightboxEl.innerHTML = '<button style=position:fixed;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:var(--cw-bg2);color:var(--cw-text);outline:0;font-size:24px>×</button><img style=max-width:90%;max-height:85% src=' + escHtml(imgEl.src) + '>');
+        }
       } else if (isVideoMsg) {
         var uploadingV = msg._uploading ? 'opacity:.5;' : '';
         var colDiv = document.createElement('div');
@@ -1175,28 +1216,29 @@
         videoEl.playsInline = true;
         videoEl.preload = 'metadata';
         if (uploadingV) videoEl.style.opacity = '0.5';
-        colDiv.appendChild(videoEl);
+        colDiv.append(videoEl);
         if (msg.fileName) {
           var nameDiv = document.createElement('div');
           nameDiv.style.cssText = 'font-size:11px;color:var(--cw-text4);padding:2px 4px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
           nameDiv.innerHTML = ICO_VID + ' ' + escHtml(msg.fileName);
-          colDiv.appendChild(nameDiv);
+          colDiv.append(nameDiv);
         }
         var timeDiv2 = document.createElement('div');
         timeDiv2.className = 'chatr-msg-time';
         timeDiv2.textContent = formatTime(msg.createdAt || msg.timestamp);
-        colDiv.appendChild(timeDiv2);
+        colDiv.append(timeDiv2);
         wrap.innerHTML = avatarHtml;
-        wrap.appendChild(colDiv);
+        wrap.append(colDiv);
       } else if (isFileMsg) {
         var uploading2 = msg._uploading ? 'opacity:.5' : '';
+        var fileHref = resolveAssetUrl(msg.content);
         var fileHtml = '<div class="chatr-file-bubble" style="' + uploading2 + '">' +
           '<span class="chatr-file-icon">' + fileIcon(msg.mimeType) + '</span>' +
           '<div class="chatr-file-info">' +
             '<div class="chatr-file-name">' + escHtml(msg.fileName || 'File') + '</div>' +
             '<div class="chatr-file-size">' + formatFileSize(msg.fileSize) + (msg._uploading ? ' · Uploading…' : '') + '</div>' +
           '</div>' +
-          (msg.content && !msg._uploading ? '<a href="' + API_URL + '/api/messages/download/' + encodeURIComponent(msg.id || '') + '" target="_blank" rel="noopener" style="font-size:14px;text-decoration:none;flex-shrink:0;color:var(--cw-text3)" aria-label="Download">' + ico('attach', 14) + '</a>' : '') +
+          (fileHref && !msg._uploading ? '<a href="' + escHtml(fileHref) + '" download="' + escHtml(msg.fileName || 'file') + '" target="_blank" rel="noopener" style="font-size:14px;text-decoration:none;flex-shrink:0;color:var(--cw-text3)" aria-label="Download">' + ico('attach', 14) + '</a>' : '') +
         '</div>';
         wrap.innerHTML = avatarHtml + '<div style="display:flex;flex-direction:column;' + (isSent ? 'align-items:flex-end' : '') + '">' + fileHtml + '<div class="chatr-msg-time">' + formatTime(msg.createdAt || msg.timestamp) + '</div></div>';
       } else {
@@ -1212,23 +1254,23 @@
         for (var si = 0; si < segments.length; si++) {
           var seg = segments[si];
           if (seg.kind === 'code') {
-            clipDiv.appendChild(renderCodeBlockEl(seg.lang, seg.content));
+            clipDiv.append(renderCodeBlockEl(seg.lang, seg.content));
           } else {
             var span = document.createElement('span');
             span.style.whiteSpace = 'pre-wrap';
             span.textContent = seg.content;
-            clipDiv.appendChild(span);
+            clipDiv.append(span);
           }
         }
-        bubbleDiv.appendChild(clipDiv);
-        msgCol.appendChild(bubbleDiv);
+        bubbleDiv.append(clipDiv);
+        msgCol.append(bubbleDiv);
 
         var timeDiv2 = document.createElement('div');
         timeDiv2.className = 'chatr-msg-time';
         timeDiv2.textContent = formatTime(msg.createdAt || msg.timestamp);
-        msgCol.appendChild(timeDiv2);
+        msgCol.append(timeDiv2);
         if (avatarHtml) wrap.innerHTML = avatarHtml;
-        wrap.appendChild(msgCol);
+        wrap.append(msgCol);
 
         // Collapsible "Read more" for long text messages
         (function (clip, bbl) {
@@ -1242,14 +1284,14 @@
 
             var fade = document.createElement('div');
             fade.className = 'chatr-text-fade';
-            clip.appendChild(fade);
+            clip.append(fade);
 
             var btn = document.createElement('button');
             btn.className = 'chatr-read-more';
             btn.textContent = 'Read more \u25BC';
-            bbl.appendChild(btn);
+            bbl.append(btn);
 
-            btn.addEventListener('click', function (e) {
+            on(btn,'click', function (e) {
               e.stopPropagation();
               if (animating) return;
               animating = true;
@@ -1283,11 +1325,11 @@
                   var bodyRect = elBody.getBoundingClientRect();
                   var overflow = rowRect.bottom - bodyRect.bottom + 20;
                   if (overflow > 0) {
-                    elBody.scrollBy({ top: overflow, behavior: 'smooth' });
+                    elBody.scrollBy({ top: overflow, behavior: 'auto' });
                   }
                 }
               };
-              clip.addEventListener('transitionend', onDone, { once: true });
+              on(clip,'transitionend', onDone, { once: true });
               setTimeout(function () { if (animating) onDone(); }, 400);
             });
           }, 0);
@@ -1299,7 +1341,7 @@
     var typingEl = document.getElementById('chatr-w-typing');
     if (typingEl) elBody.removeChild(typingEl);
 
-    elBody.appendChild(wrap);
+    elBody.append(wrap);
 
     // Re-add typing indicator after message if it was there
     if (state.agentTyping) showTyping();
@@ -1316,7 +1358,7 @@
     var avatarHtml = '<div class="chatr-msg-avatar" aria-hidden="true"><img src="' + DEFAULT_PROFILE + '" style="' + AVATAR_IMG_CSS + '" onerror="this.style.display=\'none\'"/></div>';
 
     el.innerHTML = avatarHtml + '<div class="chatr-typing"><span></span><span></span><span></span></div>';
-    elBody.appendChild(el);
+    elBody.append(el);
     scrollBottom();
   }
 
@@ -1329,7 +1371,7 @@
     var el = document.createElement('div');
     el.className = 'chatr-system-msg';
     el.textContent = text;
-    elBody.appendChild(el);
+    elBody.append(el);
     scrollBottom();
   }
 
@@ -1416,8 +1458,8 @@
       wrapped.__chatrWrapped = true;
       history[method] = wrapped;
     });
-    window.addEventListener('popstate', notify);
-    window.addEventListener('hashchange', notify);
+    on(window,'popstate', notify);
+    on(window,'hashchange', notify);
   }
 
   function startSession(name, firstMessage, contactEmail) {
@@ -1457,7 +1499,6 @@
       });
     })
     .catch(function (err) {
-      console.error('[Chatr Widget] session error', err);
       var startBtn = document.getElementById('chatr-w-start-btn');
       if (startBtn) {
         startBtn.disabled = false;
@@ -1487,7 +1528,6 @@
       })
       .catch(function (err) {
         state.visitorTrackingStarted = false;
-        console.warn('[Chatr Widget] anonymous visitor tracking unavailable', err);
       });
   }
 
@@ -1523,14 +1563,14 @@
     elFileInput.parentNode.replaceChild(newFileInput, elFileInput);
     elFileInput = newFileInput;
 
-    elInput.addEventListener('keydown', function (e) {
+    on(elInput,'keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey) {
         // Count open fences — if odd number, we're inside a code block, allow newline
         var openFences = (elInput.value.match(/^```/gm) || []).length % 2 !== 0;
         if (!openFences) { e.preventDefault(); sendMessage(); }
       }
     });
-    elInput.addEventListener('input', function () {
+    on(elInput,'input', function () {
       elInput.style.height = 'auto';
       elInput.style.height = Math.min(elInput.scrollHeight, 100) + 'px';
       elSend.disabled = !elInput.value.trim();
@@ -1542,9 +1582,9 @@
         }, 2000);
       }
     });
-    elSend.addEventListener('click', sendMessage);
-    elAttach.addEventListener('click', function () { elFileInput.click(); });
-    elFileInput.addEventListener('change', function () {
+    on(elSend,'click', sendMessage);
+    on(elAttach,'click', function () { elFileInput.click(); });
+    on(elFileInput,'change', function () {
       if (elFileInput.files && elFileInput.files[0]) {
         sendFile(elFileInput.files[0]);
         elFileInput.value = '';
@@ -1580,11 +1620,14 @@
 
   // ── Normalise a message from the backend into widget format ─────────────────
   function normaliseMsg(m) {
+    var msgType = m.type || 'text';
+    var rawContent = m.fileUrl || m.content;
+    var isAttachment = Boolean(m.fileUrl) || msgType === 'image' || msgType === 'video' || msgType === 'audio' || msgType === 'file';
     return {
       id:           m.id,
       senderId:     m.senderId,
-      content:      m.fileUrl || m.content,
-      type:         m.type || 'text',
+      content:      isAttachment ? resolveAssetUrl(rawContent) : rawContent,
+      type:         msgType,
       fileName:     m.fileName  || null,
       fileSize:     m.fileSize  || null,
       mimeType:     m.fileType  || m.mimeType || null,
@@ -1674,24 +1717,13 @@
       if (el) el.remove();
       if (data.message) {
         // Normalise backend field names → widget field names
-        var m = data.message;
-        var normMsg = {
-          id: m.id,
-          senderId: m.senderId,
-          content: m.fileUrl || m.content,
-          type: m.type,
-          fileName: m.fileName,
-          fileSize: m.fileSize,
-          mimeType: m.fileType || m.mimeType || null,
-          createdAt: m.createdAt,
-        };
+        var normMsg = normaliseMsg(data.message);
         state.messages.push(normMsg);
         renderMessage(normMsg);
         persist();
       }
     })
     .catch(function (err) {
-      console.error('[Chatr Widget] upload failed', err);
       var el = document.querySelector('[data-msg-id="' + tempId + '"]');
       if (el) {
         el.style.opacity = '0.5';
@@ -1710,7 +1742,7 @@
     s.onerror = function () {
       showSystemMsg('Failed to load chat library. Please refresh the page.');
     };
-    document.head.appendChild(s);
+    document.head.append(s);
   }
 
   // ── Connect Socket.IO ────────────────────────────────────────────────────────
@@ -1806,7 +1838,6 @@
         elStatusTxt.textContent = 'Reconnecting…';
         return;
       }
-      console.warn('[Chatr Widget] connect error', err.message);
       if (err.message && err.message.indexOf('Authentication error') !== -1) {
         // Token expired or invalid — clear session and reset to intro
         if (state.socket) { state.socket.disconnect(); state.socket = null; }
@@ -1930,18 +1961,18 @@
           for (var si = 0; si < segments.length; si++) {
             var seg = segments[si];
             if (seg.kind === 'code') {
-              msgCol.appendChild(renderCodeBlockEl(seg.lang, seg.content));
+              msgCol.append(renderCodeBlockEl(seg.lang, seg.content));
             } else {
               var bubble = document.createElement('div');
               bubble.className = 'chatr-msg-bubble';
               bubble.textContent = seg.content;
-              msgCol.appendChild(bubble);
+              msgCol.append(bubble);
             }
           }
           if (timeHtml) {
             var tmp = document.createElement('div');
             tmp.innerHTML = timeHtml;
-            if (tmp.firstChild) msgCol.appendChild(tmp.firstChild);
+            if (tmp.firstChild) msgCol.append(tmp.firstChild);
           }
         }
       }
@@ -2028,6 +2059,7 @@
     updateBadge();
     panel.classList.add('open');
     btn.setAttribute('aria-expanded', 'true');
+    setLauncherState(true);
     persist(true);
     trackEngagement('widget_open');
 
@@ -2052,6 +2084,7 @@
     state.open = false;
     panel.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
+    setLauncherState(false);
     persist(true);
     if (state.socket) {
       state.socket.emit('typing:stop', { recipientId: state.supportAgentId });
@@ -2077,7 +2110,7 @@
             defaultImg.style.cssText = AVATAR_IMG_CSS;
             defaultImg.onerror = function () { elAvatar.textContent = '?'; };
             elAvatar.innerHTML = '';
-            elAvatar.appendChild(defaultImg);
+            elAvatar.append(defaultImg);
           }
           elStatusTxt.textContent = data.online ? 'Online' : 'Away';
           var dot = document.querySelector('.chatr-status-dot');
@@ -2096,13 +2129,13 @@
   }
 
   // ── Event listeners ──────────────────────────────────────────────────────────
-  btn.addEventListener('click', function () {
+  on(btn,'click', function () {
     if (state.open) closePanel(); else openPanel();
   });
 
-  elClose.addEventListener('click', closePanel);
+  on(elClose,'click', closePanel);
 
-  elEndBtn.addEventListener('click', function () {
+  on(elEndBtn,'click', function () {
     if (confirm('Are you sure you want to end this chat?')) {
       endChat();
     }
@@ -2110,8 +2143,8 @@
 
 
   // Close on Escape key
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && state.open) closePanel();
+  on(document,'keydown', function (e) {
+    if (e.key === 'Escape' && state.open && !lightboxEl.open) closePanel();
   });
 
   // ── Auto-init if session exists ──────────────────────────────────────────────

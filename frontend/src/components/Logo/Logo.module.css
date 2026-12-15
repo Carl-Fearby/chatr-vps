@@ -10,12 +10,12 @@
 :global(.logo-box) {
   width: 3rem;
   height: 3rem;
-  background: linear-gradient(135deg, var(--orange-500), var(--orange-600));
+  background: var(--glass-gradient);
   border-radius: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 15px -3px var(--shadow-orange);
+  box-shadow: 0 10px 15px -3px rgba(0, 134, 255, 0.35);
 }
 
 :global(.logo-letter) {
@@ -27,7 +27,7 @@
 :global(.logo-text) {
   font-size: 1.875rem;
   font-weight: bold;
-  background: linear-gradient(90deg, var(--orange-500), var(--orange-600));
+  background: var(--glass-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

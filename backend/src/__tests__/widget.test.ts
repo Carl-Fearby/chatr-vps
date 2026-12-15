@@ -552,6 +552,7 @@ describe('Widget Routes', () => {
 
       (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: guestId, isGuest: true });
       (prisma.user.findFirst as jest.Mock).mockResolvedValue({ id: supportAgentId });
+      (prisma.conversation.findUnique as jest.Mock).mockResolvedValue({ id: 'conv-upload-socket', status: 'pending' });
 
       const mockMessage = {
         id: 'msg-socket-1', senderId: guestId, recipientId: supportAgentId,
@@ -571,7 +572,18 @@ describe('Widget Routes', () => {
         .expect(200);
 
       expect(mockTo).toHaveBeenCalledWith(`user:${supportAgentId}`);
-      expect(mockEmit).toHaveBeenCalledWith('message:received', mockMessage);
+      expect(mockEmit).toHaveBeenCalledWith('message:received', expect.objectContaining({
+        id: 'msg-socket-1',
+        senderId: guestId,
+        recipientId: supportAgentId,
+        type: 'image',
+        fileUrl: 'http://localhost:3001/uploads/messages/widget-socket.png',
+        fileName: 'photo.png',
+        fileSize: 1024,
+        fileType: 'image/png',
+        conversationId: 'conv-upload-socket',
+        conversationStatus: 'pending',
+      }));
 
       setWidgetSocketIO(null as any);
     });

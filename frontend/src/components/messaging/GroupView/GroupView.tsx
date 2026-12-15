@@ -529,7 +529,7 @@ export default function GroupView({ group: initialGroup, isDark, currentUserId, 
     return `${rest} and ${last} are typing`;
   })();
 
-  const border = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)';
+  const border = isDark ? 'rgba(98, 164, 255, 0.22)' : 'rgba(0, 102, 255, 0.18)';
 
   return (
     <div className={styles.container}>
@@ -555,20 +555,20 @@ export default function GroupView({ group: initialGroup, isDark, currentUserId, 
 
       {/* Members panel — slides up from bottom */}
       {membersOpen && (
-        <div className={styles.membersPanel} style={{ background: isDark ? '#1e293b' : '#f8fafc', borderTop: `1px solid ${border}` }}>
+        <div className={styles.membersPanel} style={{ background: isDark ? 'linear-gradient(145deg, rgba(16, 37, 64, 0.96), rgba(6, 22, 48, 0.98))' : 'linear-gradient(145deg, #ffffff, #eef6ff)', borderTop: `1px solid ${border}` }}>
           <div className={styles.membersPanelHeader}>
             {addingMembers ? (
               <>
                 <button className={styles.iconBtn} onClick={() => { setAddingMembers(false); setMemberSearch(''); setMemberSearchResults([]); setInvitedIds(new Set()); }} aria-label="Back to members">
                   <i className="fas fa-arrow-left" />
                 </button>
-                <span style={{ fontWeight: 600, fontSize: '14px', color: isDark ? '#f1f5f9' : '#0f172a', flex: 1, marginLeft: '6px' }}>
+                <span style={{ fontWeight: 600, fontSize: '14px', color: 'var(--text-primary)', flex: 1, marginLeft: '6px' }}>
                   Add Members
                 </span>
               </>
             ) : (
               <>
-                <span style={{ fontWeight: 600, fontSize: '14px', color: isDark ? '#f1f5f9' : '#0f172a' }}>
+                <span style={{ fontWeight: 600, fontSize: '14px', color: 'var(--text-primary)' }}>
                   Members ({group.members.length})
                 </span>
               </>
@@ -609,8 +609,8 @@ export default function GroupView({ group: initialGroup, isDark, currentUserId, 
                         size={36}
                       />
                       <div className={styles.memberInfo}>
-                        <span style={{ fontSize: '13px', fontWeight: 500, color: isDark ? '#f1f5f9' : '#0f172a' }}>{name}</span>
-                        <span style={{ fontSize: '11px', color: isDark ? '#64748b' : '#94a3b8' }}>{user.username}</span>
+                        <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>{name}</span>
+                        <span style={{ fontSize: '11px', color: 'var(--text-tertiary)' }}>{user.username}</span>
                       </div>
                       {invitedIds.has(user.id) ? (
                         <button className={styles.invitedBtn} disabled aria-label={`${name} invited`}>
@@ -651,7 +651,7 @@ export default function GroupView({ group: initialGroup, isDark, currentUserId, 
                         size={36}
                       />
                       <div className={styles.memberInfo}>
-                        <span style={{ fontSize: '13px', fontWeight: 500, color: isDark ? '#f1f5f9' : '#0f172a' }}>
+                        <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>
                           {name}{isSelf ? ' (you)' : ''}
                         </span>
                         {memberIsOwner && <span className={styles.ownerBadge}>Owner</span>}
@@ -702,11 +702,11 @@ export default function GroupView({ group: initialGroup, isDark, currentUserId, 
       {memberStatus === 'pending' ? (
         <div style={{
           padding: '12px 16px',
-          borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'}`,
-          background: isDark ? 'rgba(245,158,11,0.06)' : 'rgba(245,158,11,0.04)',
+          borderTop: `1px solid ${isDark ? 'rgba(98, 164, 255, 0.16)' : 'rgba(0, 102, 255, 0.14)'}`,
+          background: isDark ? 'rgba(6, 22, 48, 0.8)' : 'rgba(233, 244, 255, 0.86)',
           display: 'flex', flexDirection: 'column', gap: '8px',
         }}>
-          <div style={{ fontSize: '13px', color: isDark ? '#f1f5f9' : '#0f172a', fontWeight: '500', textAlign: 'center' }}>
+          <div style={{ fontSize: '13px', color: 'var(--text-primary)', fontWeight: '500', textAlign: 'center' }}>
             <i className="fas fa-envelope" style={{ color: '#f59e0b', marginRight: '6px' }} />
             You have been invited to join <strong>{group.name}</strong>
           </div>
@@ -715,8 +715,9 @@ export default function GroupView({ group: initialGroup, isDark, currentUserId, 
               onClick={handleAcceptInvite}
               disabled={acceptingInvite}
               style={{
-                flex: 1, padding: '10px 0', border: 'none', borderRadius: '8px', cursor: acceptingInvite ? 'not-allowed' : 'pointer',
-                background: '#22c55e', color: '#fff', fontSize: '13px', fontWeight: '600',
+                flex: 1, padding: '10px 0', border: '1px solid rgba(48, 197, 255, 0.5)', borderRadius: '10px', cursor: acceptingInvite ? 'not-allowed' : 'pointer',
+                background: 'linear-gradient(110deg, #0086ff, #0042f7)', boxShadow: 'inset 0 1px rgba(48, 197, 255, 0.9), 0 8px 22px rgba(0, 100, 255, 0.35)',
+                color: '#fff', fontSize: '13px', fontWeight: '600',
                 opacity: acceptingInvite ? 0.6 : 1,
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
               }}
@@ -729,9 +730,9 @@ export default function GroupView({ group: initialGroup, isDark, currentUserId, 
               style={{
                 flex: 1, padding: '10px 0', cursor: 'pointer',
                 background: 'transparent',
-                border: `1px solid ${isDark ? '#475569' : '#cbd5e1'}`,
-                borderRadius: '8px',
-                color: isDark ? '#94a3b8' : '#64748b', fontSize: '13px', fontWeight: '600',
+                border: `1px solid ${isDark ? 'rgba(203, 226, 252, 0.4)' : 'rgba(0, 102, 255, 0.3)'}`,
+                borderRadius: '10px',
+                color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '600',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
               }}
             >

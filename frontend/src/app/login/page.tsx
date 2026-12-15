@@ -47,6 +47,24 @@ export default function LoginPage() {
   const [usernameSubmitError, setUsernameSubmitError] = useState(false);
 
   useEffect(() => {
+    // Accept a signed-in session handed over from the marketing site.
+    const hash = window.location.hash.replace(/^#/, "");
+    if (hash) {
+      const params = new URLSearchParams(hash);
+      const handoffToken = params.get("token");
+      const handoffUser = params.get("user");
+      if (handoffToken) {
+        try {
+          localStorage.setItem("token", handoffToken);
+          if (handoffUser) localStorage.setItem("user", handoffUser);
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          router.replace("/app");
+          return;
+        } catch {
+          /* ignore malformed handoff data */
+        }
+      }
+    }
     const token = localStorage.getItem("token");
     if (token) router.replace("/app");
   }, [router]);
@@ -250,7 +268,7 @@ export default function LoginPage() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <div className={styles.logoWrap}>
+        <div className={`${styles.logoWrap} glass-logo`}>
           <Image
             src="/images/logo-horizontal.png"
             alt={PRODUCT_NAME}

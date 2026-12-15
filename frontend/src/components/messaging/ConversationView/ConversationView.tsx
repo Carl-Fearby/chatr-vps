@@ -303,7 +303,7 @@ export default function ConversationView({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: isDark ? '#64748b' : '#94a3b8',
+        color: isDark ? '#9bb8d7' : '#5f82a5',
         fontSize: '14px',
       }}>
         Select a conversation to start messaging
@@ -347,12 +347,14 @@ export default function ConversationView({
           justifyContent: 'center',
           gap: '12px',
           padding: '12px 16px',
-          backgroundColor: isDark ? '#1e293b' : '#f1f5f9',
-          borderTop: `1px solid ${isDark ? '#334155' : '#e2e8f0'}`,
+          backgroundColor: isDark ? 'rgba(6, 22, 48, 0.86)' : 'rgba(248, 251, 255, 0.94)',
+          borderTop: `1px solid ${isDark ? 'rgba(98, 164, 255, 0.2)' : 'rgba(0, 102, 255, 0.16)'}`,
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
         }}>
           <span style={{
             fontSize: '13px',
-            color: isDark ? '#94a3b8' : '#64748b',
+            color: isDark ? '#cbe2fc' : '#31597d',
             flex: 1,
           }}>
             {iBlockedThem
@@ -364,8 +366,9 @@ export default function ConversationView({
             onClick={handleAccept}
             disabled={accepting || blocking}
             style={{
-              padding: '6px 16px', borderRadius: '6px', border: 'none',
-              backgroundColor: '#3b82f6', color: '#fff',
+              padding: '6px 16px', borderRadius: '10px', border: '1px solid rgba(48, 197, 255, 0.5)',
+              background: 'linear-gradient(110deg, #0086ff, #0042f7)', color: '#fff',
+              boxShadow: 'inset 0 1px rgba(48, 197, 255, 0.9), 0 8px 22px rgba(0, 100, 255, 0.35)',
               fontSize: '13px', fontWeight: '600',
               cursor: accepting || blocking ? 'wait' : 'pointer',
               opacity: accepting || blocking ? 0.6 : 1,
@@ -378,10 +381,10 @@ export default function ConversationView({
             onClick={handleDecline}
             disabled={declining || blocking}
             style={{
-              padding: '6px 16px', borderRadius: '6px',
-              border: `1px solid ${isDark ? '#475569' : '#cbd5e1'}`,
+              padding: '6px 16px', borderRadius: '10px',
+              border: `1px solid ${isDark ? 'rgba(203, 226, 252, 0.45)' : 'rgba(0, 102, 255, 0.3)'}`,
               backgroundColor: 'transparent',
-              color: isDark ? '#94a3b8' : '#64748b',
+              color: isDark ? '#cbe2fc' : '#31597d',
               fontSize: '13px', fontWeight: '600',
               cursor: declining || blocking ? 'wait' : 'pointer',
               opacity: declining || blocking ? 0.6 : 1,
@@ -395,9 +398,9 @@ export default function ConversationView({
               onClick={handleUnblockFromRequest}
               disabled={blocking || accepting || declining}
               style={{
-                padding: '6px 16px', borderRadius: '6px',
-                border: '1px solid #22c55e', backgroundColor: 'transparent',
-                color: '#22c55e', fontSize: '13px', fontWeight: '600',
+                padding: '6px 16px', borderRadius: '10px',
+                border: '1px solid rgba(38, 232, 197, 0.6)', backgroundColor: 'rgba(38, 232, 197, 0.08)',
+                color: '#26e8c5', fontSize: '13px', fontWeight: '600',
                 cursor: blocking || accepting || declining ? 'wait' : 'pointer',
                 opacity: blocking || accepting || declining ? 0.6 : 1,
               }}
@@ -409,9 +412,9 @@ export default function ConversationView({
               onClick={handleBlockFromRequest}
               disabled={blocking || accepting || declining}
               style={{
-                padding: '6px 16px', borderRadius: '6px',
-                border: '1px solid #ef4444', backgroundColor: 'transparent',
-                color: '#ef4444', fontSize: '13px', fontWeight: '600',
+                padding: '6px 16px', borderRadius: '10px',
+                border: '1px solid rgba(239, 68, 68, 0.6)', backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                color: '#ff8a8a', fontSize: '13px', fontWeight: '600',
                 cursor: blocking || accepting || declining ? 'wait' : 'pointer',
                 opacity: blocking || accepting || declining ? 0.6 : 1,
               }}

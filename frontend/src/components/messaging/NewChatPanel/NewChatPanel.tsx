@@ -79,7 +79,7 @@ export default function NewChatPanel({ isDark, onSelectUser }: Props) {
 
       <div style={{ flex: 1, overflowY: 'auto' }}>
         {!query.trim() ? (
-          <div style={{ padding: '40px 16px', textAlign: 'center', opacity: 0.4 }}>
+          <div style={{ padding: '40px 16px', textAlign: 'center', color: '#9bb8d7', opacity: 0.85 }}>
             <div style={{ fontSize: '28px', marginBottom: '8px' }}>
               <i className="fas fa-user-plus" />
             </div>
@@ -88,11 +88,11 @@ export default function NewChatPanel({ isDark, onSelectUser }: Props) {
             </div>
           </div>
         ) : searching ? (
-          <div style={{ padding: '40px 16px', textAlign: 'center', opacity: 0.4 }}>
+          <div style={{ padding: '40px 16px', textAlign: 'center', color: '#9bb8d7', opacity: 0.85 }}>
             <div style={{ fontSize: '13px' }}>Searching...</div>
           </div>
         ) : results.length === 0 ? (
-          <div style={{ padding: '40px 16px', textAlign: 'center', opacity: 0.4 }}>
+          <div style={{ padding: '40px 16px', textAlign: 'center', color: '#9bb8d7', opacity: 0.85 }}>
             <div style={{ fontSize: '28px', marginBottom: '8px' }}>🔍</div>
             <div style={{ fontSize: '13px' }}>No users found</div>
           </div>

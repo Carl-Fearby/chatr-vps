@@ -217,7 +217,7 @@ export default function CoverImageUploader({ userId, isDark }: CoverImageUploade
             height: '250px',
             overflow: 'hidden',
             cursor: uploading ? 'wait' : 'default',
-            borderBottom: isDark ? '2px solid rgba(59, 130, 246, 0.3)' : '2px solid rgba(15, 23, 42, 0.2)',
+            borderBottom: isDark ? '2px solid rgba(98, 164, 255, 0.24)' : '2px solid rgba(15, 23, 42, 0.2)',
           }}
         >
           {!imageLoaded && <div className={styles.coverSkeleton} />}
@@ -278,7 +278,7 @@ export default function CoverImageUploader({ userId, isDark }: CoverImageUploade
             }}>
               <i className="fas fa-spinner fa-spin" style={{
                 fontSize: '48px',
-                color: isDark ? '#f97316' : '#3b82f6'
+                color: isDark ? '#42faff' : '#0086ff'
               }}></i>
             </div>
           )}

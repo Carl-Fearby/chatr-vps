@@ -233,9 +233,9 @@ export default function ConversationsList({
     flex: 1,
     padding: '8px 0',
     border: 'none',
-    borderBottom: active ? '2px solid var(--color-blue-500, #3b82f6)' : '2px solid transparent',
+    borderBottom: active ? '2px solid var(--glass-cyan, #42faff)' : '2px solid transparent',
     backgroundColor: 'transparent',
-    color: active ? (isDark ? '#f1f5f9' : '#0f172a') : (isDark ? '#64748b' : '#94a3b8'),
+    color: active ? (isDark ? '#f8faff' : '#07213f') : (isDark ? '#9bb8d7' : '#5f82a5'),
     fontWeight: active ? '600' : '400',
     fontSize: '13px',
     cursor: 'pointer',
@@ -274,7 +274,7 @@ export default function ConversationsList({
 
       {/* Tabs — only shown when there is more than one tab to display */}
       {(isSearching || hasRequests) && (
-      <div style={{ display: 'flex', borderBottom: `1px solid ${isDark ? '#1e293b' : '#e2e8f0'}` }}>
+      <div style={{ display: 'flex', borderBottom: `1px solid ${isDark ? 'rgba(98,164,255,0.16)' : 'rgba(0,102,255,0.14)'}` }}>
         {isSearching ? (
           <button style={tabStyle('search', true)}>
             <i className="fas fa-search" style={{ fontSize: '11px' }} />
@@ -311,7 +311,7 @@ export default function ConversationsList({
             <div style={{ padding: '8px 12px 0' }}>
               <div style={{
                 fontSize: '11px', fontWeight: '700', letterSpacing: '0.05em',
-                color: '#f59e0b', textTransform: 'uppercase', marginBottom: '6px',
+                color: '#42faff', textTransform: 'uppercase', marginBottom: '6px',
                 display: 'flex', alignItems: 'center', gap: '6px',
               }}>
                 <i className="fas fa-envelope" style={{ fontSize: '10px' }} />
@@ -319,8 +319,8 @@ export default function ConversationsList({
               </div>
               {groupInvites.map(invite => (
                 <div key={invite.groupId} style={{
-                  background: isDark ? 'rgba(245,158,11,0.08)' : 'rgba(245,158,11,0.06)',
-                  border: `1px solid ${isDark ? 'rgba(245,158,11,0.25)' : 'rgba(245,158,11,0.2)'}`,
+                  background: isDark ? 'rgba(0,134,255,0.10)' : 'rgba(0,102,255,0.06)',
+                  border: `1px solid ${isDark ? 'rgba(66,250,255,0.25)' : 'rgba(0,102,255,0.2)'}`,
                   borderRadius: '10px', padding: '10px 12px', marginBottom: '8px',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
@@ -335,12 +335,12 @@ export default function ConversationsList({
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{
                         fontWeight: '600', fontSize: '13px',
-                        color: isDark ? '#f1f5f9' : '#0f172a',
+                        color: isDark ? '#f8faff' : '#07213f',
                         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                       }}>
                         {invite.groupName}
                       </div>
-                      <div style={{ fontSize: '11px', color: isDark ? '#94a3b8' : '#64748b' }}>
+                      <div style={{ fontSize: '11px', color: isDark ? '#9bb8d7' : '#5f82a5' }}>
                         Invited by {invite.invitedBy} · {invite.memberCount} member{invite.memberCount !== 1 ? 's' : ''}
                       </div>
                     </div>
@@ -348,7 +348,8 @@ export default function ConversationsList({
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button onClick={() => onAcceptGroupInvite?.(invite.groupId)} style={{
                       flex: 1, padding: '6px 0', border: 'none', borderRadius: '7px', cursor: 'pointer',
-                      background: '#22c55e', color: '#fff', fontSize: '12px', fontWeight: '600',
+                      background: 'linear-gradient(110deg, #0086ff, #0042f7)', color: '#fff', fontSize: '12px', fontWeight: '600',
+                      boxShadow: 'inset 0 1px rgba(48,197,255,0.9), 0 6px 16px rgba(0,100,255,0.35)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
                       fontFamily: 'inherit',
                     }}>
@@ -357,9 +358,9 @@ export default function ConversationsList({
                     <button onClick={() => onDeclineGroupInvite?.(invite.groupId)} style={{
                       flex: 1, padding: '6px 0', cursor: 'pointer',
                       background: 'transparent',
-                      border: `1px solid ${isDark ? '#475569' : '#cbd5e1'}`,
+                      border: `1px solid ${isDark ? 'rgba(98,164,255,0.28)' : 'rgba(0,102,255,0.22)'}`,
                       borderRadius: '7px',
-                      color: isDark ? '#94a3b8' : '#64748b', fontSize: '12px', fontWeight: '600',
+                      color: isDark ? '#9bb8d7' : '#5f82a5', fontSize: '12px', fontWeight: '600',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
                       fontFamily: 'inherit',
                     }}>
@@ -407,6 +408,7 @@ export default function ConversationsList({
             return mergedItems.map(item => {
               if (item.type === 'group') {
                 const group = item.data;
+                const isSelected = group.id === selectedGroupId;
                 const unread = group.unreadCount ?? 0;
                 const lastMsg = group.lastMessage;
                 const lastMsgTime = lastMsg ? new Date(lastMsg.createdAt) : null;
@@ -415,10 +417,12 @@ export default function ConversationsList({
                   <button key={`g-${group.id}`} onClick={() => onSelectGroup(group)} style={{
                     width: '100%', display: 'flex', alignItems: 'center', gap: '12px',
                     padding: '12px 16px', border: 'none', cursor: 'pointer', textAlign: 'left',
-                    backgroundColor: unread > 0
-                      ? (isDark ? 'rgba(239,68,68,0.07)' : 'rgba(239,68,68,0.04)')
-                      : 'transparent',
-                    borderLeft: unread > 0 ? '3px solid #ef4444' : '3px solid transparent',
+                    backgroundColor: isSelected
+                      ? (isDark ? 'rgba(66,250,255,0.10)' : 'rgba(0,102,255,0.08)')
+                      : unread > 0
+                        ? (isDark ? 'rgba(0,134,255,0.10)' : 'rgba(0,102,255,0.05)')
+                        : 'transparent',
+                    borderLeft: unread > 0 || isSelected ? '3px solid #42faff' : '3px solid transparent',
                     transition: 'background-color 0.15s',
                     fontFamily: 'inherit',
                   }}>
@@ -438,13 +442,13 @@ export default function ConversationsList({
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '4px' }}>
                         <div style={{
                           fontWeight: unread > 0 ? '700' : '600', fontSize: '14px',
-                          color: isDark ? '#f1f5f9' : '#0f172a',
+                          color: isDark ? '#f8faff' : '#07213f',
                           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                         }}>
                           {group.name}
                         </div>
                         {lastMsgTime && (
-                          <div style={{ fontSize: '11px', color: isDark ? '#f1f5f9' : '#0f172a', flexShrink: 0 }}>
+                          <div style={{ fontSize: '11px', color: isDark ? '#f8faff' : '#07213f', flexShrink: 0 }}>
                             {formatTime(lastMsgTime)}
                           </div>
                         )}
@@ -476,11 +480,11 @@ export default function ConversationsList({
 
                           return (
                             <div style={{ flex: 1, minWidth: 0, position: 'relative', height: '16px', overflow: 'hidden' }}>
-                              <div className={gc(0)} style={{ ...gb, ...gv(0), fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b', fontWeight: unread > 0 ? '500' : 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '16px' }}>
+                              <div className={gc(0)} style={{ ...gb, ...gv(0), fontSize: '12px', color: isDark ? '#9bb8d7' : '#5f82a5', fontWeight: unread > 0 ? '500' : 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '16px' }}>
                                 {gMsgText}
                               </div>
                               {gHas && (
-                                <div className={gc(1)} style={{ ...gb, ...gv(1), fontSize: '11px', color: isDark ? '#a78bfa' : '#7c3aed', display: 'flex', alignItems: 'flex-start', gap: '4px', lineHeight: '1.3' }}>
+                                <div className={gc(1)} style={{ ...gb, ...gv(1), fontSize: '11px', color: isDark ? '#6edfff' : '#0b6ea8', display: 'flex', alignItems: 'flex-start', gap: '4px', lineHeight: '1.3' }}>
                                   <i className={`fas fa-sparkles ${styles.sparkleIcon}`} />
                                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{group.summary}</span>
                                 </div>
@@ -490,8 +494,8 @@ export default function ConversationsList({
                         })()}
                         <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span style={{
-                            fontSize: '9px', fontWeight: '700', color: 'var(--color-orange-500)',
-                            border: '1px solid var(--color-orange-500)',
+                            fontSize: '9px', fontWeight: '700', color: 'var(--glass-cyan, #42faff)',
+                            border: '1px solid var(--glass-cyan, #42faff)',
                             borderRadius: '4px', padding: '1px 4px', lineHeight: '1.2',
                           }}>Group</span>
                           {unread > 0 && (
@@ -539,10 +543,12 @@ export default function ConversationsList({
                 <button key={user.id} onClick={() => onSelectUser(user.id)} style={{
                   width: '100%', display: 'flex', alignItems: 'center', gap: '12px',
                   padding: '12px 16px', border: 'none', cursor: 'pointer', textAlign: 'left',
-                  backgroundColor: unread > 0
-                    ? (isDark ? 'rgba(239,68,68,0.07)' : 'rgba(239,68,68,0.04)')
-                    : 'transparent',
-                  borderLeft: unread > 0 ? '3px solid #ef4444' : '3px solid transparent',
+                  backgroundColor: isSelected
+                    ? (isDark ? 'rgba(66,250,255,0.10)' : 'rgba(0,102,255,0.08)')
+                    : unread > 0
+                      ? (isDark ? 'rgba(0,134,255,0.10)' : 'rgba(0,102,255,0.05)')
+                      : 'transparent',
+                  borderLeft: unread > 0 || isSelected ? '3px solid #42faff' : '3px solid transparent',
                   transition: 'background-color 0.15s',
                 }}>
                   <PresenceAvatar
@@ -559,15 +565,15 @@ export default function ConversationsList({
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '4px' }}>
                       <div style={{
                         fontWeight: unread > 0 ? '700' : '600', fontSize: '14px',
-                        color: isDark ? '#f1f5f9' : '#0f172a',
+                        color: isDark ? '#f8faff' : '#07213f',
                         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                         display: 'flex', alignItems: 'center', gap: '5px',
                       }}>
                         {displayName}
-                        {isIncomingRequest && <i className="fas fa-inbox" title="Message request" style={{ fontSize: '10px', color: '#f59e0b', flexShrink: 0 }} />}
+                        {isIncomingRequest && <i className="fas fa-inbox" title="Message request" style={{ fontSize: '10px', color: '#42faff', flexShrink: 0 }} />}
                       </div>
                       {lastMsgTime && (
-                        <div style={{ fontSize: '11px', color: isDark ? '#f1f5f9' : '#0f172a', flexShrink: 0 }}>
+                        <div style={{ fontSize: '11px', color: isDark ? '#f8faff' : '#07213f', flexShrink: 0 }}>
                           {formatTime(lastMsgTime)}
                         </div>
                       )}
@@ -586,7 +592,7 @@ export default function ConversationsList({
                           );
                         }
 
-                        const msgColor = user.isBot ? (isDark ? '#22d3ee' : '#0891b2') : isGuest ? 'var(--guest-color-from, #16a34a)' : (isDark ? '#94a3b8' : '#64748b');
+                        const msgColor = user.isBot ? (isDark ? '#42faff' : '#0b6ea8') : isGuest ? 'var(--guest-color-from, #16a34a)' : (isDark ? '#9bb8d7' : '#5f82a5');
                         const msgText = lastMsg
                           ? `${lastMsg.senderId === currentUserId ? 'You: ' : ''}${previewContent(lastMsg.content)}`
                           : user.isBot ? 'Your AI assistant Luna — say hello! 👋' : '';
@@ -600,12 +606,12 @@ export default function ConversationsList({
                               {msgText}
                             </div>
                             {hasSummary && (
-                              <div className={ac(1)} style={{ ...b, ...av(1), fontSize: '11px', color: isDark ? '#a78bfa' : '#7c3aed', display: 'flex', alignItems: 'flex-start', gap: '4px', lineHeight: '1.3' }}>
+                              <div className={ac(1)} style={{ ...b, ...av(1), fontSize: '11px', color: isDark ? '#6edfff' : '#0b6ea8', display: 'flex', alignItems: 'flex-start', gap: '4px', lineHeight: '1.3' }}>
                                 <i className={`fas fa-sparkles ${styles.sparkleIcon}`} />
                                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{user.summary}</span>
                               </div>
                             )}
-                            <div className={ac(2)} style={{ ...b, ...av(2), fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b', display: 'flex', alignItems: 'center' }}>
+                            <div className={ac(2)} style={{ ...b, ...av(2), fontSize: '12px', color: isDark ? '#9bb8d7' : '#5f82a5', display: 'flex', alignItems: 'center' }}>
                               <PresenceLabel info={info} showDot={false} />
                             </div>
                           </div>
@@ -613,7 +619,7 @@ export default function ConversationsList({
                       })()}
                       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
                         {user.isBot ? (
-                          <span style={{ fontSize: '9px', fontWeight: '700', color: '#0891b2', border: '1px solid #0891b2', borderRadius: '4px', padding: '1px 4px', lineHeight: '1.2' }}>AI</span>
+                          <span style={{ fontSize: '9px', fontWeight: '700', color: '#42faff', border: '1px solid #42faff', borderRadius: '4px', padding: '1px 4px', lineHeight: '1.2' }}>AI</span>
                         ) : isGuest ? (
                           <span style={{ fontSize: '9px', fontWeight: '700', color: 'var(--guest-color-from, #16a34a)', border: '1px solid var(--guest-color-from, #16a34a)', borderRadius: '4px', padding: '1px 4px', lineHeight: '1.2' }}>Guest</span>
                         ) : user.blockedByMe ? (
@@ -621,7 +627,7 @@ export default function ConversationsList({
                         ) : user.isFriend ? (
                           <span style={{ fontSize: '9px', fontWeight: '600', color: '#22c55e', border: '1px solid #22c55e', borderRadius: '4px', padding: '1px 4px', lineHeight: '1.2' }}>Friend</span>
                         ) : isOutgoingPending ? (
-                          <span style={{ fontSize: '9px', fontWeight: '600', color: isDark ? '#94a3b8' : '#64748b', border: `1px solid ${isDark ? '#334155' : '#cbd5e1'}`, borderRadius: '4px', padding: '1px 4px', lineHeight: '1.2' }}>Pending</span>
+                          <span style={{ fontSize: '9px', fontWeight: '600', color: isDark ? '#9bb8d7' : '#5f82a5', border: `1px solid ${isDark ? 'rgba(98,164,255,0.3)' : 'rgba(0,102,255,0.24)'}`, borderRadius: '4px', padding: '1px 4px', lineHeight: '1.2' }}>Pending</span>
                         ) : null}
                         {unread > 0 && (
                           <div style={{
@@ -645,7 +651,7 @@ export default function ConversationsList({
       {!isSearching && activeTab === 'requests' && (
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {requests.length === 0 ? (
-            <div style={{ padding: '40px 16px', textAlign: 'center', opacity: 0.4 }}>
+            <div style={{ padding: '40px 16px', textAlign: 'center', color: '#9bb8d7', opacity: 0.85 }}>
               <div style={{ fontSize: '28px', marginBottom: '8px' }}>📩</div>
               <div style={{ fontSize: '13px' }}>No message requests</div>
             </div>
@@ -662,8 +668,12 @@ export default function ConversationsList({
                 <button key={user.id} onClick={() => onSelectUser(user.id)} style={{
                   width: '100%', display: 'flex', alignItems: 'center', gap: '12px',
                   padding: '12px 16px', border: 'none', cursor: 'pointer', textAlign: 'left',
-                  backgroundColor: unread > 0 ? (isDark ? 'rgba(239,68,68,0.07)' : 'rgba(239,68,68,0.04)') : 'transparent',
-                  borderLeft: unread > 0 ? '3px solid #ef4444' : '3px solid transparent',
+                  backgroundColor: isSelected
+                    ? (isDark ? 'rgba(66,250,255,0.10)' : 'rgba(0,102,255,0.08)')
+                    : unread > 0
+                      ? (isDark ? 'rgba(0,134,255,0.10)' : 'rgba(0,102,255,0.05)')
+                      : 'transparent',
+                  borderLeft: unread > 0 || isSelected ? '3px solid #42faff' : '3px solid transparent',
                   transition: 'background-color 0.15s',
                 }}>
                   <PresenceAvatar
@@ -676,14 +686,14 @@ export default function ConversationsList({
                   />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '4px' }}>
-                      <div style={{ fontWeight: '600', fontSize: '14px', color: isDark ? '#f1f5f9' : '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <div style={{ fontWeight: '600', fontSize: '14px', color: isDark ? '#f8faff' : '#07213f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px' }}>
                         {displayName}
                         {isGuest && <span style={{ fontSize: '9px', fontWeight: '700', color: 'var(--guest-color-from, #16a34a)', border: '1px solid var(--guest-color-from, #16a34a)', borderRadius: '4px', padding: '1px 4px', lineHeight: '1.2', flexShrink: 0 }}>Guest</span>}
-                        <i className="fas fa-inbox" title="Message request" style={{ fontSize: '10px', color: '#f59e0b' }} />
+                        <i className="fas fa-inbox" title="Message request" style={{ fontSize: '10px', color: '#42faff' }} />
                       </div>
-                      {lastMsgTime && <div style={{ fontSize: '11px', color: isDark ? '#f1f5f9' : '#0f172a', flexShrink: 0 }}>{formatTime(lastMsgTime)}</div>}
+                      {lastMsgTime && <div style={{ fontSize: '11px', color: isDark ? '#f8faff' : '#07213f', flexShrink: 0 }}>{formatTime(lastMsgTime)}</div>}
                     </div>
-                    <div style={{ fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: '2px' }}>
+                    <div style={{ fontSize: '12px', color: isDark ? '#9bb8d7' : '#5f82a5', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: '2px' }}>
                       {lastMsg ? previewContent(lastMsg.content) : ''}
                     </div>
                   </div>

@@ -1,5 +1,7 @@
 import request from 'supertest';
 import express from 'express';
+import fs from 'fs';
+import path from 'path';
 import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@/generated/prisma/client';
 
@@ -317,6 +319,49 @@ describe('Admin Routes', () => {
 
       expect(res.status).toBe(200);
       expect(prisma.conversation.create).toHaveBeenCalled();
+    });
+
+    it('should upload and send an image attachment', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue({ id: guestUserId, isGuest: true });
+      (prisma.conversation.findFirst as jest.Mock).mockResolvedValue({ id: 'conv-1' });
+      (prisma.message.create as jest.Mock).mockImplementation(async ({ data }: any) => ({
+        id: 'msg-file-1',
+        ...data,
+        createdAt: new Date('2026-03-28T10:01:00Z'),
+        sender: { displayName: 'Support Agent', isGuest: false, isSupport: true },
+      }));
+
+      const res = await request(app)
+        .post(`/api/admin/widget-contacts/${guestUserId}/reply`)
+        .set('Authorization', `Bearer ${supportToken}`)
+        .field('content', 'Here is the photo')
+        .attach('file', Buffer.from('fake-image'), { filename: 'photo.png', contentType: 'image/png' });
+
+      try {
+        expect(res.status).toBe(200);
+        expect(res.body.message).toMatchObject({
+          type: 'image',
+          fileName: 'photo.png',
+          fileType: 'image/png',
+          content: 'Here is the photo',
+        });
+        expect(res.body.message.fileUrl).toMatch(/^\/uploads\/messages\/support-.*\.png$/);
+        expect(prisma.message.create).toHaveBeenCalledWith(expect.objectContaining({
+          data: expect.objectContaining({
+            type: 'image',
+            fileUrl: expect.stringMatching(/^\/uploads\/messages\/support-.*\.png$/),
+            fileName: 'photo.png',
+            fileType: 'image/png',
+          }),
+        }));
+        expect(fs.existsSync(path.join(__dirname, '../../', res.body.message.fileUrl))).toBe(true);
+      } finally {
+        if (res.body.message?.fileUrl) {
+          const uploadedPath = path.join(__dirname, '../../', res.body.message.fileUrl);
+          if (fs.existsSync(uploadedPath)) fs.unlinkSync(uploadedPath);
+        }
+      }
     });
   });
 });

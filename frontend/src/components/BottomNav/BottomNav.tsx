@@ -33,10 +33,10 @@ export default function BottomNav() {
   const isDark = themeMode === 'dark';
 
   const theme = {
-    headerBg: isDark ? '#1e293b' : '#f8fafc',
-    border: isDark ? 'rgba(59, 130, 246, 0.2)' : 'rgba(15, 23, 42, 0.2)',
-    menuText: isDark ? '#93c5fd' : '#64748b',
-    activeText: '#f97316',
+    headerBg: isDark ? 'rgba(6, 22, 48, 0.86)' : 'rgba(255, 255, 255, 0.88)',
+    border: isDark ? 'rgba(98, 164, 255, 0.18)' : 'rgba(0, 102, 255, 0.14)',
+    menuText: isDark ? '#9bb8d7' : '#5f82a5',
+    activeText: isDark ? '#42faff' : '#0077e6',
   };
 
   useEffect(() => {
@@ -162,7 +162,7 @@ export default function BottomNav() {
   return (
     <div
       className={styles.bottomNav}
-      style={{ backgroundColor: theme.headerBg, borderTop: `1px solid ${theme.border}` }}
+      style={{ backgroundColor: theme.headerBg, borderTop: `1px solid ${theme.border}`, backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)' }}
     >
       {menuItems.map((item) => {
         const isActive = pathname === item.href || (item.href !== '/app' && pathname.startsWith(item.href));

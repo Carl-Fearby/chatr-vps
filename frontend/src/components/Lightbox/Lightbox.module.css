@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.95);
+  background-color: rgba(2, 13, 33, 0.96);
   z-index: 9999;
   display: flex;
   align-items: center;
@@ -14,12 +14,12 @@
   position: absolute;
   top: 20px;
   right: 20px;
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
+  background: rgba(11, 33, 59, 0.75);
+  border: 1px solid rgba(98, 164, 255, 0.28);
   border-radius: 50%;
   width: 40px;
   height: 40px;
-  color: #ffffff;
+  color: #f8faff;
   font-size: 24px;
   cursor: pointer;
   display: flex;
@@ -31,7 +31,8 @@
 }
 
 .closeBtn:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(66, 250, 255, 0.22);
+  border-color: rgba(66, 250, 255, 0.55);
 }
 
 .imageName {
@@ -39,10 +40,14 @@
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  color: #ffffff;
+  max-width: calc(100vw - 140px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f8faff;
   font-size: 16px;
   font-weight: 500;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(6, 22, 48, 0.72);
+  border: 1px solid rgba(98, 164, 255, 0.24);
   padding: 10px 20px;
   border-radius: 20px;
   backdrop-filter: blur(10px);
@@ -54,9 +59,92 @@
   max-width: 90%;
   max-height: 90%;
   object-fit: contain;
-  border-radius: 8px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55), 0 0 40px rgba(0, 140, 255, 0.18);
   animation: zoomIn 0.2s ease-out;
+}
+
+.video {
+  max-width: 90vw;
+  max-height: 80vh;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55), 0 0 40px rgba(0, 140, 255, 0.18);
+  animation: zoomIn 0.2s ease-out;
+}
+
+.audioWrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: min(420px, 90vw);
+  padding: 28px 32px;
+  border-radius: 16px;
+  background: rgba(11, 33, 59, 0.85);
+  border: 1px solid rgba(98, 164, 255, 0.28);
+  color: #42faff;
+  font-size: 24px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+  animation: zoomIn 0.2s ease-out;
+}
+
+.audio {
+  flex: 1;
+  min-width: 0;
+}
+
+.document {
+  width: min(1000px, 90vw);
+  height: min(80vh, 800px);
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55), 0 0 40px rgba(0, 140, 255, 0.18);
+  animation: zoomIn 0.2s ease-out;
+}
+
+.fileCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: min(440px, 90vw);
+  padding: 32px 36px;
+  border-radius: 16px;
+  background: rgba(11, 33, 59, 0.85);
+  border: 1px solid rgba(98, 164, 255, 0.28);
+  color: #f8faff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+  animation: zoomIn 0.2s ease-out;
+}
+
+.fileCard > i {
+  font-size: 34px;
+  color: #42faff;
+}
+
+.fileCardName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.fileDownload {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #00beff, #007fff);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fileDownload:hover {
+  filter: brightness(1.1);
 }
 
 .instructions {
@@ -64,7 +152,7 @@
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  color: rgba(255, 255, 255, 0.6);
+  color: #9bb8d7;
   font-size: 14px;
   text-align: center;
   white-space: nowrap;

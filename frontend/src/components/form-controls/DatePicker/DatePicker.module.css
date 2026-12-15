@@ -53,11 +53,9 @@
 .date-picker-modal {
   width: 100%;
   max-width: 500px;
-  background: linear-gradient(
-    180deg,
-    var(--color-slate-800) 0%,
-    var(--color-slate-900) 100%
-  );
+  background: linear-gradient(180deg, #0a213e 0%, #041428 60%, #020d21 100%);
+  border: 1px solid rgba(98, 164, 255, .24);
+  border-bottom: none;
   border-top-left-radius: 1rem;
   border-top-right-radius: 1rem;
   box-shadow:
@@ -209,10 +207,10 @@
 
   background: radial-gradient(
     ellipse 120% 100% at center,
-    rgba(40, 50, 70, 0.35) 0%,
-    rgba(25, 35, 55, 0.75) 40%,
-    var(--overlay-slate-900-95) 70%,
-    rgba(10, 15, 30, 1) 100%
+    rgba(30, 58, 96, 0.35) 0%,
+    rgba(10, 32, 62, 0.78) 40%,
+    rgba(4, 18, 38, 0.96) 70%,
+    #020d21 100%
   );
 
   box-shadow:
@@ -246,9 +244,9 @@
   height: 80px;
   background: linear-gradient(
     to bottom,
-    var(--color-slate-900) 0%,
-    var(--overlay-slate-900-60) 50%,
-    rgba(15, 23, 42, 0) 100%
+    #041428 0%,
+    rgba(4, 20, 40, 0.6) 50%,
+    rgba(4, 20, 40, 0) 100%
   );
   pointer-events: none;
   z-index: 2;
@@ -272,9 +270,9 @@
   height: 80px;
   background: linear-gradient(
     to top,
-    var(--color-slate-900) 0%,
-    var(--overlay-slate-900-60) 50%,
-    rgba(15, 23, 42, 0) 100%
+    #020d21 0%,
+    rgba(2, 13, 33, 0.6) 50%,
+    rgba(2, 13, 33, 0) 100%
   );
   pointer-events: none;
   z-index: 2;

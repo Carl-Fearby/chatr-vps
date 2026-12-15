@@ -363,8 +363,8 @@ export default function VoiceRecorder({ onRecordingComplete, onRecordingStart, o
             cursor: disabled ? 'not-allowed' : 'pointer',
             backgroundColor: isRecording
               ? 'rgba(239,68,68,0.15)'
-              : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'),
-            color: isRecording ? '#ef4444' : (isDark ? '#94a3b8' : '#64748b'),
+              : (isDark ? 'rgba(66,250,255,0.10)' : 'rgba(0,102,255,0.06)'),
+            color: isRecording ? '#ef4444' : (isDark ? '#42faff' : '#0066ff'),
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: '16px', transition: 'background-color 0.15s',
             opacity: disabled ? 0.5 : 1,
@@ -391,8 +391,10 @@ export default function VoiceRecorder({ onRecordingComplete, onRecordingStart, o
             className={styles.modalContent}
             onClick={(e) => e.stopPropagation()}
             style={{
-              backgroundColor: isDark ? '#1e293b' : '#ffffff',
-              color: isDark ? '#ffffff' : '#000000',
+              background: isDark
+                ? 'linear-gradient(145deg, rgba(16,37,64,.96), rgba(8,24,47,.96))'
+                : '#ffffff',
+              color: isDark ? '#f8faff' : '#07213f',
             }}
           >
             {/* Modal Header */}
@@ -404,7 +406,7 @@ export default function VoiceRecorder({ onRecordingComplete, onRecordingStart, o
                 className={styles.closeButton}
                 onClick={cancelRecording}
                 style={{
-                  color: isDark ? '#ffffff' : '#000000',
+                  color: isDark ? '#cbe2fc' : '#07213f',
                 }}
               >
                 <i className="fas fa-times"></i>
@@ -424,8 +426,8 @@ export default function VoiceRecorder({ onRecordingComplete, onRecordingStart, o
             {/* Initializing State */}
             {isInitializing && !permissionDenied && (
               <div className={styles.initializingContainer} style={{
-                backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : 'rgba(59, 130, 246, 0.1)',
-                color: isDark ? '#93c5fd' : '#2563eb',
+                backgroundColor: isDark ? 'rgba(66, 250, 255, 0.12)' : 'rgba(0, 102, 255, 0.08)',
+                color: isDark ? '#42faff' : '#0066ff',
               }}>
                 <div className={styles.spinner}></div>
                 <span>Setting up microphone...</span>
@@ -446,7 +448,8 @@ export default function VoiceRecorder({ onRecordingComplete, onRecordingStart, o
 
                 {/* Waveform Display - renders from left to right */}
                 <div className={styles.waveformContainer} style={{
-                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
+                  backgroundColor: isDark ? 'rgba(6, 22, 48, 0.65)' : 'rgba(0, 102, 255, 0.05)',
+                  border: isDark ? '1px solid rgba(98, 164, 255, 0.2)' : undefined,
                 }}>
                   {waveformData.length === 0 ? (
                     <div className={styles.waveformPlaceholder}>
@@ -461,7 +464,7 @@ export default function VoiceRecorder({ onRecordingComplete, onRecordingStart, o
                             className={styles.waveformBar}
                             style={{
                               height: `${Math.max(amplitude * 100, 5)}%`,
-                              backgroundColor: isDark ? '#3b82f6' : '#2563eb',
+                              backgroundColor: isDark ? '#42faff' : '#0086ff',
                               animationDelay: `${index * 0.01}s`,
                             }}
                           />
@@ -473,7 +476,7 @@ export default function VoiceRecorder({ onRecordingComplete, onRecordingStart, o
 
                 {/* Help Text */}
                 <div className={styles.helpText} style={{
-                  color: isDark ? 'rgba(255, 255, 255, 0.6)' : 'rgba(0, 0, 0, 0.6)',
+                  color: isDark ? 'rgba(203, 226, 252, 0.7)' : 'rgba(7, 33, 63, 0.65)',
                 }}>
                   Speak clearly into your microphone. Click Stop when finished.
                 </div>

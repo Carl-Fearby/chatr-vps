@@ -1,13 +1,11 @@
-import { PrismaClient } from '../src/generated/prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '../src/lib/prisma';
 
 export async function seedRichMessages() {
-  const userA = await prisma.user.findFirst({ where: { username: { contains: 'carlfearby' } } });
-  const userB = await prisma.user.findFirst({ where: { username: { contains: 'simonjames' } } });
+  const userA = await prisma.user.findFirst({ where: { username: { in: ['@screenshotsa', '@carlfearby'] } } });
+  const userB = await prisma.user.findFirst({ where: { username: { in: ['@screenshotsb', '@simonjames'] } } });
 
   if (!userA || !userB) {
-    console.log('ERROR: Could not find carlfearby and simonjames');
+    console.log('ERROR: Could not find isolated screenshot users');
     return { codeBlockId: '', replyTargetId: '' };
   }
 

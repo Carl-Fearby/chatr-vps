@@ -18,7 +18,7 @@
   position: relative;
   width: 100%;
   height: 250px;
-  background: linear-gradient(135deg, var(--color-orange-500, #f97316), var(--color-red-500, #ef4444));
+  background: linear-gradient(135deg, #0a2a55 0%, #061630 55%, #0a3a6b 100%);
   overflow: hidden;
 }
 
@@ -86,12 +86,12 @@
   width: 168px;
   height: 168px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-orange-500, #f97316), var(--color-red-500, #ef4444));
+  background: linear-gradient(135deg, #21fff0, #00beff 48%, #0086ff);
   padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 26px rgba(0, 170, 255, 0.4), 0 2px 16px rgba(0, 0, 0, 0.35);
   z-index: 1;
   overflow: visible;
 }
@@ -121,7 +121,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--color-orange-500, #f97316), var(--color-red-500, #ef4444));
+  background: linear-gradient(135deg, #0086ff, #0042f7);
   color: #fff;
   font-size: 52px;
   font-weight: 700;
@@ -218,7 +218,8 @@
 }
 
 .nameInput:focus {
-  border-color: #6366f1;
+  border-color: var(--glass-cyan);
+  box-shadow: 0 0 0 2px rgba(66, 250, 255, 0.16);
 }
 
 .nameSaveBtn {
@@ -226,7 +227,8 @@
   height: 30px;
   border-radius: 50%;
   border: none;
-  background: #22c55e;
+  background: linear-gradient(110deg, #0086ff, #0042f7);
+  box-shadow: 0 0 12px rgba(0, 134, 255, 0.35);
   color: #fff;
   font-size: 14px;
   cursor: pointer;
@@ -285,15 +287,16 @@
 }
 
 .sectionBody {
-  background-color: var(--bg-card);
+  background: linear-gradient(145deg, rgba(16, 37, 64, 0.78), rgba(8, 24, 47, 0.78));
   border: 1px solid var(--border-color);
   border-radius: 14px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
   overflow: hidden;
 }
 
 [data-theme='light'] .sectionBody {
-  background-color: #ffffff;
-  border-color: rgba(0, 0, 0, 0.08);
+  background-color: rgba(255, 255, 255, 0.86);
+  border-color: rgba(0, 102, 255, 0.16);
 }
 
 /* ── Member row ── */
@@ -354,8 +357,8 @@
   border-radius: 10px;
   font-size: 10px;
   font-weight: 700;
-  background: rgba(99, 102, 241, 0.15);
-  color: #6366f1;
+  background: rgba(66, 250, 255, 0.14);
+  color: var(--glass-cyan);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -465,9 +468,10 @@
 }
 
 .addMembersBtn:hover {
-  background: rgba(99, 102, 241, 0.06);
-  border-color: #6366f1;
-  color: #6366f1;
+  background: rgba(66, 250, 255, 0.08);
+  border-color: var(--glass-cyan);
+  color: var(--glass-cyan);
+  box-shadow: 0 0 18px rgba(0, 170, 255, 0.18);
 }
 
 /* ── Footer actions ── */

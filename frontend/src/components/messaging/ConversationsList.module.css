@@ -30,11 +30,11 @@
 }
 
 @keyframes sparkle {
-  0%   { opacity: 0.6; transform: scale(1); color: #8b5cf6; }
-  25%  { opacity: 1;   transform: scale(1.1); color: #ef4444; }
-  50%  { opacity: 0.8; transform: scale(1); color: #22c55e; }
-  75%  { opacity: 1;   transform: scale(1.1); color: #3b82f6; }
-  100% { opacity: 0.6; transform: scale(1); color: #8b5cf6; }
+  0%   { opacity: 0.6; transform: scale(1); color: #42faff; }
+  25%  { opacity: 1;   transform: scale(1.1); color: #6edfff; }
+  50%  { opacity: 0.8; transform: scale(1); color: #0086ff; }
+  75%  { opacity: 1;   transform: scale(1.1); color: #00beff; }
+  100% { opacity: 0.6; transform: scale(1); color: #42faff; }
 }
 
 /* Typing indicator in chat list rows */
@@ -51,14 +51,14 @@
 .typingLabel {
   font-size: 12px;
   font-weight: 500;
-  color: #22c55e;
+  color: #42faff;
 }
 
 .typingBubble {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: rgba(34, 197, 94, 0.15);
+  background: rgba(66, 250, 255, 0.14);
   border-radius: 10px;
   padding: 3px 8px;
   height: 16px;
@@ -69,7 +69,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #22c55e;
+  background: #42faff;
   animation: typingPulse 1.4s ease-in-out infinite;
 }
 
@@ -90,9 +90,9 @@
   padding: 6px 12px;
   font-size: 11px;
   font-weight: 500;
-  color: var(--color-blue-400, #60a5fa);
-  background: var(--color-blue-950, rgba(59, 130, 246, 0.08));
-  border-bottom: 1px solid var(--color-blue-900, rgba(59, 130, 246, 0.15));
+  color: var(--glass-cyan, #42faff);
+  background: rgba(0, 134, 255, 0.08);
+  border-bottom: 1px solid rgba(66, 250, 255, 0.18);
   animation: syncSlideIn 0.25s ease-out;
 }
 

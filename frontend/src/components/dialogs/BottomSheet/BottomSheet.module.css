@@ -27,8 +27,9 @@
 .sheet {
   position: relative;
   width: 100%;
-  background-color: var(--bg-secondary);
-  box-shadow: 0 -10px 50px var(--overlay-black-50);
+  background: linear-gradient(180deg, #081d3a, #020d21);
+  border-top: 1px solid rgba(98, 164, 255, 0.24);
+  box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.55), inset 0 1px rgba(255, 255, 255, 0.05);
   transition: transform 300ms ease-out, border-top-left-radius 300ms ease-out, border-top-right-radius 300ms ease-out;
   display: flex;
   flex-direction: column;

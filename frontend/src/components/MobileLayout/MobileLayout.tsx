@@ -76,16 +76,16 @@ export default function MobileLayout({ children, title, headerAction, hideBottom
     return (
       <div
         className={styles.loadingScreen}
-        style={{ backgroundColor: isDark ? '#0f172a' : '#ffffff' }}
+        style={{ backgroundColor: isDark ? '#020d21' : '#f2f8ff' }}
       >
         <div className={styles.loadingContent}>
           <i
             className={`fas fa-spinner fa-spin ${styles.loadingIcon}`}
-            style={{ color: isDark ? '#3b82f6' : '#0f172a' }}
+            style={{ color: isDark ? '#42faff' : '#0086ff' }}
           />
           <p
             className={styles.loadingText}
-            style={{ color: isDark ? '#93c5fd' : '#475569' }}
+            style={{ color: isDark ? '#cbe2fc' : '#31597d' }}
           >
             Loading...
           </p>
@@ -95,11 +95,11 @@ export default function MobileLayout({ children, title, headerAction, hideBottom
   }
 
   const theme = {
-    bg: isDark ? '#0f172a' : '#ffffff',
-    headerBg: isDark ? '#1e293b' : '#f8fafc',
-    border: isDark ? 'rgba(59, 130, 246, 0.2)' : 'rgba(15, 23, 42, 0.2)',
-    text: isDark ? 'white' : '#0f172a',
-    contentText: isDark ? '#93c5fd' : '#475569',
+    bg: isDark ? '#020d21' : '#f2f8ff',
+    headerBg: isDark ? 'rgba(6, 22, 48, 0.86)' : 'rgba(255, 255, 255, 0.88)',
+    border: isDark ? 'rgba(98, 164, 255, 0.18)' : 'rgba(0, 102, 255, 0.14)',
+    text: isDark ? '#f8faff' : '#07213f',
+    contentText: isDark ? '#cbe2fc' : '#31597d',
   };
 
   return (
@@ -107,7 +107,7 @@ export default function MobileLayout({ children, title, headerAction, hideBottom
       {/* Title Bar - Fixed at Top */}
       <div
         className={styles.header}
-        style={{ backgroundColor: theme.headerBg, borderBottom: `1px solid ${theme.border}` }}
+        style={{ backgroundColor: theme.headerBg, borderBottom: `1px solid ${theme.border}`, backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)' }}
       >
         {/* Left: back chevron or burger menu */}
         <div className={styles.headerLeft}>

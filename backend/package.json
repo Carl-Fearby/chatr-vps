@@ -13,6 +13,7 @@
     "test:coverage": "jest --coverage",
     "test:export": "node src/scripts/export-test-results.js",
     "cleanup-images": "node src/scripts/cleanup-images.js",
+    "cleanup:uploads": "node src/scripts/cleanup-uploads.js",
     "generate-docs": "node src/scripts/generate-api-docs.js",
     "debug-auth": "node src/scripts/debug-websocket-auth.js",
     "seed:users": "ts-node --project tsconfig.seed.json prisma/seed-test-users.ts",

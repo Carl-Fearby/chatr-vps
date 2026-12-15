@@ -1,12 +1,55 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
 import { authenticateToken } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
 import { getPresence, getAllOnlineUserIds, getMultiplePresences } from '../lib/redis';
+import { deleteWidgetGuestData } from '../lib/widgetHousekeeping';
 
 const router = Router();
 
 let _adminIo: any = null;
 export function setAdminSocketIO(io: any) { _adminIo = io; }
+
+const replyMessagesDir = path.join(__dirname, '../../uploads/messages');
+if (!fs.existsSync(replyMessagesDir)) fs.mkdirSync(replyMessagesDir, { recursive: true });
+
+const allowedReplyMimes = [
+  'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+  'audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/x-m4a',
+  'video/mp4', 'video/quicktime', 'video/webm',
+  'application/pdf', 'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'text/plain', 'application/zip',
+];
+
+const adminReplyUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, replyMessagesDir),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname);
+      cb(null, `support-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+    },
+  }),
+  limits: { fileSize: 50 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (allowedReplyMimes.includes(file.mimetype)) cb(null, true);
+    else cb(new Error(`Invalid file type: ${file.mimetype}`));
+  },
+});
+
+function uploadReplyFile(req: Request, res: Response, next: NextFunction) {
+  adminReplyUpload.single('file')(req as any, res as any, (err: any) => {
+    if (err) {
+      const message = err.code === 'LIMIT_FILE_SIZE' ? 'File too large (max 50MB)' : (err.message || 'Upload failed');
+      return res.status(400).json({ error: message });
+    }
+    next();
+  });
+}
 
 async function requireSupport(req: Request, res: Response): Promise<boolean> {
   const user = await prisma.user.findUnique({
@@ -302,17 +345,23 @@ router.get('/widget-contacts/:guestId/messages', authenticateToken, async (req: 
       senderId: true,
       recipientId: true,
       createdAt: true,
+      fileUrl: true,
+      fileName: true,
+      fileSize: true,
+      fileType: true,
       sender: { select: { displayName: true, isGuest: true, isSupport: true } },
     },
     orderBy: { createdAt: 'asc' },
   });
 
-  const events = await prisma.visitorEvent.findMany({
-    where: { visitorId: guestId },
-    select: { id: true, type: true, pageUrl: true, pageTitle: true, metadata: true, occurredAt: true },
-    orderBy: { occurredAt: 'asc' },
-    take: 200,
-  });
+  const events = prisma.visitorEvent?.findMany
+    ? await prisma.visitorEvent.findMany({
+        where: { visitorId: guestId },
+        select: { id: true, type: true, pageUrl: true, pageTitle: true, metadata: true, occurredAt: true },
+        orderBy: { occurredAt: 'asc' },
+        take: 200,
+      })
+    : [];
 
   return res.json({ guest, messages, events });
   } catch (err) {
@@ -366,13 +415,7 @@ router.delete('/widget-contacts/:guestId', authenticateToken, async (req: Reques
     return res.status(404).json({ error: 'Guest not found' });
   }
 
-  await prisma.message.deleteMany({
-    where: { OR: [{ senderId: guestId }, { recipientId: guestId }] },
-  });
-  await prisma.conversation.deleteMany({
-    where: { OR: [{ participantA: guestId }, { participantB: guestId }] },
-  });
-  await prisma.user.delete({ where: { id: guestId } });
+  await deleteWidgetGuestData(guestId);
 
   return res.json({ success: true });
   } catch (err) {
@@ -381,14 +424,18 @@ router.delete('/widget-contacts/:guestId', authenticateToken, async (req: Reques
   }
 });
 
-router.post('/widget-contacts/:guestId/reply', authenticateToken, async (req: Request, res: Response) => {
+router.post('/widget-contacts/:guestId/reply', authenticateToken, uploadReplyFile, async (req: Request, res: Response) => {
   try {
-    if (!(await requireSupport(req, res))) return;
+    const uploadFile = (req as Request & { file?: Express.Multer.File }).file;
+    if (!(await requireSupport(req, res))) {
+      if (uploadFile?.path && fs.existsSync(uploadFile.path)) fs.unlinkSync(uploadFile.path);
+      return;
+    }
 
     const { guestId } = req.params as { guestId: string };
-    const { content } = req.body as { content?: string };
+    const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
 
-    if (!content || !content.trim()) {
+    if (!content && !uploadFile) {
       return res.status(400).json({ error: 'Message content is required' });
     }
 
@@ -397,6 +444,7 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, async (req: Re
     });
 
     if (!guest) {
+      if (uploadFile?.path && fs.existsSync(uploadFile.path)) fs.unlinkSync(uploadFile.path);
       return res.status(404).json({ error: 'Guest not found' });
     }
 
@@ -417,12 +465,30 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, async (req: Re
       });
     }
 
+    const isAudio = Boolean(uploadFile?.mimetype.startsWith('audio/'));
+    const messageType = uploadFile
+      ? (uploadFile.mimetype.startsWith('image/') ? 'image'
+        : uploadFile.mimetype.startsWith('video/') ? 'video'
+        : isAudio ? 'audio' : 'file')
+      : 'text';
+    const fileUrl = uploadFile ? `/uploads/messages/${uploadFile.filename}` : null;
+    const messageContent = uploadFile
+      ? (isAudio ? 'Voice message' : (content || uploadFile.originalname))
+      : content;
+
     const message = await prisma.message.create({
       data: {
         senderId: supportUserId,
         recipientId: guestId,
-        content: content.trim(),
-        type: 'text',
+        content: messageContent,
+        type: messageType,
+        status: 'sent',
+        ...(uploadFile ? {
+          fileUrl,
+          fileName: uploadFile.originalname,
+          fileSize: uploadFile.size,
+          fileType: uploadFile.mimetype,
+        } : {}),
       },
       select: {
         id: true,
@@ -430,6 +496,11 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, async (req: Re
         recipientId: true,
         content: true,
         type: true,
+        fileUrl: true,
+        fileName: true,
+        fileSize: true,
+        fileType: true,
+        status: true,
         createdAt: true,
         sender: { select: { displayName: true, profileImage: true, isGuest: true, isSupport: true } },
       },
@@ -457,6 +528,10 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, async (req: Re
 
     return res.json({ message });
   } catch (err) {
+    const uploadFile = (req as Request & { file?: Express.Multer.File }).file;
+    if (uploadFile?.path && fs.existsSync(uploadFile.path)) {
+      try { fs.unlinkSync(uploadFile.path); } catch { /* best effort */ }
+    }
     console.error('Admin reply error:', err);
     return res.status(500).json({ error: 'Internal server error' });
   }

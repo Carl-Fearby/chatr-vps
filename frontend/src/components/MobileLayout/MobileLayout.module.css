@@ -43,7 +43,10 @@
   padding: 0.5rem 1rem;
   flex-shrink: 0;
   position: relative;
+  z-index: 100000;
   min-height: 56px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .headerLeft {
@@ -76,6 +79,7 @@
   margin: 0;
   line-height: 1.5;
   white-space: nowrap;
+  letter-spacing: -0.02em;
 }
 
 .headerRight {

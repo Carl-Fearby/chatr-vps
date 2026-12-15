@@ -92,7 +92,7 @@ export function Panel1Content() {
         Open Subtitle Toggle Demo ›
       </button>
 
-      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '0.5rem' }}>
+      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(0, 134, 255, 0.1)', borderRadius: '0.5rem' }}>
         <h4 style={{ color: 'var(--orange-500)', marginBottom: '0.5rem' }}>Demo Features:</h4>
         <ul style={{ color: 'var(--blue-300)', fontSize: '0.875rem', paddingLeft: '1.5rem' }}>
           <li>All panels slide in from the right</li>
@@ -128,7 +128,7 @@ export function Panel2Content() {
         Open Panel 3 ›
       </button>
 
-      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(249, 115, 22, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(249, 115, 22, 0.3)' }}>
+      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(0, 190, 255, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(0, 190, 255, 0.3)' }}>
         <p style={{ color: 'var(--orange-500)', fontSize: '0.875rem' }}>
           <strong>Try this:</strong> Click the chevron (‹) to close this panel and return to Panel 1.
         </p>
@@ -155,8 +155,8 @@ export function Panel3Content() {
         Open Panel 4 (Final Level) ›
       </button>
 
-      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(168, 85, 247, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
-        <p style={{ color: '#a855f7', fontSize: '0.875rem' }}>
+      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(66, 250, 255, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(66, 250, 255, 0.3)' }}>
+        <p style={{ color: '#42faff', fontSize: '0.875rem' }}>
           Each panel has its own z-index level, ensuring proper stacking order.
         </p>
       </div>
@@ -215,7 +215,7 @@ export function LeftAlignedPanelContent() {
         Open Right-Aligned Panel ›
       </button>
 
-      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(249, 115, 22, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(249, 115, 22, 0.3)' }}>
+      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(0, 190, 255, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(0, 190, 255, 0.3)' }}>
         <h4 style={{ color: 'var(--orange-500)', marginBottom: '0.5rem' }}>Title Positioning</h4>
         <p style={{ color: 'var(--blue-300)', fontSize: '0.875rem' }}>
           Notice how the title "Profile Settings" is left-aligned with the subtitle "Configure your account" below it.
@@ -233,8 +233,8 @@ export function RightAlignedPanelContent() {
         This panel demonstrates a right-aligned title with a subtitle. Less common but available for special use cases.
       </p>
 
-      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(168, 85, 247, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
-        <h4 style={{ color: '#a855f7', marginBottom: '0.5rem' }}>API Usage</h4>
+      <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(66, 250, 255, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(66, 250, 255, 0.3)' }}>
+        <h4 style={{ color: '#42faff', marginBottom: '0.5rem' }}>API Usage</h4>
         <pre style={{
           color: 'var(--blue-300)',
           fontSize: '0.75rem',
@@ -277,8 +277,8 @@ export function ProfilePanelContent() {
         </ul>
       </div>
 
-      <div style={{ marginTop: '1.5rem', padding: '1rem', background: 'rgba(168, 85, 247, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
-        <h4 style={{ color: '#a855f7', marginBottom: '0.5rem' }}>API Usage</h4>
+      <div style={{ marginTop: '1.5rem', padding: '1rem', background: 'rgba(66, 250, 255, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(66, 250, 255, 0.3)' }}>
+        <h4 style={{ color: '#42faff', marginBottom: '0.5rem' }}>API Usage</h4>
         <pre style={{
           color: 'var(--blue-300)',
           fontSize: '0.75rem',
@@ -319,7 +319,7 @@ export function FullWidthPanelContent() {
         Open Another Full Width Panel ›
       </button>
 
-      <div style={{ marginTop: '2rem', padding: '1.5rem', background: 'rgba(249, 115, 22, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(249, 115, 22, 0.3)' }}>
+      <div style={{ marginTop: '2rem', padding: '1.5rem', background: 'rgba(0, 190, 255, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(0, 190, 255, 0.3)' }}>
         <h4 style={{ color: 'var(--orange-500)', marginBottom: '0.75rem' }}>Full Width Features</h4>
         <ul style={{ color: 'var(--blue-300)', fontSize: '0.875rem', paddingLeft: '1.5rem', marginBottom: '1rem' }}>
           <li>Spans 100% viewport width</li>
@@ -330,8 +330,8 @@ export function FullWidthPanelContent() {
         </ul>
       </div>
 
-      <div style={{ marginTop: '1.5rem', padding: '1.5rem', background: 'rgba(168, 85, 247, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
-        <h4 style={{ color: '#a855f7', marginBottom: '0.75rem' }}>API Usage</h4>
+      <div style={{ marginTop: '1.5rem', padding: '1.5rem', background: 'rgba(66, 250, 255, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(66, 250, 255, 0.3)' }}>
+        <h4 style={{ color: '#42faff', marginBottom: '0.75rem' }}>API Usage</h4>
         <pre style={{
           color: 'var(--blue-300)',
           fontSize: '0.75rem',
@@ -361,9 +361,9 @@ export function FullWidthPanelContent() {
         {[1, 2, 3, 4, 5, 6].map(i => (
           <div key={i} style={{
             padding: '2rem',
-            background: 'rgba(59, 130, 246, 0.1)',
+            background: 'rgba(0, 134, 255, 0.1)',
             borderRadius: '0.5rem',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
+            border: '1px solid rgba(0, 134, 255, 0.3)',
             textAlign: 'center'
           }}>
             <h5 style={{ color: 'var(--blue-100)', marginBottom: '0.5rem' }}>Content Block {i}</h5>
@@ -411,8 +411,8 @@ export function ActionHeaderPanelContent() {
         Try clicking the Video or Phone icons in the top right!
       </p>
 
-      <div style={{ marginTop: '2rem', padding: '1.5rem', background: 'rgba(168, 85, 247, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
-        <h4 style={{ color: '#a855f7', marginBottom: '0.75rem' }}>API Usage</h4>
+      <div style={{ marginTop: '2rem', padding: '1.5rem', background: 'rgba(66, 250, 255, 0.1)', borderRadius: '0.5rem', border: '1px solid rgba(66, 250, 255, 0.3)' }}>
+        <h4 style={{ color: '#42faff', marginBottom: '0.75rem' }}>API Usage</h4>
         <pre style={{
           color: 'var(--blue-300)',
           fontSize: '0.75rem',
@@ -488,9 +488,9 @@ export function SubtitleTogglePanelContent() {
 
       <div style={{
         padding: '1.5rem',
-        background: 'rgba(59, 130, 246, 0.1)',
+        background: 'rgba(0, 134, 255, 0.1)',
         borderRadius: '0.5rem',
-        border: '1px solid rgba(59, 130, 246, 0.3)',
+        border: '1px solid rgba(0, 134, 255, 0.3)',
         marginBottom: '2rem'
       }}>
         <h4 style={{ color: 'var(--blue-100)', marginBottom: '0.5rem' }}>Current State:</h4>

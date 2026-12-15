@@ -58,7 +58,7 @@ function PanelSubTitle({ panelId, staticSubTitle }: { panelId: string; staticSub
   if (isAIBot(userId)) {
     return (
       <div className={styles.titleSub}>
-        <span className={styles.titleSubText} style={{ color: '#a78bfa' }}>AI Assistant · Always online</span>
+        <span className={styles.titleSubText} style={{ color: '#42faff' }}>AI Assistant · Always online</span>
       </div>
     );
   }

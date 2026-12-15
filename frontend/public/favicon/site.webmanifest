@@ -1,6 +1,6 @@
 {
-  "name": "Chatrr - Real-time Chat Application",
-  "short_name": "Chatrr",
+  "name": "Chatr — Open source messaging",
+  "short_name": "Chatr",
   "icons": [
     {
       "src": "/favicon/android-chrome-192x192.png",
@@ -13,10 +13,9 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#0f172a",
-  "background_color": "#0f172a",
+  "theme_color": "#020d21",
+  "background_color": "#020d21",
   "display": "standalone",
   "start_url": "/",
   "scope": "/"
 }
-

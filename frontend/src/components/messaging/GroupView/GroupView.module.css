@@ -22,8 +22,12 @@
   height: 50%;
   display: flex;
   flex-direction: column;
-  border-radius: 12px 12px 0 0;
-  box-shadow: 0 -4px 24px rgba(0,0,0,0.18);
+  border-radius: 16px 16px 0 0;
+  border: 1px solid rgba(98, 164, 255, 0.24);
+  border-bottom: 0;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.06), 0 -12px 44px rgba(0, 0, 0, 0.45);
   z-index: 10;
   animation: slideUp 0.22s ease;
 }
@@ -39,7 +43,7 @@
   justify-content: space-between;
   padding: 12px 16px 8px;
   flex-shrink: 0;
-  border-bottom: 1px solid rgba(128,128,128,0.15);
+  border-bottom: 1px solid rgba(98, 164, 255, 0.16);
 }
 
 .membersList {
@@ -67,8 +71,8 @@
 .adminBadge {
   font-size: 9px;
   font-weight: 700;
-  color: var(--color-orange-500);
-  border: 1px solid var(--color-orange-500);
+  color: var(--glass-cyan);
+  border: 1px solid var(--glass-cyan);
   border-radius: 4px;
   padding: 1px 5px;
   line-height: 1.4;
@@ -78,8 +82,8 @@
 .ownerBadge {
   font-size: 9px;
   font-weight: 700;
-  color: #22c55e;
-  border: 1px solid #22c55e;
+  color: #26e8c5;
+  border: 1px solid #26e8c5;
   border-radius: 4px;
   padding: 1px 5px;
   line-height: 1.4;
@@ -98,9 +102,9 @@
 .actionBtn {
   height: 28px;
   padding: 0 10px;
-  border: none;
-  background: rgba(139,92,246,0.12);
-  color: #8b5cf6;
+  border: 1px solid rgba(98, 164, 255, 0.28);
+  background: rgba(0, 136, 255, 0.12);
+  color: var(--glass-cyan);
   border-radius: 14px;
   cursor: pointer;
   display: flex;
@@ -110,18 +114,18 @@
   font-size: 11px;
   font-weight: 600;
   flex-shrink: 0;
-  transition: background 0.15s;
+  transition: background 0.15s, border-color 0.15s;
   white-space: nowrap;
 }
 
-.actionBtn:hover { background: rgba(139,92,246,0.22); }
+.actionBtn:hover { background: rgba(66, 250, 255, 0.18); border-color: rgba(66, 250, 255, 0.45); }
 
 .removeMemberBtn {
   height: 28px;
   padding: 0 10px;
-  border: none;
+  border: 1px solid rgba(239, 68, 68, 0.3);
   background: rgba(239,68,68,0.1);
-  color: #ef4444;
+  color: #ff8a8a;
   border-radius: 14px;
   cursor: pointer;
   display: flex;
@@ -140,7 +144,7 @@
 .membersPanelFooter {
   padding: 10px 16px 14px;
   flex-shrink: 0;
-  border-top: 1px solid rgba(128,128,128,0.15);
+  border-top: 1px solid rgba(98, 164, 255, 0.16);
   display: flex;
   gap: 8px;
 }
@@ -148,10 +152,10 @@
 .leaveGroupBtn {
   flex: 1;
   padding: 10px;
-  border: 1px solid rgba(128,128,128,0.4);
-  background: transparent;
+  border: 1px solid rgba(98, 164, 255, 0.32);
+  background: rgba(11, 33, 59, 0.4);
   color: var(--text-secondary);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -162,7 +166,7 @@
   transition: background 0.15s, color 0.15s;
 }
 
-.leaveGroupBtn:hover { background: rgba(128,128,128,0.12); color: var(--text-primary); }
+.leaveGroupBtn:hover { background: rgba(66, 250, 255, 0.1); border-color: rgba(66, 250, 255, 0.4); color: var(--text-primary); }
 
 .deleteGroupBtn {
   flex: 1;
@@ -186,10 +190,10 @@
 .addMemberBtn {
   flex: 1;
   padding: 10px;
-  border: 1px solid var(--color-orange-500);
-  background: rgba(249,115,22,0.08);
-  color: var(--color-orange-500);
-  border-radius: 8px;
+  border: 1px solid var(--glass-cyan);
+  background: rgba(0, 136, 255, 0.12);
+  color: var(--glass-cyan);
+  border-radius: 10px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -200,7 +204,7 @@
   transition: background 0.15s;
 }
 
-.addMemberBtn:hover { background: rgba(249,115,22,0.18); }
+.addMemberBtn:hover { background: rgba(66, 250, 255, 0.2); box-shadow: 0 0 20px rgba(0, 170, 255, 0.25); }
 
 /* ── Add Members view (search) ─────────────────────────────── */
 .addMembersView {
@@ -227,9 +231,9 @@
 .inviteBtn {
   height: 28px;
   padding: 0 12px;
-  border: none;
-  background: rgba(249,115,22,0.12);
-  color: var(--color-orange-500);
+  border: 1px solid rgba(98, 164, 255, 0.3);
+  background: rgba(0, 136, 255, 0.14);
+  color: var(--glass-cyan);
   border-radius: 14px;
   cursor: pointer;
   display: flex;
@@ -243,15 +247,15 @@
   white-space: nowrap;
 }
 
-.inviteBtn:hover:not(:disabled) { background: rgba(249,115,22,0.22); }
+.inviteBtn:hover:not(:disabled) { background: rgba(66, 250, 255, 0.22); }
 .inviteBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .invitedBtn {
   height: 28px;
   padding: 0 12px;
-  border: none;
-  background: rgba(34,197,94,0.12);
-  color: #22c55e;
+  border: 1px solid rgba(38, 232, 197, 0.3);
+  background: rgba(38, 232, 197, 0.12);
+  color: #26e8c5;
   border-radius: 14px;
   cursor: default;
   display: flex;
@@ -280,7 +284,7 @@
   transition: color 0.15s;
 }
 
-.iconBtn:hover { color: var(--color-orange-500); }
+.iconBtn:hover { color: var(--glass-cyan); }
 
 /* ── Lightbox ─────────────────────────────────────────────── */
 /* Handled by the shared Lightbox component */

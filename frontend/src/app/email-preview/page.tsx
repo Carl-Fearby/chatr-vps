@@ -132,7 +132,7 @@ export default function EmailPreviewPage() {
         overflow: 'hidden'
       }}>
         <div style={{
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          background: 'linear-gradient(110deg, #0042b8 0%, #061630 70%, #020d21 100%)',
           color: 'white',
           padding: '15px 20px',
           fontWeight: 'bold',
@@ -144,9 +144,10 @@ export default function EmailPreviewPage() {
         }}>
           <span>Email Preview (Live from Backend API)</span>
           <code style={{
-            background: 'rgba(255,255,255,0.2)',
+            background: 'rgba(66, 250, 255, 0.12)',
+            color: '#42faff',
             padding: '4px 8px',
-            borderRadius: '4px',
+            borderRadius: '6px',
             fontSize: '12px'
           }}>
             GET /api/email-preview

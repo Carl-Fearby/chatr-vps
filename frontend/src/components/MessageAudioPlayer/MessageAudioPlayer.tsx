@@ -112,8 +112,8 @@ export default function MessageAudioPlayer({
       const barCenter = x + barW / 2;
       const passed = prog > 0 && barCenter <= progressX;
       ctx.fillStyle = passed
-        ? (isSent ? '#f97316' : '#3b82f6')
-        : 'rgba(255,255,255,0.35)';
+        ? (isSent ? '#f8faff' : '#42faff')
+        : 'rgba(203,226,252,0.35)';
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, y, barW, barH, 1);
       else ctx.rect(x, y, barW, barH);

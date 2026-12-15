@@ -2,17 +2,19 @@
   display: block;
   text-decoration: none;
   color: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(98, 164, 255, 0.22);
   border-radius: 12px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(6, 22, 48, 0.55);
   transition: background 0.15s ease;
   position: relative;
   max-width: 340px;
 }
 
 .card:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(11, 33, 59, 0.75);
+  border-color: rgba(66, 250, 255, 0.38);
+  box-shadow: 0 0 20px rgba(0, 150, 255, 0.16);
 }
 
 .compact {
@@ -28,8 +30,8 @@
   height: 22px;
   border-radius: 50%;
   border: none;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
+  background: rgba(2, 13, 33, 0.75);
+  color: #f8faff;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
@@ -41,14 +43,14 @@
 }
 
 .dismiss:hover {
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(2, 13, 33, 0.95);
 }
 
 .imageWrap {
   width: 100%;
   max-height: 180px;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(2, 13, 33, 0.45);
 }
 
 .compact .imageWrap {
@@ -71,7 +73,7 @@
   align-items: center;
   gap: 5px;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
+  color: #9bb8d7;
   margin-bottom: 4px;
   text-transform: lowercase;
 }
@@ -86,7 +88,7 @@
 .title {
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
+  color: #f8faff;
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -97,7 +99,7 @@
 
 .description {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
+  color: #cbe2fc;
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;

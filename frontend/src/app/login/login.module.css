@@ -3,31 +3,40 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-primary);
-  padding: 1rem;
+  padding: 1.5rem 1rem;
+  background:
+    radial-gradient(ellipse 70% 60% at 78% 0%, rgba(10, 42, 85, .82), transparent 62%),
+    radial-gradient(ellipse 55% 55% at 8% 100%, rgba(0, 80, 170, .28), transparent 62%),
+    #020d21;
 }
 
 .card {
   width: 100%;
-  max-width: 420px;
-  background: var(--bg-secondary);
-  border-radius: 16px;
-  padding: 2rem;
-  border: 1px solid var(--border);
+  max-width: 440px;
+  background: linear-gradient(145deg, rgba(16, 37, 64, .88), rgba(8, 24, 47, .9));
+  border-radius: 20px;
+  padding: 2.25rem 2rem;
+  border: 1px solid rgba(98, 164, 255, .24);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, .08),
+    0 24px 64px rgba(0, 0, 0, .46),
+    0 0 42px rgba(0, 150, 255, .16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .logoWrap {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 2rem;
+  width: 200px;
+  max-width: 100%;
+  margin: 0 auto 2.4rem;
 }
 
 .error {
   background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
   padding: 0.75rem;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-bottom: 1rem;
   font-size: 0.875rem;
 }
@@ -40,17 +49,18 @@
 
 .verifyToggle {
   display: flex;
-  gap: 0.5rem;
-  padding: 0.25rem;
-  background: var(--bg-tertiary, var(--bg-primary));
-  border-radius: 8px;
+  gap: 0.35rem;
+  padding: 4px;
+  background: rgba(4, 18, 38, .8);
+  border: 1px solid rgba(98, 164, 255, .18);
+  border-radius: 12px;
 }
 
 .verifyBtn {
   flex: 1;
-  padding: 0.75rem;
+  padding: 0.7rem;
   border: none;
-  border-radius: 6px;
+  border-radius: 9px;
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
@@ -58,11 +68,18 @@
   justify-content: center;
   gap: 0.5rem;
   background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+}
+
+.verifyBtn:hover {
   color: var(--text-primary);
+  background: rgba(66, 250, 255, .06);
 }
 
 .verifyBtn.active {
-  background: var(--orange-500, #f97316);
+  background: linear-gradient(110deg, #0086ff, #0042f7);
+  box-shadow: inset 0 1px rgba(48, 197, 255, .85), 0 4px 16px rgba(0, 100, 255, .4);
   color: white;
   font-weight: 600;
 }
@@ -71,7 +88,7 @@
   text-align: center;
   margin-top: 1.5rem;
   font-size: 0.875rem;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .nameRow {
@@ -91,10 +108,10 @@
 }
 
 .suggBtn {
-  padding: 0.5rem 0.75rem;
-  background: var(--bg-tertiary, var(--bg-primary));
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  padding: 0.45rem 0.8rem;
+  background: rgba(11, 33, 59, .7);
+  border: 1px solid rgba(98, 164, 255, .24);
+  border-radius: 9px;
   color: var(--text-primary);
   font-size: 0.875rem;
   cursor: pointer;
@@ -102,15 +119,16 @@
 }
 
 .suggBtn:hover {
-  background: var(--orange-500, #f97316);
+  background: linear-gradient(110deg, #0086ff, #0042f7);
   color: white;
-  border-color: var(--orange-500, #f97316);
+  border-color: #42faff;
+  box-shadow: 0 0 18px rgba(0, 150, 255, .35);
 }
 
 .strengthBar {
   margin-top: 0.5rem;
   height: 4px;
-  background: var(--bg-tertiary, var(--bg-primary));
+  background: rgba(4, 18, 38, .8);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -124,15 +142,16 @@
   text-align: center;
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid rgba(98, 164, 255, .16);
 }
 
 .websiteLink a {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 0.875rem;
   text-decoration: none;
+  transition: color .2s;
 }
 
 .websiteLink a:hover {
-  color: var(--text-primary);
+  color: #42faff;
 }

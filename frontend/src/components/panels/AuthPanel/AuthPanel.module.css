@@ -12,8 +12,9 @@
   display: flex;
   gap: 0.5rem;
   padding: 0.25rem;
-  background: var(--bg-secondary);
-  border-radius: 8px;
+  background: rgba(8, 26, 52, 0.72);
+  border: 1px solid rgba(98, 164, 255, 0.2);
+  border-radius: 10px;
 }
 
 .verifyBtn {
@@ -30,9 +31,10 @@
 }
 
 .verifyBtnActive {
-  background: var(--orange-500);
+  background: linear-gradient(110deg, #0086ff, #0042f7);
   color: white;
   font-weight: 600;
+  box-shadow: inset 0 1px rgba(48, 197, 255, 0.8), 0 0 18px rgba(0, 134, 255, 0.35);
 }
 
 .verifyBtnInactive {
@@ -85,7 +87,7 @@
 
 /* Username status icons */
 .usernameChecking {
-  color: var(--color-orange-500);
+  color: var(--glass-cyan);
   font-size: 1rem;
 }
 
@@ -118,9 +120,9 @@
 
 .suggestionBtn {
   padding: 0.5rem 0.75rem;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  background: rgba(8, 26, 52, 0.72);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
   color: var(--text-primary);
   font-size: 0.875rem;
   cursor: pointer;
@@ -128,9 +130,9 @@
 }
 
 .suggestionBtn:hover {
-  background: var(--orange-500);
+  background: rgba(0, 134, 255, 0.18);
   color: white;
-  border-color: var(--orange-500);
+  border-color: var(--glass-cyan);
 }
 
 /* Password strength bar */
@@ -141,7 +143,7 @@
 .strengthBarTrack {
   height: 4px;
   width: 100%;
-  background-color: var(--bg-secondary);
+  background-color: rgba(8, 26, 52, 0.72);
   border-radius: 4px;
   overflow: hidden;
 }

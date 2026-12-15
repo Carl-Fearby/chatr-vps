@@ -52,7 +52,7 @@
   padding: 0;
 }
 .catBtn:hover {
-  color: #f97316 !important;
+  color: var(--glass-cyan, #42faff) !important;
 }
 
 /* ── Search ── */
@@ -95,12 +95,12 @@
   padding: 0 8px 8px;
   position: relative; /* needed for sticky children */
   scrollbar-width: thin;
-  scrollbar-color: rgba(128,128,128,0.3) transparent;
+  scrollbar-color: rgba(66, 250, 255, 0.28) transparent;
 }
 .grid::-webkit-scrollbar { width: 4px; }
 .grid::-webkit-scrollbar-track { background: transparent; }
 .grid::-webkit-scrollbar-thumb {
-  background: rgba(128,128,128,0.3);
+  background: rgba(66, 250, 255, 0.28);
   border-radius: 4px;
 }
 

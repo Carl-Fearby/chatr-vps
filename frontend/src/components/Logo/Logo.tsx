@@ -20,6 +20,7 @@ export default function Logo({ size = 'md', variant = 'horizontal' }: LogoProps)
   const [imgError, setImgError] = useState(false);
   const { width, height, fontSize } = sizes[size];
   const imageSrc = variant === 'vertical' ? '/images/logo-vertical.png' : '/images/logo-horizontal.png';
+  const aspectRatio = variant === 'vertical' ? '520 / 366' : undefined;
 
   if (imgError) {
     return (
@@ -32,7 +33,7 @@ export default function Logo({ size = 'md', variant = 'horizontal' }: LogoProps)
   }
 
   return (
-    <div className="flex items-center justify-center">
+    <div className="flex items-center justify-center glass-logo" style={{ width, maxWidth: '100%', aspectRatio }}>
       <img
         src={imageSrc}
         alt={PRODUCT_NAME}

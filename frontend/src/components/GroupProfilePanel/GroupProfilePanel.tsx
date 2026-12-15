@@ -836,7 +836,7 @@ export default function GroupProfilePanel({ groupId, currentUserId, onGroupLeft,
         {admins.length > 0 && (
           <section className={styles.section}>
             <h3 className={styles.sectionTitle}>
-              <i className="fas fa-shield" style={{ fontSize: '10px', color: '#6366f1' }} />{' '}
+              <i className="fas fa-shield" style={{ fontSize: '10px', color: '#42faff' }} />{' '}
               Admin{admins.length !== 1 ? 's' : ''}
             </h3>
             <div className={styles.sectionBody}>

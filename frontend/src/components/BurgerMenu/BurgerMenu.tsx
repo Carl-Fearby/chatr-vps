@@ -37,11 +37,11 @@ export default function BurgerMenu({ isDark }: BurgerMenuProps) {
     router.push('/app/settings');
   };
 
-  const bgColor = isDark ? '#1e293b' : '#f8fafc';
-  const textColor = isDark ? '#93c5fd' : '#475569';
-  const borderColor = isDark ? 'rgba(59, 130, 246, 0.2)' : 'rgba(15, 23, 42, 0.2)';
-  const hoverBg = isDark ? 'rgba(59, 130, 246, 0.1)' : 'rgba(15, 23, 42, 0.05)';
-  const barColor = isOpen ? '#3b82f6' : (isDark ? '#ffffff' : '#0f172a');
+  const bgColor = isDark ? 'rgba(6, 22, 48, 0.96)' : 'rgba(255, 255, 255, 0.96)';
+  const textColor = isDark ? '#cbe2fc' : '#31597d';
+  const borderColor = isDark ? 'rgba(98, 164, 255, 0.2)' : 'rgba(0, 102, 255, 0.14)';
+  const hoverBg = isDark ? 'rgba(66, 250, 255, 0.1)' : 'rgba(0, 134, 255, 0.08)';
+  const barColor = isOpen ? '#42faff' : (isDark ? '#f8faff' : '#07213f');
 
   return (
     <>
@@ -61,7 +61,7 @@ export default function BurgerMenu({ isDark }: BurgerMenuProps) {
       <div
         data-testid="burger-drawer"
         className={`${styles.panel} ${isOpen ? styles.panelOpen : styles.panelClosed}`}
-        style={{ backgroundColor: bgColor, borderRight: `1px solid ${borderColor}`, left: isOpen ? '0px' : '-280px' }}
+        style={{ backgroundColor: bgColor, borderRight: `1px solid ${borderColor}`, left: isOpen ? '0px' : '-280px', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}
       >
         <div className={styles.panelHeader} style={{ borderBottom: `1px solid ${borderColor}` }}>
           <h3 className={styles.panelTitle} style={{ color: textColor }}>Menu</h3>

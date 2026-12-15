@@ -1,18 +1,23 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import ThemeToggle from '@/components/ThemeToggle/ThemeToggle';
 import { useTheme } from '@/contexts/ThemeContext';
 import styles from './WidgetDemo.module.css';
 import { getApiBase } from '@/lib/api';
 
 const API_URL = getApiBase();
+const WEBSITE_URL =
+  process.env.NEXT_PUBLIC_WEBSITE_URL ||
+  (process.env.NODE_ENV === 'development' ? 'https://localhost:3003' : 'https://chatr-app.online');
+const BRAND_START = '#00beff';
+const BRAND_END = '#007fff';
 
 // Load the script through Next's same-origin proxy in local development so
 // an untrusted backend certificate cannot prevent the widget from executing.
 const WIDGET_SCRIPT_URL = '/widget/chatr.js';
 
 type WidgetTheme = 'auto' | 'dark' | 'light';
+type MenuBounds = { headerBottom: number; left: number; right: number; bottom: number };
 
 interface Preset {
   label: string;
@@ -21,7 +26,7 @@ interface Preset {
 }
 
 const PRESETS: Preset[] = [
-  { label: 'Orange',  a: '#f97316', b: '#c23000' },
+  { label: 'Chatr',   a: BRAND_START, b: BRAND_END },
   { label: 'Blue',    a: '#3b82f6', b: '#1d4ed8' },
   { label: 'Purple',  a: '#8b5cf6', b: '#5b21b6' },
   { label: 'Green',   a: '#10b981', b: '#047857' },
@@ -37,21 +42,77 @@ function isValidHex(h: string): boolean {
 
 export default function WidgetDemoPage() {
   const { theme } = useTheme();
-  const [c1, setC1] = useState('#f97316');
-  const [c2, setC2] = useState('#c23000');
-  const [hex1, setHex1] = useState('#F97316');
-  const [hex2, setHex2] = useState('#C23000');
+  const [c1, setC1] = useState(BRAND_START);
+  const [c2, setC2] = useState(BRAND_END);
+  const [hex1, setHex1] = useState(BRAND_START.toUpperCase());
+  const [hex2, setHex2] = useState(BRAND_END.toUpperCase());
   const [activePreset, setActivePreset] = useState(0);
   const [copied, setCopied] = useState(false);
   const [widgetTheme, setWidgetTheme] = useState<WidgetTheme>('auto');
   const reloadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isLocal = typeof window !== 'undefined'
-    ? (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-    : true;
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [menuBounds, setMenuBounds] = useState<MenuBounds | null>(null);
+
+  const postAuthState = useCallback(() => {
+    let user = null;
+    try {
+      const token = localStorage.getItem('token');
+      const raw = localStorage.getItem('user');
+      if (token && raw) user = JSON.parse(raw);
+    } catch {
+      user = null;
+    }
+    frame.current?.contentWindow?.postMessage(
+      { source: 'chatr-glass-auth', type: 'state', user },
+      '*'
+    );
+  }, []);
+
+  useEffect(() => {
+    const websiteOrigin = new URL(WEBSITE_URL).origin;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== websiteOrigin || event.source !== frame.current?.contentWindow) return;
+      const data = event.data;
+
+      if (data?.source === 'chatr-glass-nav') {
+        const bounds = data.bounds as MenuBounds | undefined;
+        setMenuBounds(
+          data.expanded && bounds &&
+            [bounds.headerBottom, bounds.left, bounds.right, bounds.bottom].every(Number.isFinite)
+            ? bounds
+            : null
+        );
+        return;
+      }
+
+      if (data?.source !== 'chatr-glass-auth') return;
+      if (data.action === 'login' || data.action === 'register') {
+        window.location.href = '/login';
+      } else if (data.action === 'open-app') {
+        window.location.href = '/app';
+      } else if (data.action === 'logout') {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        postAuthState();
+      }
+    };
+
+    const syncAuth = () => postAuthState();
+    window.addEventListener('message', onMessage);
+    window.addEventListener('storage', syncAuth);
+    window.addEventListener('chatr:auth-changed', syncAuth);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      window.removeEventListener('storage', syncAuth);
+      window.removeEventListener('chatr:auth-changed', syncAuth);
+    };
+  }, [postAuthState]);
 
   // ── Widget lifecycle ────────────────────────────────────────────────────────
   const reloadWidget = useCallback((color1: string, color2: string, wTheme: WidgetTheme) => {
     if (typeof window === 'undefined') return;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
 
     // 1. Remove widget DOM elements
     ['chatr-widget-btn', 'chatr-widget-panel'].forEach((id) => {
@@ -83,6 +144,9 @@ export default function WidgetDemoPage() {
     s.setAttribute('data-accent-color-2', color2);
     s.setAttribute('data-theme', wTheme);
     document.body.appendChild(s);
+
+    // Keep the page where it was when the widget reloads.
+    requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
   }, []);
 
   const debounceReload = useCallback((color1: string, color2: string, wTheme: WidgetTheme) => {
@@ -96,14 +160,16 @@ export default function WidgetDemoPage() {
       apiUrl: API_URL,
       title: 'Chatr Support',
       greeting: "Hi there 👋 Need help? We're here!",
+      accentColor: BRAND_START,
+      accentColor2: BRAND_END,
       theme: 'auto',
     };
     // Load directly from backend to bypass Next.js proxy cache
     const s = document.createElement('script');
     s.id = 'chatr-widget-script';
     s.src = `${WIDGET_SCRIPT_URL}?t=${Date.now()}`;
-    s.setAttribute('data-accent-color', '#f97316');
-    s.setAttribute('data-accent-color-2', '#c23000');
+    s.setAttribute('data-accent-color', BRAND_START);
+    s.setAttribute('data-accent-color-2', BRAND_END);
     s.setAttribute('data-theme', 'auto');
     document.body.appendChild(s);
 
@@ -155,6 +221,37 @@ export default function WidgetDemoPage() {
     reloadWidget(c1, c2, t);
   }
 
+  async function handleResetSession() {
+    if (!window.confirm('Reset this anonymous widget visitor and reload the demo?')) return;
+
+    let token: string | null = null;
+    try {
+      token = JSON.parse(localStorage.getItem('chatr_widget_session') || 'null')?.token || null;
+    } catch {
+      token = null;
+    }
+
+    if (token) {
+      try {
+        await fetch(`${API_URL}/api/widget/reset-session`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch {
+        // The local session is still cleared below if the request fails.
+      }
+    }
+
+    try {
+      localStorage.removeItem('chatr_widget_session');
+      localStorage.removeItem('chatr_visitor_key');
+      sessionStorage.removeItem('chatr_widget_session');
+    } catch {
+      // Storage can be unavailable in private browsing; reload the page anyway.
+    }
+    window.location.reload();
+  }
+
   // ── Snippet ─────────────────────────────────────────────────────────────────
   const themeAttr = widgetTheme !== 'auto' ? `\n        data-theme="${widgetTheme}"` : '';
   const snippetText = `<script src="${API_URL}/widget/chatr.js"\n        data-accent-color="${c1}"\n        data-accent-color-2="${c2}"${themeAttr}></script>`;
@@ -169,32 +266,24 @@ export default function WidgetDemoPage() {
   }
 
   const gradientStyle = `linear-gradient(135deg, ${c1}, ${c2})`;
+  const headerBottom = Math.ceil(menuBounds?.headerBottom ?? 0);
+  const menuLeft = Math.max(0, Math.floor((menuBounds?.left ?? 0) - 24));
+  const menuRight = Math.ceil((menuBounds?.right ?? 0) + 24);
+  const menuBottom = Math.ceil((menuBounds?.bottom ?? 0) + 24);
 
   return (
     <div className={styles.page} data-theme={theme}>
-      {/* Header */}
-      <header className={styles.header}>
-        <span className={styles.headerTitle}>💬 Chatr Widget Demo</span>
-        <div className={styles.headerRight}>
-          <span className={`${styles.modeBadge} ${isLocal ? styles.dev : styles.prod}`}>
-            {isLocal ? '⚡ Dev' : '✓ Production'}
-          </span>
-          {isLocal && (
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm('Reset this anonymous widget visitor and reload the demo?')) {
-                  window.dispatchEvent(new Event('chatr:nuke-self'));
-                }
-              }}
-              title="Development only: delete this widget visitor session"
-            >
-              Nuke self
-            </button>
-          )}
-          <ThemeToggle showLabel={false} />
-        </div>
-      </header>
+      <iframe
+        ref={frame}
+        src={`${WEBSITE_URL}/glass-template/index.html?header=1`}
+        title="Chatr navigation"
+        className={styles.siteHeader}
+        onLoad={postAuthState}
+        style={menuBounds ? {
+          height: menuBottom,
+          clipPath: `polygon(0 0, 100% 0, 100% ${headerBottom}px, ${menuRight}px ${headerBottom}px, ${menuRight}px ${menuBottom}px, ${menuLeft}px ${menuBottom}px, ${menuLeft}px ${headerBottom}px, 0 ${headerBottom}px)`,
+        } : undefined}
+      />
 
       {/* Page content */}
       <main className={styles.main}>
@@ -207,7 +296,7 @@ export default function WidgetDemoPage() {
 
         {/* Palette card */}
         <div className={styles.card}>
-          <h2 className={styles.cardTitle}>🎨 Palette Designer</h2>
+          <h2 className={styles.cardTitle}><i className="fas fa-palette" aria-hidden="true" /> Palette Designer</h2>
 
           {/* Gradient preview */}
           <div
@@ -303,6 +392,12 @@ export default function WidgetDemoPage() {
                 />
               ))}
             </div>
+          </div>
+
+          <div className={styles.resetRow}>
+            <button type="button" className={styles.resetBtn} onClick={handleResetSession}>
+              Reset Session
+            </button>
           </div>
 
           {/* Snippet */}

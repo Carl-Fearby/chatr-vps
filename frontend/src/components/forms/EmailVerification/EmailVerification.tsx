@@ -99,8 +99,25 @@ export function EmailVerificationContent({
 
   const handleKeyDown = (index: number, e: KeyboardEvent<HTMLInputElement>) => {
     // Handle backspace
-    if (e.key === 'Backspace' && !code[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      const nextCode = [...code];
+      if (code[index]) {
+        nextCode[index] = '';
+        setCode(nextCode);
+      } else if (index > 0) {
+        nextCode[index - 1] = '';
+        setCode(nextCode);
+        inputRefs.current[index - 1]?.focus();
+      }
+      return;
+    }
+    if (e.key === 'Delete') {
+      e.preventDefault();
+      const nextCode = [...code];
+      nextCode[index] = '';
+      setCode(nextCode);
+      return;
     }
     // Handle left arrow
     if (e.key === 'ArrowLeft' && index > 0) {
@@ -311,7 +328,13 @@ export function EmailVerificationContent({
           className={`btn btn-primary ${styles.submitBtn}`}
           disabled={loading || code.some(d => !d)}
         >
-          {loading ? 'Verifying...' : 'Verify Email'}
+          {loading
+            ? 'Verifying...'
+            : verificationType === 'login'
+            ? 'Verify Login'
+            : verificationType === 'phone'
+            ? 'Verify Phone'
+            : 'Verify Email'}
         </button>
 
         {/* Auto-fill button in development mode */}
@@ -346,7 +369,10 @@ export function EmailVerificationContent({
 
       <div className={styles.hint}>
         <p className={styles.hintText}>
-          <i className="fas fa-lightbulb"></i> Check your spam folder if you don&apos;t see the email
+          <i className="fas fa-lightbulb"></i>{' '}
+          {verificationMethod === 'sms' || verificationType === 'phone'
+            ? 'Check your phone for the SMS code'
+            : 'Check your spam folder if you don&apos;t see the email'}
         </p>
       </div>
     </>

@@ -16,9 +16,9 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: none;
-  background-color: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  border: 1px solid rgba(98, 164, 255, 0.32);
+  background-color: rgba(66, 250, 255, 0.16);
+  color: #f8faff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -28,7 +28,8 @@
 }
 
 .playBtn:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: rgba(66, 250, 255, 0.3);
+  box-shadow: 0 0 16px rgba(0, 170, 255, 0.35);
 }
 
 .playBtn:active:not(:disabled) {

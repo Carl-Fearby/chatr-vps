@@ -232,7 +232,7 @@ function InlineField({ label, field, value, placeholder, onSave }: {
 function FieldStatusIcon({ status }: { status: 'idle' | 'saving' | 'saved' | 'error' }) {
   if (status === 'idle') return null;
   const iconMap = {
-    saving: { cls: 'fas fa-spinner fa-spin', color: '#94a3b8' },
+    saving: { cls: 'fas fa-spinner fa-spin', color: 'var(--text-tertiary)' },
     saved:  { cls: 'fas fa-check', color: '#22c55e' },
     error:  { cls: 'fas fa-times', color: '#ef4444' },
   } as const;

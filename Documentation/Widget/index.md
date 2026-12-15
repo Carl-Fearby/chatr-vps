@@ -47,7 +47,7 @@ widget/                         # Output (served at /widget/)
 ```html
 <script
   src="https://api.chatr-app.online/widget/chatr.js"
-  data-accent-color="#f97316"
+  data-accent-color="#00beff"
   data-title="Support Chat"
   data-greeting="Hi there! How can we help?"
 ></script>
@@ -59,8 +59,8 @@ widget/                         # Output (served at /widget/)
 <script>
   window.ChatrWidgetConfig = {
     apiUrl: 'https://api.chatr-app.online',
-    accentColor: '#f97316',
-    accentColor2: '#e85d04',
+    accentColor: '#00beff',
+    accentColor2: '#007fff',
     title: 'Support Chat',
     greeting: 'Hi there! How can we help you today?',
     theme: 'auto',
@@ -75,7 +75,7 @@ widget/                         # Output (served at /widget/)
 | Option | Data attribute | Default | Description |
 |--------|---------------|---------|-------------|
 | `apiUrl` | — | Auto-detected from script src | Backend API base URL |
-| `accentColor` | `data-accent-color` | `#f97316` | Primary brand colour |
+| `accentColor` | `data-accent-color` | `#00beff` | Primary brand colour |
 | `accentColor2` | `data-accent-color-2` | Auto-derived | Secondary gradient colour |
 | `title` | `data-title` | `Support Chat` | Chat panel header title |
 | `greeting` | `data-greeting` | `Hi there...` | Welcome message text |

@@ -19,8 +19,8 @@
   gap: 6px;
   padding: 4px 8px 4px 4px;
   border-radius: 20px;
-  border: 1px solid var(--color-orange-500);
-  background: rgba(249, 115, 22, 0.1);
+  border: 1px solid var(--glass-cyan, #42faff);
+  background: rgba(66, 250, 255, 0.10);
   color: var(--text-primary);
   font-size: 12px;
   cursor: pointer;
@@ -28,7 +28,7 @@
 }
 
 .chip:hover {
-  background: rgba(249, 115, 22, 0.2);
+  background: rgba(66, 250, 255, 0.18);
 }
 
 .chip i {
@@ -82,8 +82,8 @@
 }
 
 .retryBtn:hover {
-  background: var(--bg-hover, rgba(255, 255, 255, 0.05));
-  color: var(--text-primary);
+  background: rgba(66, 250, 255, 0.08);
+  color: var(--glass-cyan, #42faff);
 }
 
 .checkCircle {
@@ -101,8 +101,9 @@
 }
 
 .checkCircleOn {
-  background: var(--color-orange-500);
-  border-color: var(--color-orange-500);
+  background: var(--glass-cyan, #42faff);
+  border-color: var(--glass-cyan, #42faff);
+  color: #020d21;
 }
 
 .footer {
@@ -123,17 +124,18 @@
   align-items: center;
   gap: 6px;
   padding: 8px 18px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, var(--color-orange-500), var(--color-red-500));
+  border-radius: 12px;
+  background: linear-gradient(110deg, #0086ff, #0042f7);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: opacity 0.15s;
+  box-shadow: inset 0 1px rgba(48, 197, 255, 0.9), 0 6px 18px rgba(0, 100, 255, 0.35);
+  transition: box-shadow 0.15s;
 }
 
-.nextBtn:hover { opacity: 0.9; }
+.nextBtn:hover { box-shadow: inset 0 1px rgba(48, 197, 255, 0.9), 0 0 22px rgba(0, 160, 255, 0.5); }
 
 /* ── Name step ── */
 .nameStep {
@@ -150,7 +152,9 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-orange-500), var(--color-red-500));
+  background: linear-gradient(140deg, #0086ff, #0042f7);
+  border: 1px solid rgba(98, 164, 255, 0.35);
+  box-shadow: 0 0 24px rgba(0, 170, 255, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -169,17 +173,18 @@
   max-width: 320px;
   padding: 12px 16px;
   border-radius: 12px;
-  border: 2px solid var(--border-color);
-  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
   color: var(--text-primary);
   font-size: 16px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
   text-align: center;
 }
 
 .nameInput:focus {
-  border-color: var(--color-orange-500);
+  border-color: var(--glass-cyan, #42faff);
+  box-shadow: 0 0 0 3px rgba(66, 250, 255, 0.14), 0 0 18px rgba(0, 170, 255, 0.2);
 }
 
 .nameActions {
@@ -201,23 +206,24 @@
   cursor: pointer;
 }
 
-.backBtn:hover { background: var(--hover-bg); }
+.backBtn:hover { background: rgba(66, 250, 255, 0.08); color: var(--text-primary); }
 
 .createBtn {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 8px 20px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, var(--color-orange-500), var(--color-red-500));
+  border-radius: 12px;
+  background: linear-gradient(110deg, #0086ff, #0042f7);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: opacity 0.15s;
+  box-shadow: inset 0 1px rgba(48, 197, 255, 0.9), 0 6px 18px rgba(0, 100, 255, 0.35);
+  transition: box-shadow 0.15s;
 }
 
 .createBtn:disabled { opacity: 0.5; cursor: not-allowed; }
-.createBtn:not(:disabled):hover { opacity: 0.9; }
+.createBtn:not(:disabled):hover { box-shadow: inset 0 1px rgba(48, 197, 255, 0.9), 0 0 22px rgba(0, 160, 255, 0.5); }
 

@@ -1,8 +1,9 @@
 import { chromium, type Page, type BrowserContext, type APIRequestContext, request as pwRequest } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
+import { prisma } from '../backend/src/lib/prisma';
 
-const FRONTEND = process.env.E2E_FRONTEND_URL || 'http://localhost:3000';
+const FRONTEND = process.env.E2E_FRONTEND_URL || 'https://localhost:3000';
 const API = process.env.E2E_BACKEND_URL || 'http://localhost:3001';
 const AUTH_A = path.join(__dirname, '..', 'e2e', '.auth', 'user-a.json');
 const AUTH_B = path.join(__dirname, '..', 'e2e', '.auth', 'user-b.json');
@@ -43,7 +44,7 @@ type SocketResult = { messageId?: string; messageIds?: string[] };
 async function connectAndRun(
   browser: any, apiUrl: string, token: string, fn: string,
 ): Promise<SocketResult> {
-  const ctx = await browser.newContext({ viewport: DESKTOP, baseURL: FRONTEND });
+  const ctx = await browser.newContext({ viewport: DESKTOP, baseURL: FRONTEND, ignoreHTTPSErrors: true });
   const page = await ctx.newPage();
   await page.goto('about:blank');
   await loadSocketIO(page);
@@ -73,7 +74,7 @@ async function connectAndRun(
  * Returns a cleanup function to stop and close the context.
  */
 async function startTyping(browser: any, token: string, recipientId: string, durationMs = 20000) {
-  const ctx = await browser.newContext({ viewport: DESKTOP, baseURL: FRONTEND });
+  const ctx = await browser.newContext({ viewport: DESKTOP, baseURL: FRONTEND, ignoreHTTPSErrors: true });
   const page = await ctx.newPage();
   await page.goto('about:blank');
   await loadSocketIO(page);
@@ -119,9 +120,9 @@ async function main() {
 
   // Ensure user A has isSupport=true for admin panel screenshots
   try {
-    const tsx = path.join(__dirname, '..', 'backend', 'node_modules', '.bin', 'tsx');
+    const tsx = path.join(__dirname, '..', 'node_modules', '.bin', 'tsx');
     const { execSync: es } = await import('child_process');
-    es(`${tsx} -e "const{prisma}=require('./src/lib/prisma');prisma.user.update({where:{id:'${userAId}'},data:{isSupport:true}}).then(()=>prisma.\\$disconnect())"`,
+    es(`"${tsx}" -e "const{prisma}=require('./src/lib/prisma');prisma.user.update({where:{id:'${userAId}'},data:{isSupport:true}}).then(()=>prisma.\\$disconnect())"`,
       { cwd: path.join(__dirname, '..', 'backend'), stdio: 'inherit', timeout: 10000 });
     console.log('  Set user A as support user');
   } catch { console.log('  isSupport flag: may already be set'); }
@@ -133,7 +134,7 @@ async function main() {
   const { execSync } = await import('child_process');
   try {
     const cleanupPath = path.join(__dirname, '..', 'backend', 'scripts', 'cleanup-guests.ts');
-    const tsx = path.join(__dirname, '..', 'backend', 'node_modules', '.bin', 'tsx');
+    const tsx = path.join(__dirname, '..', 'node_modules', '.bin', 'tsx');
     if (fs.existsSync(cleanupPath)) {
       execSync(`${tsx} ${cleanupPath}`, { cwd: path.join(__dirname, '..', 'backend'), stdio: 'inherit' });
     }
@@ -208,6 +209,13 @@ async function main() {
       });
       setTimeout(() => { sock.disconnect(); resolve({}); }, 2000);
     `);
+    await prisma.groupMessage.createMany({
+      data: [
+        { groupId, senderId: userAId, content: 'Hey team! Sprint review at 3pm today. All 1,300 tests are passing on the latest build.', type: 'text' },
+        { groupId, senderId: userAId, content: 'I also pushed the widget palette designer — the embed snippet is ready for review.', type: 'text' },
+        { groupId, senderId: userBId, content: 'Great work! The typing indicators look fantastic. Reviewing the PR now.', type: 'text' },
+      ],
+    });
     console.log('  Group messages sent');
     await new Promise(r => setTimeout(r, 2000));
   }
@@ -217,8 +225,8 @@ async function main() {
   try {
     const { execSync } = await import('child_process');
     execSync(
-      './backend/node_modules/.bin/tsx backend/scripts/seed-rich-messages.ts',
-      { cwd: process.cwd(), stdio: 'inherit', timeout: 30000 }
+      `"${path.join(__dirname, '..', 'node_modules', '.bin', 'tsx')}" scripts/seed-rich-messages.ts`,
+      { cwd: path.join(__dirname, '..', 'backend'), stdio: 'inherit', timeout: 30000 }
     );
     console.log('  Rich message seeding complete');
   } catch (e) {
@@ -233,7 +241,7 @@ async function main() {
 
   // ── 1. LANDING PAGE ────────────────────────────────────────────────────
   console.log('\n[1] Landing page...');
-  const landCtx = await browser.newContext({ viewport: MOBILE, deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND });
+  const landCtx = await browser.newContext({ viewport: MOBILE, deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND, ignoreHTTPSErrors: true });
   const landPage = await landCtx.newPage();
   await landPage.goto('/');
   await landPage.waitForTimeout(2500);
@@ -242,7 +250,7 @@ async function main() {
 
   // ── 2. REGISTRATION ────────────────────────────────────────────────────
   console.log('\n[2] Registration...');
-  const regCtx = await browser.newContext({ viewport: MOBILE, deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND });
+  const regCtx = await browser.newContext({ viewport: MOBILE, deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND, ignoreHTTPSErrors: true });
   const regPage = await regCtx.newPage();
   await regPage.goto('/');
   await regPage.waitForTimeout(2000);
@@ -270,7 +278,7 @@ async function main() {
 
   // ── 3. LOGIN ───────────────────────────────────────────────────────────
   console.log('\n[3] Login...');
-  const loginCtx = await browser.newContext({ viewport: MOBILE, deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND });
+  const loginCtx = await browser.newContext({ viewport: MOBILE, deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND, ignoreHTTPSErrors: true });
   const loginPage = await loginCtx.newPage();
   await loginPage.goto('/login');
   await loginPage.waitForTimeout(2500);
@@ -281,12 +289,13 @@ async function main() {
   console.log('\n[4] Main app...');
   const mCtx = await browser.newContext({
     storageState: AUTH_A, viewport: MOBILE,
-    deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND,
+    deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND, ignoreHTTPSErrors: true,
   });
   const m = await mCtx.newPage();
 
   // Navigate to conversations and wait for full load
   await m.goto('/app');
+  await m.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   await m.waitForSelector('text=Syncing', { state: 'hidden', timeout: 15_000 }).catch(() => {});
   await m.waitForSelector('text=Loading', { state: 'hidden', timeout: 15_000 }).catch(() => {});
   await m.waitForTimeout(5000);
@@ -533,13 +542,14 @@ async function main() {
   console.log('\n[13] Themes...');
   const tCtx = await browser.newContext({
     storageState: AUTH_A, viewport: MOBILE,
-    deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND,
+    deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND, ignoreHTTPSErrors: true,
   });
   const tp = await tCtx.newPage();
 
   // Dark theme
   await tp.addInitScript(() => localStorage.setItem('theme', 'dark'));
   await tp.goto('/app');
+  await tp.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   await tp.waitForSelector('text=Syncing', { state: 'hidden', timeout: 15_000 }).catch(() => {});
   await tp.waitForSelector('text=Loading', { state: 'hidden', timeout: 15_000 }).catch(() => {});
   await tp.waitForTimeout(4000);
@@ -548,7 +558,7 @@ async function main() {
   // Dark theme chat (click on the Friend row)
   const dkFriend = tp.locator('text=Friend').first();
   if (await dkFriend.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await dkFriend.click();
+    await dkFriend.click({ force: true });
     await tp.waitForTimeout(3000);
     await shot(tp, '27-dark-theme-chat');
     await tp.goBack();
@@ -566,7 +576,7 @@ async function main() {
   // Light theme chat
   const ltFriend = tp.locator('text=Friend').first();
   if (await ltFriend.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await ltFriend.click();
+    await ltFriend.click({ force: true });
     await tp.waitForTimeout(3000);
     await shot(tp, '36-light-theme-chat');
     await tp.goBack();
@@ -577,7 +587,7 @@ async function main() {
 
   // ── DASHBOARD (desktop) ────────────────────────────────────────────────
   console.log('\n[14] Dashboard...');
-  const dCtx = await browser.newContext({ storageState: AUTH_A, viewport: DESKTOP, baseURL: FRONTEND });
+  const dCtx = await browser.newContext({ storageState: AUTH_A, viewport: DESKTOP, baseURL: FRONTEND, ignoreHTTPSErrors: true });
   const d = await dCtx.newPage();
   await d.goto('/dashboard');
   await d.waitForSelector('text=Loading metrics', { state: 'hidden', timeout: 30_000 }).catch(() => {});
@@ -590,7 +600,7 @@ async function main() {
 
   // ── WIDGET PALETTE DESIGNER (desktop) ──────────────────────────────────
   console.log('\n[15] Widget palette designer...');
-  const wDesktop = await browser.newContext({ viewport: DESKTOP, baseURL: FRONTEND });
+  const wDesktop = await browser.newContext({ viewport: DESKTOP, baseURL: FRONTEND, ignoreHTTPSErrors: true });
   const wd = await wDesktop.newPage();
   await wd.goto('/widget-demo');
   await wd.waitForTimeout(3000);
@@ -603,7 +613,7 @@ async function main() {
   // ── WIDGET MOBILE INTERACTION ──────────────────────────────────────────
   console.log('\n[16] Widget mobile...');
   const wCtx = await browser.newContext({
-    viewport: MOBILE, deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND,
+    viewport: MOBILE, deviceScaleFactor: 3, isMobile: true, hasTouch: true, baseURL: FRONTEND, ignoreHTTPSErrors: true,
   });
   const w = await wCtx.newPage();
   await w.goto('/widget-demo');

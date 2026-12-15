@@ -1,14 +1,15 @@
 .page { height: 100%; overflow: auto; padding: 1rem; color: var(--text-primary); }
 .toolbar { display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem; }
-.search { flex: 1; padding: .65rem .8rem; border: 1px solid var(--bg-container); border-radius: .5rem; background: var(--bg-container); color: var(--text-primary); }
+.search { flex: 1; padding: .65rem .8rem; border: 1px solid var(--border-color); border-radius: .7rem; background: var(--bg-input); color: var(--text-primary); }
+.search:focus { outline: none; border-color: var(--glass-cyan, #42faff); box-shadow: 0 0 0 3px rgba(66, 250, 255, .14); }
 .muted { color: var(--text-secondary); font-size: .85rem; }
 .grid { display: grid; gap: .75rem; }
-.activeLayout { display: grid; gap: 0; height: calc(100% - 2.5rem); min-height: 0; background: var(--bg-primary); border: 1px solid var(--bg-container); border-radius: .65rem; overflow: hidden; }
+.activeLayout { display: grid; gap: 0; height: calc(100% - 2.5rem); min-height: 0; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 1rem; overflow: hidden; box-shadow: inset 0 1px rgba(255, 255, 255, .05); }
 .activeList, .activeDetails, .activeChat { min-width: 0; min-height: 0; overflow: auto; background: var(--bg-container); }
-.activeList { padding: .7rem; }
+.activeList { padding: .7rem; background: rgba(6, 22, 48, .55); }
 .activeDetails, .activeChat { padding: 1rem; }
 .divider { position: relative; width: 9px; height: 100%; background: var(--bg-primary); cursor: col-resize; touch-action: none; z-index: 2; }
-.divider::before { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 3px; background: var(--bg-container); transition: background .15s; }
+.divider::before { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 3px; background: rgba(98, 164, 255, .2); transition: background .15s; }
 .divider:hover::before, .divider:active::before { background: var(--blue-500); }
 .panelTitle { color: var(--text-secondary); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .7rem; }
 .userRow { width: 100%; display: flex; align-items: center; gap: .6rem; border: 1px solid transparent; border-radius: .55rem; padding: .65rem; background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; }
@@ -27,7 +28,7 @@
 .history li span { color: var(--text-primary); overflow-wrap: anywhere; }
 .history li small { color: var(--text-secondary); }
 .chatEmpty { min-height: 60%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; color: var(--text-secondary); text-align: center; padding: 1.5rem; }
-.chatEmpty i { font-size: 2rem; color: var(--blue-500); }
+.chatEmpty i { font-size: 2rem; color: var(--glass-cyan, #42faff); }
 .chatEmpty p { max-width: 240px; font-size: .8rem; line-height: 1.5; }
 @media (max-width: 1050px) { .activeLayout { grid-template-columns: minmax(200px, 240px) minmax(300px, 1fr); } .activeChat { grid-column: 1 / -1; min-height: 220px; } }
 @media (max-width: 720px) { .activeLayout { display: flex; flex-direction: column; overflow: auto; } .activeList, .activeDetails, .activeChat { flex: 0 0 auto; min-height: 240px; } }
@@ -40,14 +41,14 @@
 .online { color: #22c55e; }
 .away { color: #f59e0b; }
 .dot { width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
-.button { border: 0; border-radius: .45rem; padding: .45rem .65rem; cursor: pointer; background: var(--blue-500); color: white; font-size: .75rem; }
+.button { border: 0; border-radius: .6rem; padding: .45rem .75rem; cursor: pointer; background: linear-gradient(110deg, #0086ff, #0042f7); color: white; font-size: .75rem; box-shadow: inset 0 1px rgba(48, 197, 255, .8); }
 .buttonSecondary { background: var(--bg-primary); color: var(--text-primary); }
 .danger { background: #b91c1c; }
 .details { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .65rem; margin-top: .8rem; }
 .detail { min-width: 0; }
 .label { color: var(--text-secondary); font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; }
 .value { margin-top: .15rem; font-size: .8rem; overflow-wrap: anywhere; }
-.history { margin: .8rem 0 0 1rem; padding-left: .8rem; border-left: 1px solid var(--bg-primary); }
+.history { margin: .8rem 0 0 1rem; padding-left: .8rem; border-left: 1px solid var(--border-color); }
 .history li { margin: .35rem 0; font-size: .75rem; }
 .history a { color: var(--blue-500); }
 .empty { padding: 3rem 1rem; text-align: center; color: var(--text-secondary); }

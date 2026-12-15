@@ -53,13 +53,13 @@ function getLocalStorageSize(): number {
 }
 
 const BUCKET_COLORS = [
-  '#f97316', // orange  — profile images
-  '#3b82f6', // blue    — cover images
-  '#ec4899', // pink    — voice notes
-  '#8b5cf6', // purple  — messages cache
-  '#10b981', // emerald — offline data
-  '#ef4444', // red     — outbound queue
-  '#6b7280', // gray    — local storage
+  '#21fff0', // cyan    — profile images
+  '#00beff', // sky     — cover images
+  '#0086ff', // blue    — voice notes
+  '#6edfff', // ice     — messages cache
+  '#26e8c5', // mint    — offline data
+  '#ffb454', // amber   — outbound queue
+  '#6b86a6', // slate   — local storage
 ];
 
 export default function StorageChart({ refreshKey }: { refreshKey?: number }) {

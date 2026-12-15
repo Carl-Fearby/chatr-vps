@@ -232,7 +232,7 @@ export default function ProfileImageUploader({ userId, isDark }: ProfileImageUpl
         width: '168px',
         height: '168px',
         borderRadius: '50%',
-        background: 'linear-gradient(135deg, var(--color-orange-500, #f97316), var(--color-red-500, #ef4444))',
+        background: 'linear-gradient(110deg, #00c8ff, #0086ff)',
         padding: '4px',
         display: 'flex',
         alignItems: 'center',
@@ -310,7 +310,7 @@ export default function ProfileImageUploader({ userId, isDark }: ProfileImageUpl
         }}>
           <i className="fas fa-spinner fa-spin" style={{
             fontSize: '40px',
-            color: isDark ? '#f97316' : '#3b82f6'
+            color: isDark ? '#42faff' : '#0086ff'
           }}></i>
         </div>
       )}

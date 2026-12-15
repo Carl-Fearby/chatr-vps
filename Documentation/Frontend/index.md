@@ -284,7 +284,7 @@ CSS custom properties on `:root` drive all colours. Component-specific styles ha
 | `--text-primary` | `#f1f5f9` | `#0f172a` |
 | `--text-secondary` | `#94a3b8` | `#64748b` |
 | `--blue-500` | `#3b82f6` | `#3b82f6` |
-| `--orange-500` | `#f97316` | `#f97316` |
+| `--orange-500` | `#00c8ff` | `#00c8ff` |
 
 ---
 

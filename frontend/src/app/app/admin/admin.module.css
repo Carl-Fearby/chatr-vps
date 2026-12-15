@@ -12,7 +12,7 @@
   flex-wrap: wrap;
   gap: 0.9rem;
   padding: 0.45rem 0.65rem;
-  border-bottom: 1px solid var(--bg-container);
+  border-bottom: 1px solid var(--border-color);
   color: var(--text-secondary);
   font-size: 0.68rem;
 }
@@ -66,14 +66,14 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--bg-primary);
+  background: rgba(6, 22, 48, 0.35);
 }
 
-.detailsPanel { display: flex; flex-direction: column; border-right: 1px solid var(--bg-container); }
+.detailsPanel { display: flex; flex-direction: column; }
 .chatPanel { display: flex; flex-direction: column; }
 .detailsScroll { overflow-y: auto; padding: 0.75rem 1rem; }
 .detailSub { color: var(--text-secondary); font-size: 0.72rem; margin-top: 0.2rem; }
-.infoSection { padding: 0.2rem 0 0.8rem; border-bottom: 1px solid var(--bg-container); margin-bottom: 0.75rem; }
+.infoSection { padding: 0.2rem 0 0.8rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.75rem; }
 .infoTitle { color: var(--text-primary); font-size: 0.72rem; font-weight: 700; margin-bottom: 0.45rem; text-transform: uppercase; letter-spacing: 0.03em; }
 .infoLine { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 0.4rem; padding: 0.2rem 0; color: var(--text-secondary); font-size: 0.72rem; }
 .infoLine > span:first-child { color: var(--text-secondary); }
@@ -97,7 +97,7 @@
   bottom: 0;
   left: 4px;
   width: 1px;
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(98, 164, 255, 0.26);
   transition: background 0.15s, width 0.1s, left 0.1s;
 }
 
@@ -110,7 +110,7 @@
   width: 7px;
   height: 44px;
   border-radius: 4px;
-  background: rgba(148, 163, 184, 0.5);
+  background: rgba(98, 164, 255, 0.4);
   transition: background 0.15s;
   z-index: 1;
 }
@@ -288,7 +288,7 @@
   border: 1px solid var(--border-color);
   border-radius: 0.65rem;
   background: var(--bg-container);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.06), 0 12px 28px rgba(0, 0, 0, 0.34);
 }
 
 .cannedReplyItem {
@@ -598,8 +598,8 @@
 
 .msgGuest {
   align-self: flex-start;
-  background: rgba(148, 163, 184, 0.18);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(11, 33, 59, 0.7);
+  border: 1px solid rgba(98, 164, 255, 0.24);
   border-bottom-left-radius: 0.25rem;
   color: var(--text-primary);
 }
@@ -644,6 +644,101 @@
   word-break: break-word;
 }
 
+.attachmentLink {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.attachmentLink:focus-visible,
+.msgFile:focus-visible {
+  outline: 2px solid var(--blue-300, #42faff);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+.videoLink {
+  position: relative;
+}
+
+.videoLink .playBadge {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(2, 13, 33, 0.72);
+  border: 1px solid rgba(98, 164, 255, 0.45);
+  color: #fff;
+  font-size: 0.9rem;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.msgImage {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 0.5rem;
+  object-fit: contain;
+}
+
+.msgVideo {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 0.5rem;
+  pointer-events: none;
+}
+
+.msgAudio {
+  display: block;
+  max-width: 100%;
+  min-width: 220px;
+  margin: 0.15rem 0;
+}
+
+.msgFile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid rgba(98, 164, 255, 0.25);
+  border-radius: 0.5rem;
+  background: rgba(2, 13, 33, 0.35);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.msgFile:hover {
+  border-color: var(--blue-300, #42faff);
+}
+
+.msgFileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msgFileSize {
+  flex-shrink: 0;
+  opacity: 0.65;
+  font-size: 0.7rem;
+}
+
 .msgTime {
   font-size: 0.6rem;
   opacity: 0.5;
@@ -652,13 +747,94 @@
 }
 
 /* Reply input bar */
+.replyArea {
+  border-top: 1px solid var(--bg-container);
+  flex-shrink: 0;
+}
+
 .replyBar {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem 1rem;
-  border-top: 1px solid var(--bg-container);
+}
+
+.replyFileInput {
+  display: none;
+}
+
+.replyAttachBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
   flex-shrink: 0;
+}
+
+.replyAttachBtn:not(:disabled):hover {
+  color: var(--text-primary);
+  border-color: var(--blue-500);
+  background: var(--bg-container);
+}
+
+.replyAttachBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.replyFilePreview {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.55rem 1rem 0;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: var(--bg-container);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.replyFilePreview > i {
+  color: var(--blue-300);
+  flex-shrink: 0;
+}
+
+.replyFileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.replyFileSize {
+  flex-shrink: 0;
+  opacity: 0.65;
+}
+
+.replyFileRemove {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 0.15rem;
+  flex-shrink: 0;
+}
+
+.replyFileRemove:not(:disabled):hover {
+  color: #ef4444;
 }
 
 .replyInput {

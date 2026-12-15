@@ -743,7 +743,7 @@ export default function AuthPanel({ isOpen, onClose, initialView }: AuthPanelPro
 
               {/* Gender */}
               <div className="form-group">
-                <label className="form-label">Gender <span style={{ color: '#94a3b8', fontWeight: 400 }}>(optional)</span></label>
+                <label className="form-label">Gender <span style={{ color: 'var(--text-tertiary)', fontWeight: 400 }}>(optional)</span></label>
                 <select
                   className="form-input"
                   value={gender}

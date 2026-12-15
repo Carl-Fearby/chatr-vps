@@ -1,3 +1,8 @@
+/* Glass brand fonts */
+@font-face { font-family: GlassInter; src: url('/fonts/Inter_400Regular.ttf'); font-weight: 400; font-display: swap; }
+@font-face { font-family: GlassInter; src: url('/fonts/Inter_700Bold.ttf'); font-weight: 700; font-display: swap; }
+@font-face { font-family: GlassMont; src: url('/fonts/Montserrat_700Bold.ttf'); font-weight: 700; font-display: swap; }
+
 /* Reset and Base Styles */
 * {
   margin: 0;
@@ -274,7 +279,7 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+  font-family: 'GlassInter', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -287,11 +292,18 @@ body {
 }
 
 [data-theme='dark'] body {
-  background: linear-gradient(135deg, var(--color-slate-900) 0%, #1e3a8a 50%, var(--color-slate-900) 100%);
+  background:
+    radial-gradient(ellipse 80% 60% at 82% 0%, rgba(10, 42, 85, .9) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 50% at 0% 100%, rgba(6, 36, 71, .85) 0%, transparent 60%),
+    #020d21;
+  background-attachment: fixed;
 }
 
 [data-theme='light'] body {
-  background: linear-gradient(135deg, var(--color-white) 0%, var(--color-sky-100) 50%, var(--color-white) 100%);
+  background:
+    radial-gradient(ellipse 80% 60% at 82% 0%, #cfeaff 0%, transparent 62%),
+    #f2f8ff;
+  background-attachment: fixed;
 }
 
 
@@ -1085,9 +1097,265 @@ body {
   flex-direction: column;
   padding: 0;
 }
-.auth-panel-logo { display: flex; justify-content: center; margin-bottom: 2rem; }
+.auth-panel-logo {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  aspect-ratio: 3;
+  margin: 0 auto 2rem;
+  container-type: inline-size;
+}
 @media (max-width: 640px) { .auth-panel { max-width: 100%; } }
 
+
+/* ── Glass brand theme ─────────────────────────────────────────────── */
+:root {
+  --font-body: 'GlassInter', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'GlassMont', Montserrat, sans-serif;
+  --glass-bg: #020d21;
+  --glass-bg-2: #061630;
+  --glass-bg-3: #102542;
+  --glass-border: #31547b;
+  --glass-line: #415570;
+  --glass-cyan: #42faff;
+  --glass-blue: #0086ff;
+  --glass-gradient: linear-gradient(110deg, #21fff0, #00beff 58%, #007fff);
+
+  /* Rebrand the legacy warm accent tokens to the cyan/blue brand gradient. */
+  --color-orange-300: #a4edff;
+  --color-orange-400: #42faff;
+  --color-orange-500: #00c8ff;
+  --color-orange-600: #0086ff;
+  --color-orange-700: #005fe0;
+  --overlay-orange-10: rgba(0, 190, 255, 0.10);
+  --overlay-orange-20: rgba(0, 190, 255, 0.20);
+  --overlay-orange-30: rgba(0, 190, 255, 0.30);
+  --overlay-orange-40: rgba(0, 190, 255, 0.40);
+  --overlay-orange-50: rgba(0, 190, 255, 0.50);
+  --overlay-orange-60: rgba(0, 190, 255, 0.60);
+  --overlay-orange-80: rgba(0, 190, 255, 0.80);
+  --overlay-orange-95: rgba(0, 190, 255, 0.95);
+
+  --color-blue-300: #a4edff;
+  --color-blue-400: #42faff;
+  --color-blue-500: #0086ff;
+  --color-blue-600: #0062e6;
+  --overlay-blue-06: rgba(0, 134, 255, 0.08);
+  --overlay-blue-08: rgba(0, 134, 255, 0.10);
+  --overlay-blue-10: rgba(0, 134, 255, 0.12);
+  --overlay-blue-12: rgba(0, 134, 255, 0.14);
+  --overlay-blue-15: rgba(0, 134, 255, 0.16);
+  --overlay-blue-20: rgba(98, 164, 255, 0.24);
+  --overlay-blue-30: rgba(98, 164, 255, 0.34);
+
+  --presence-online: #26e8c5;
+  --presence-away: #ffb454;
+  --presence-offline: #6b86a6;
+
+  /* Semantic glass tokens (dark, default) */
+  --bg-primary: #020d21;
+  --bg-secondary: #061630;
+  --bg-tertiary: #102542;
+  --bg-card: rgba(11, 33, 59, 0.72);
+  --bg-container: rgba(6, 22, 48, 0.62);
+  --bg-input: rgba(8, 26, 52, 0.72);
+  --bg: #020d21;
+  --card-bg: rgba(11, 33, 59, 0.72);
+  --border: #31547b;
+  --border-color: rgba(98, 164, 255, 0.24);
+  --border-primary: #415570;
+  --blue-100: #d9f0ff;
+  --blue-200: #a4edff;
+  --blue-300: #42faff;
+  --blue-500: #0086ff;
+  --blue-600: #0062e6;
+  --orange-500: #00c8ff;
+  --orange-600: #0086ff;
+  --text-primary: #f8faff;
+  --text-secondary: #cbe2fc;
+  --text-tertiary: #9bb8d7;
+  --text: #f8faff;
+  --header-bg: #061630;
+  --overlay-subtle: rgba(255, 255, 255, 0.06);
+  --overlay-medium: rgba(255, 255, 255, 0.09);
+  --shadow-orange: rgba(0, 134, 255, 0.32);
+}
+
+[data-theme='light'] {
+  --bg-primary: #eef6ff;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #dceeff;
+  --bg-card: rgba(255, 255, 255, 0.78);
+  --bg-container: rgba(255, 255, 255, 0.72);
+  --bg-input: rgba(233, 244, 255, 0.92);
+  --bg: #f2f8ff;
+  --card-bg: rgba(255, 255, 255, 0.82);
+  --border: #bfd8f2;
+  --border-color: rgba(0, 102, 255, 0.22);
+  --border-primary: #b9d3ee;
+  --blue-100: #07213f;
+  --blue-200: #123c66;
+  --blue-300: #0b6ea8;
+  --blue-500: #0066ff;
+  --blue-600: #0052cc;
+  --orange-500: #009cc9;
+  --orange-600: #0077e6;
+  --text-primary: #07213f;
+  --text-secondary: #31597d;
+  --text-tertiary: #5f82a5;
+  --text: #07213f;
+  --header-bg: rgba(255, 255, 255, 0.86);
+  --shadow-orange: rgba(0, 102, 255, 0.22);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+/* Glass surfaces and controls */
+.card {
+  background: linear-gradient(145deg, rgba(16, 37, 64, 0.84), rgba(8, 24, 47, 0.84));
+  border: 1px solid rgba(98, 164, 255, 0.24);
+  border-radius: 18px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.07), 0 24px 60px rgba(0, 0, 0, 0.38);
+}
+
+.form-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-primary);
+}
+
+.form-input:focus {
+  border-color: var(--glass-cyan);
+  box-shadow: 0 0 0 3px rgba(66, 250, 255, 0.14), 0 0 18px rgba(0, 170, 255, 0.2);
+}
+
+.form-label {
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+.btn-primary {
+  background: linear-gradient(110deg, #0086ff, #0042f7);
+  border-radius: 12px;
+  box-shadow: inset 0 1px rgba(48, 197, 255, 0.9), 0 10px 26px rgba(0, 100, 255, 0.35);
+}
+
+.btn-primary:hover {
+  box-shadow: inset 0 1px rgba(48, 197, 255, 0.9), 0 0 26px rgba(0, 160, 255, 0.5);
+}
+
+.btn-secondary {
+  background: rgba(11, 33, 59, 0.7);
+  border: 1px solid rgba(203, 226, 252, 0.55);
+  border-radius: 12px;
+}
+
+.btn-secondary:hover {
+  border-color: var(--glass-cyan);
+  background: #0c2645;
+}
+
+.text-link {
+  color: var(--glass-cyan);
+}
+
+button.text-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+button.text-link:hover {
+  color: #6edfff;
+  text-decoration: underline;
+}
+
+.auth-panel {
+  background: linear-gradient(160deg, #071b36, #020d21 70%);
+  border-left: 1px solid rgba(98, 164, 255, 0.24);
+}
+
+.auth-panel-header {
+  background: rgba(6, 22, 48, 0.92);
+  border-bottom: 1px solid rgba(98, 164, 255, 0.18);
+}
+
+.auth-panel-close:hover {
+  color: var(--glass-cyan);
+}
+
+/* Reflected glass logo — same floor light as the home page brand lockup */
+.glass-logo,
+.auth-panel-logo {
+  --glass-floor: 87%;
+  --glass-reflection: linear-gradient(
+    90deg,
+    transparent,
+    #003554 26%,
+    #0a83c9 37%,
+    #002370 50%,
+    #0037b8 62%,
+    #001251 76%,
+    transparent
+  );
+}
+
+.glass-logo img,
+.auth-panel-logo img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+  filter: drop-shadow(0 0.8cqw 0.6cqw rgba(0, 0, 0, 0.73))
+    drop-shadow(0 0.4cqw 1.6cqw rgba(0, 122, 255, 0.28));
+}
+
+.glass-logo::before,
+.glass-logo::after,
+.auth-panel-logo::before,
+.auth-panel-logo::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: -3%;
+  width: 48%;
+  height: 36%;
+  top: var(--glass-floor);
+  transform: translateY(-8%);
+  background: var(--glass-reflection);
+}
+
+.glass-logo::before,
+.auth-panel-logo::before {
+  filter: blur(3.2cqw);
+  opacity: 0.78;
+  transform: translateY(-16%) scale(1.16, 0.82);
+}
+
+.glass-logo::after,
+.auth-panel-logo::after {
+  filter: blur(1.1cqw);
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 20%, #000b 42%, #0005 70%, transparent 100%);
+  mask-image: linear-gradient(transparent 0%, #000 20%, #000b 42%, #0005 70%, transparent 100%);
+}
+
+.glass-logo {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  aspect-ratio: 3;
+  container-type: inline-size;
+}
 
 /* Chrome backdrop-filter bug workaround - disable all blurs in Chrome */
 html.is-chrome *,

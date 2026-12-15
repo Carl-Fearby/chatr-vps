@@ -27,8 +27,8 @@
 .bg-blob {
   position: absolute;
   border-radius: 50%;
-  opacity: 0.3;
-  filter: blur(80px);
+  opacity: 0.22;
+  filter: blur(90px);
 }
 
 .bg-blob-1 {
@@ -36,7 +36,7 @@
   left: 10%;
   width: 400px;
   height: 400px;
-  background: linear-gradient(135deg, var(--color-orange-500), var(--color-orange-600));
+  background: linear-gradient(135deg, #21fff0, #0086ff);
   animation: floatBlob1 25s ease-in-out infinite;
 }
 
@@ -45,7 +45,7 @@
   right: 10%;
   width: 350px;
   height: 350px;
-  background: linear-gradient(135deg, var(--color-blue-400), var(--color-blue-500));
+  background: linear-gradient(135deg, #0086ff, #005fe0);
   animation: floatBlob2 30s ease-in-out infinite;
 }
 
@@ -54,6 +54,6 @@
   left: 50%;
   width: 300px;
   height: 300px;
-  background: linear-gradient(135deg, var(--color-purple-500), var(--color-purple-600));
+  background: linear-gradient(135deg, #42faff, #155bff);
   animation: floatBlob3 20s ease-in-out infinite;
 }

@@ -145,12 +145,12 @@ export default function EmojiPicker({ onSelect, onClose, openUpward = true }: Em
   const totalSearchResults = searchGroups.reduce((s, g) => s + g.items.length, 0);
 
   // Theme tokens
-  const bg       = isDark ? '#1e293b' : '#ffffff';
-  const border   = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
-  const text     = isDark ? '#f1f5f9' : '#0f172a';
-  const subtle   = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
-  const activeBg = isDark ? 'rgba(249,115,22,0.2)' : 'rgba(249,115,22,0.12)';
-  const headingColor = isDark ? '#64748b' : '#94a3b8';
+  const bg       = isDark ? '#0b213b' : '#ffffff';
+  const border   = isDark ? 'rgba(98,164,255,0.24)' : 'rgba(0,102,255,0.14)';
+  const text     = isDark ? '#f8faff' : '#07213f';
+  const subtle   = isDark ? 'rgba(66,250,255,0.10)' : 'rgba(0,102,255,0.06)';
+  const activeBg = isDark ? 'rgba(66,250,255,0.16)' : 'rgba(0,134,255,0.12)';
+  const headingColor = isDark ? '#9bb8d7' : '#5f82a5';
 
   const renderEmojiGrid = (items: EmojiItem[], keyPrefix: string) => (
     <div className={styles.emojiRow}>
@@ -176,7 +176,7 @@ export default function EmojiPicker({ onSelect, onClose, openUpward = true }: Em
       style={{
         backgroundColor: bg,
         border: `1px solid ${border}`,
-        boxShadow: isDark ? '0 -8px 32px rgba(0,0,0,0.5)' : '0 -8px 32px rgba(0,0,0,0.15)',
+        boxShadow: isDark ? 'inset 0 1px rgba(255,255,255,0.06), 0 -8px 32px rgba(0,0,0,0.5), 0 0 26px rgba(0,140,255,0.16)' : '0 -8px 32px rgba(0,60,140,0.15)',
         bottom: openUpward ? 'calc(100% + 8px)' : undefined,
         top: openUpward ? undefined : 'calc(100% + 8px)',
       }}
@@ -203,9 +203,9 @@ export default function EmojiPicker({ onSelect, onClose, openUpward = true }: Em
               onClick={() => handleTabClick(cat)}
               className={styles.catBtn}
               style={{
-                color: isActive ? '#f97316' : (isDark ? '#64748b' : '#94a3b8'),
+                color: isActive ? '#42faff' : headingColor,
                 backgroundColor: isActive ? activeBg : 'transparent',
-                borderBottom: isActive ? '2px solid #f97316' : '2px solid transparent',
+                borderBottom: isActive ? '2px solid #42faff' : '2px solid transparent',
               }}
             >
               <i className={meta.icon} aria-hidden="true" />

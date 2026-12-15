@@ -9,6 +9,8 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { authenticateToken } from '../middleware/auth';
 import { getPresence } from '../lib/redis';
+import { getOrCreateConversation } from '../lib/conversation';
+import { deleteWidgetGuestBatch, deleteWidgetGuestData } from '../lib/widgetHousekeeping';
 
 const router = Router();
 
@@ -195,16 +197,8 @@ router.post('/reset-session', authenticateToken as any, async (req: any, res: Re
 // ── Shared: delete a guest user and all their data ────────────────────────────
 export async function deleteGuestUser(guestId: string): Promise<void> {
   try {
-    // Delete messages sent/received by this guest
-    await prisma.message.deleteMany({
-      where: { OR: [{ senderId: guestId }, { recipientId: guestId }] },
-    });
-    // Delete conversations involving this guest
-    await prisma.conversation.deleteMany({
-      where: { OR: [{ participantA: guestId }, { participantB: guestId }] },
-    });
-    // Delete the guest user record
-    await prisma.user.delete({ where: { id: guestId } });
+    // Delete messages, conversations, visitor events, uploads, and then the user.
+    await deleteWidgetGuestData(guestId);
   } catch (err) {
     console.error('❌ deleteGuestUser error:', err);
   }
@@ -259,13 +253,8 @@ export async function cleanupStaleGuests(): Promise<void> {
     });
     if (!toDelete.length) return;
 
-    // Delete their messages first (safety), then users
-    await prisma.message.deleteMany({
-      where: { OR: [{ senderId: { in: toDelete.map(g => g.id) } }, { recipientId: { in: toDelete.map(g => g.id) } }] },
-    });
-    await prisma.user.deleteMany({
-      where: { id: { in: toDelete.map(g => g.id) } },
-    });
+    // Delete their messages, conversations, visitor events, and uploaded files.
+    await deleteWidgetGuestBatch(toDelete.map(g => g.id));
 
     console.log(`🧹 Cleaned up ${toDelete.length} stale guest user(s)`);
   } catch (err) {
@@ -718,6 +707,12 @@ router.post('/upload', authenticateToken as any, widgetUpload.single('file') as 
     const agent = await prisma.user.findFirst({ where: { isSupport: true, emailVerified: true }, select: { id: true } });
     if (!agent) return res.status(503).json({ error: 'Support unavailable' });
 
+    const convo = await getOrCreateConversation(guestId, agent.id);
+    const guestUser = await prisma.user.findUnique({
+      where: { id: guestId },
+      select: { username: true, displayName: true, profileImage: true, isGuest: true, isSupport: true },
+    });
+
     const fileUrl = `/uploads/messages/${req.file.filename}`;
 
     const isImage = req.file.mimetype.startsWith('image/');
@@ -734,12 +729,33 @@ router.post('/upload', authenticateToken as any, widgetUpload.single('file') as 
         fileName: req.file.originalname,
         fileSize: req.file.size,
         fileType: req.file.mimetype,
+        status: 'sent',
       },
-      select: { id: true, senderId: true, recipientId: true, content: true, type: true, fileUrl: true, fileName: true, fileSize: true, fileType: true, createdAt: true },
+      select: { id: true, senderId: true, recipientId: true, content: true, type: true, fileUrl: true, fileName: true, fileSize: true, fileType: true, status: true, createdAt: true },
     });
 
     if (_widgetIo) {
-      _widgetIo.to(`user:${agent.id}`).emit('message:received', message);
+      _widgetIo.to(`user:${agent.id}`).emit('message:received', {
+        id: message.id,
+        senderId: message.senderId,
+        recipientId: message.recipientId,
+        senderUsername: guestUser?.username || '',
+        senderDisplayName: guestUser?.displayName || null,
+        senderProfileImage: guestUser?.profileImage || null,
+        senderIsGuest: guestUser?.isGuest ?? true,
+        senderIsSupport: guestUser?.isSupport ?? false,
+        content: message.content,
+        type: message.type,
+        timestamp: message.createdAt,
+        createdAt: message.createdAt,
+        status: message.status,
+        fileUrl: message.fileUrl,
+        fileName: message.fileName,
+        fileSize: message.fileSize,
+        fileType: message.fileType,
+        conversationId: convo.id,
+        conversationStatus: convo.status,
+      });
     }
 
     return res.json({ message });

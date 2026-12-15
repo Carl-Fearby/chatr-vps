@@ -985,17 +985,17 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                color: 'var(--blue-400)',
+                color: 'var(--blue-300)',
                 borderRadius: '4px',
                 transition: 'all 0.2s'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(59, 130, 246, 0.1)';
-                e.currentTarget.style.color = 'var(--orange-500)';
+                e.currentTarget.style.background = 'rgba(66, 250, 255, 0.1)';
+                e.currentTarget.style.color = 'var(--glass-cyan, #42faff)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = 'none';
-                e.currentTarget.style.color = 'var(--blue-400)';
+                e.currentTarget.style.color = 'var(--blue-300)';
               }}
               title="Open calendar view"
             >
@@ -1031,7 +1031,7 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             height="20"
             viewBox="0 0 20 20"
             fill="none"
-            style={{ color: 'var(--blue-400)' }}
+            style={{ color: 'var(--blue-300)' }}
           >
             <path
               d="M6 2V4M14 2V4M3 8H17M5 4H15C16.1046 4 17 4.89543 17 6V16C17 17.1046 16.1046 18 15 18H5C3.89543 18 3 17.1046 3 16V6C3 4.89543 3.89543 4 5 4Z"
@@ -1119,7 +1119,7 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                   <>
                     {renderWheel('hour' as any)}
                     {/* Colon separator between hour and minute */}
-                    <div style={{ width: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--blue-400)', fontSize: '1.5rem', fontWeight: '600' }}>:</div>
+                    <div style={{ width: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--blue-300)', fontSize: '1.5rem', fontWeight: '600' }}>:</div>
                     {renderWheel('minute' as any)}
                   </>
                 )}

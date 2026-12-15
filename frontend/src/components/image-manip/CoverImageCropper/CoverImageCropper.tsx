@@ -246,7 +246,7 @@ export default function CoverImageCropper({ imageFile, onCropComplete, onCancel,
         style={{
           width: `${containerWidth}px`,
           height: `${containerHeight}px`,
-          backgroundColor: isDark ? '#1e293b' : '#ffffff',
+          backgroundColor: isDark ? 'rgba(11, 33, 59, .96)' : '#ffffff',
         }}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
@@ -293,7 +293,7 @@ export default function CoverImageCropper({ imageFile, onCropComplete, onCancel,
           onChange={handleSliderChange}
           className={styles.zoomSlider}
           style={{
-            background: `linear-gradient(to right, ${isDark ? '#f97316' : '#3b82f6'} 0%, ${isDark ? '#f97316' : '#3b82f6'} ${((scale - minScale) / (3 - minScale)) * 100}%, ${isDark ? '#374151' : '#d1d5db'} ${((scale - minScale) / (3 - minScale)) * 100}%, ${isDark ? '#374151' : '#d1d5db'} 100%)`,
+            background: `linear-gradient(to right, ${isDark ? '#42faff' : '#0086ff'} 0%, ${isDark ? '#42faff' : '#0086ff'} ${((scale - minScale) / (3 - minScale)) * 100}%, ${isDark ? '#102542' : '#d1d5db'} ${((scale - minScale) / (3 - minScale)) * 100}%, ${isDark ? '#102542' : '#d1d5db'} 100%)`,
           }}
         />
       </div>

@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { getApiBase } from '@/lib/api';
 import { useWebSocket } from '@/contexts/WebSocketContext';
+import { resolveAssetUrl } from '@/lib/imageUrl';
+import Lightbox, { type LightboxMediaType } from '@/components/Lightbox/Lightbox';
 import styles from './admin.module.css';
 
 interface WidgetContact {
@@ -32,7 +34,98 @@ interface MessageDetail {
   senderId: string;
   recipientId: string;
   createdAt: string;
+  fileUrl?: string | null;
+  fileName?: string | null;
+  fileSize?: number | null;
+  fileType?: string | null;
+  audioWaveform?: number[] | null;
+  audioDuration?: number | null;
   sender: { displayName: string; isGuest: boolean; isSupport: boolean };
+}
+
+function formatFileSize(bytes?: number | null): string {
+  if (typeof bytes !== 'number' || !Number.isFinite(bytes)) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+interface AttachmentPreview {
+  url: string;
+  name: string;
+  mediaType: LightboxMediaType;
+}
+
+function attachmentMediaType(message: MessageDetail): LightboxMediaType {
+  const { type, fileType, fileUrl, content } = message;
+  const mime = (fileType || '').toLowerCase();
+  if (type === 'image' || mime.startsWith('image/')) return 'image';
+  if (type === 'video' || mime.startsWith('video/')) return 'video';
+  if (type === 'audio' || mime.startsWith('audio/')) return 'audio';
+  if (mime === 'application/pdf' || /\.pdf(?:$|[?#])/i.test(fileUrl || content || '')) return 'pdf';
+  return 'file';
+}
+
+function MessageContent({ message, onOpenAttachment }: { message: MessageDetail; onOpenAttachment: (attachment: AttachmentPreview) => void }) {
+  const { type, content, fileUrl, fileName, fileSize, fileType } = message;
+  const src = resolveAssetUrl(fileUrl || content) || fileUrl || content;
+  const mediaType = attachmentMediaType(message);
+
+  if (type === 'image' && src) {
+    return (
+      <button
+        type="button"
+        className={styles.attachmentLink}
+        onClick={() => onOpenAttachment({ url: src, name: fileName || 'Shared image', mediaType: 'image' })}
+        aria-label={`Open ${fileName || 'shared image'}`}
+      >
+        <img src={src} alt={fileName || 'Shared image'} className={styles.msgImage} loading="lazy" />
+      </button>
+    );
+  }
+
+  if (type === 'video' && src) {
+    return (
+      <button
+        type="button"
+        className={`${styles.attachmentLink} ${styles.videoLink}`}
+        onClick={() => onOpenAttachment({ url: src, name: fileName || 'Video', mediaType: 'video' })}
+        aria-label={`Open ${fileName || 'video'}`}
+      >
+        <video src={src} className={styles.msgVideo} preload="metadata" muted playsInline />
+        <span className={styles.playBadge} aria-hidden="true"><i className="fas fa-play" /></span>
+      </button>
+    );
+  }
+
+  if ((type === 'audio' || (type === 'file' && fileType?.startsWith('audio/'))) && src) {
+    return (
+      <button
+        type="button"
+        className={styles.msgFile}
+        onClick={() => onOpenAttachment({ url: src, name: fileName || 'Audio message', mediaType: 'audio' })}
+      >
+        <i className="fas fa-headphones" aria-hidden="true" />
+        <span className={styles.msgFileName}>{fileName || 'Audio message'}</span>
+      </button>
+    );
+  }
+
+  if (type === 'file' && src) {
+    return (
+      <button
+        type="button"
+        className={styles.msgFile}
+        onClick={() => onOpenAttachment({ url: src, name: fileName || 'Attachment', mediaType })}
+      >
+        <i className="fas fa-paperclip" aria-hidden="true" />
+        <span className={styles.msgFileName}>{fileName || 'Attachment'}</span>
+        {formatFileSize(fileSize) && <small className={styles.msgFileSize}>{formatFileSize(fileSize)}</small>}
+      </button>
+    );
+  }
+
+  return <>{content}</>;
 }
 
 interface VisitorEventDetail {
@@ -93,11 +186,13 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedGuest, setSelectedGuest] = useState<string | null>(null);
   const [messages, setMessages] = useState<MessageDetail[]>([]);
+  const [lightbox, setLightbox] = useState<AttachmentPreview | null>(null);
   const [visitorEvents, setVisitorEvents] = useState<VisitorEventDetail[]>([]);
   const [metrics, setMetrics] = useState<{ visitors: number; activeVisitors: number; chatsStarted: number; chatConversionRate: number; pageViews: number; messagesSent: number } | null>(null);
   const [guestInfo, setGuestInfo] = useState<{ displayName: string; contactEmail: string | null; widgetContext?: Record<string, any> | null } | null>(null);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [replyText, setReplyText] = useState('');
+  const [replyFile, setReplyFile] = useState<File | null>(null);
   const [sending, setSending] = useState(false);
   const [requestingDetails, setRequestingDetails] = useState(false);
   const [cannedRepliesOpen, setCannedRepliesOpen] = useState(false);
@@ -108,6 +203,7 @@ export default function AdminPage() {
   const contactsLoadedRef = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const cannedRepliesRef = useRef<HTMLDivElement>(null);
+  const replyFileInputRef = useRef<HTMLInputElement>(null);
   const { socket } = useWebSocket();
   const selectedContact = contacts.find((contact) => contact.id === selectedGuest) || null;
 
@@ -214,6 +310,10 @@ export default function AdminPage() {
         senderId: data.senderId,
         recipientId: data.recipientId,
         createdAt: data.timestamp || data.createdAt || new Date().toISOString(),
+        fileUrl: data.fileUrl || null,
+        fileName: data.fileName || null,
+        fileSize: data.fileSize ?? null,
+        fileType: data.fileType || data.mimeType || null,
         sender: {
           displayName: data.senderDisplayName || data.senderUsername || (data.senderId === selectedGuest ? 'Visitor' : 'Support'),
           isGuest: data.senderIsGuest ?? data.senderId === selectedGuest,
@@ -313,20 +413,41 @@ export default function AdminPage() {
     }
   };
 
+  const clearReplyFile = () => {
+    setReplyFile(null);
+    if (replyFileInputRef.current) replyFileInputRef.current.value = '';
+  };
+
   const sendReply = async () => {
-    if (!token || !selectedGuest || !replyText.trim() || sending) return;
+    if (!token || !selectedGuest || sending) return;
+    const content = replyText.trim();
+    if (!content && !replyFile) return;
     setSending(true);
     try {
-      const res = await fetch(`${getApiBase()}/api/admin/widget-contacts/${selectedGuest}/reply`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: replyText.trim() }),
-      });
+      const url = `${getApiBase()}/api/admin/widget-contacts/${selectedGuest}/reply`;
+      let res: Response;
+      if (replyFile) {
+        const formData = new FormData();
+        formData.append('file', replyFile);
+        if (content) formData.append('content', content);
+        res = await fetch(url, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData,
+        });
+      } else {
+        res = await fetch(url, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content }),
+        });
+      }
       if (res.ok) {
         const data = await res.json();
         setMessages((prev) => [...prev, data.message]);
         setContacts((previous) => previous.map((contact) => contact.id === selectedGuest ? { ...contact, conversationStatus: 'waiting' } : contact));
         setReplyText('');
+        clearReplyFile();
         setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
       }
     } catch { /* ignore */ } finally {
@@ -533,7 +654,7 @@ export default function AdminPage() {
             <>
               <div className={styles.detailHeader}><div><h2>Live chat</h2><div className={styles.detailSub}>{guestInfo?.displayName || selectedContact?.name || 'Visitor'} · {selectedContact?.online ? 'Online' : 'Offline'}</div></div></div>
               <div className={styles.messageList}>
-                {messages.length === 0 ? <div className={styles.empty}>No messages yet — send the first message.</div> : messages.map((m) => <div key={m.id} className={`${styles.msg} ${m.type === 'system' ? styles.msgSystem : m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}><div className={styles.msgSender}>{m.sender.displayName}</div><div className={styles.msgContent}>{m.type === 'text' ? m.content : m.type === 'system' ? m.content : `[${m.type}] ${m.content || ''}`}</div><div className={styles.msgTime}>{formatDate(m.createdAt)}</div></div>)}
+                {messages.length === 0 ? <div className={styles.empty}>No messages yet — send the first message.</div> : messages.map((m) => <div key={m.id} className={`${styles.msg} ${m.type === 'system' ? styles.msgSystem : m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}><div className={styles.msgSender}>{m.sender.displayName}</div><div className={styles.msgContent}><MessageContent message={m} onOpenAttachment={setLightbox} /></div><div className={styles.msgTime}>{formatDate(m.createdAt)}</div></div>)}
                 <div ref={messagesEndRef} />
               </div>
               {((selectedContact ? selectedContact.conversationStatus === 'resolved' : guestInfo?.widgetContext?.conversationStatus === 'resolved')) && <div className={styles.endedNotice}><i className="fas fa-check-circle" /> Visitor ended this chat</div>}
@@ -550,11 +671,43 @@ export default function AdminPage() {
                   </div>}
                 </div>
               </div>
-              <div className={styles.replyBar}><input type="text" className={styles.replyInput} placeholder="Type a reply…" value={replyText} onChange={(e) => setReplyText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); } }} disabled={sending} /><button className={styles.replyBtn} onClick={sendReply} disabled={sending || !replyText.trim()} title="Send a live reply"><i className="fas fa-paper-plane" /></button></div>
+              <div className={styles.replyArea}>
+                {replyFile && (
+                  <div className={styles.replyFilePreview}>
+                    <i className="fas fa-paperclip" aria-hidden="true" />
+                    <span className={styles.replyFileName}>{replyFile.name}</span>
+                    <span className={styles.replyFileSize}>{formatFileSize(replyFile.size)}</span>
+                    <button type="button" className={styles.replyFileRemove} onClick={clearReplyFile} disabled={sending} aria-label="Remove attachment">×</button>
+                  </div>
+                )}
+                <div className={styles.replyBar}>
+                  <input
+                    ref={replyFileInputRef}
+                    type="file"
+                    className={styles.replyFileInput}
+                    accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
+                    onChange={(e) => setReplyFile(e.target.files?.[0] || null)}
+                    disabled={sending}
+                    aria-label="Attach file to reply"
+                  />
+                  <button type="button" className={styles.replyAttachBtn} onClick={() => replyFileInputRef.current?.click()} disabled={sending} title="Attach file" aria-label="Attach file"><i className="fas fa-paperclip" /></button>
+                  <input type="text" className={styles.replyInput} placeholder={replyFile ? 'Add a caption (optional)…' : 'Type a reply…'} value={replyText} onChange={(e) => setReplyText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); } }} disabled={sending} />
+                  <button className={styles.replyBtn} onClick={sendReply} disabled={sending || (!replyText.trim() && !replyFile)} title="Send a live reply"><i className="fas fa-paper-plane" /></button>
+                </div>
+              </div>
             </>
           )}
         </section>
       </div>
+      {lightbox && (
+        <Lightbox
+          isOpen
+          imageUrl={lightbox.url}
+          imageName={lightbox.name}
+          mediaType={lightbox.mediaType}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </div>
   );
 }

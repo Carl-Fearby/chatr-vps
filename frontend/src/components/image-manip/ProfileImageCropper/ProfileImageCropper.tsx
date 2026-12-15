@@ -314,7 +314,7 @@ export default function ProfileImageCropper({ imageFile, onCropComplete, onCance
           onChange={handleSliderChange}
           className={styles.zoomSlider}
           style={{
-            background: `linear-gradient(to right, ${isDark ? '#f97316' : '#3b82f6'} 0%, ${isDark ? '#f97316' : '#3b82f6'} ${((scale - minScale) / (3 - minScale)) * 100}%, ${isDark ? '#374151' : '#d1d5db'} ${((scale - minScale) / (3 - minScale)) * 100}%, ${isDark ? '#374151' : '#d1d5db'} 100%)`,
+            background: `linear-gradient(to right, ${isDark ? '#42faff' : '#0086ff'} 0%, ${isDark ? '#42faff' : '#0086ff'} ${((scale - minScale) / (3 - minScale)) * 100}%, ${isDark ? '#102542' : '#d1d5db'} ${((scale - minScale) / (3 - minScale)) * 100}%, ${isDark ? '#102542' : '#d1d5db'} 100%)`,
           }}
         />
       </div>

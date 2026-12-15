@@ -175,9 +175,9 @@ export default function MessageInput({
   }, [message]);
 
   const canSend = effectivelyOnline && !disabled;
-  const inputBg = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
-  const inputBorder = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)';
-  const sendBg = canSend ? '#f97316' : '#64748b';
+  const inputBg = isDark ? 'rgba(8,26,52,0.72)' : 'rgba(233,244,255,0.92)';
+  const inputBorder = isDark ? 'rgba(98,164,255,0.24)' : 'rgba(0,102,255,0.22)';
+  const sendBg = canSend ? 'linear-gradient(110deg, #0086ff, #0042f7)' : 'rgba(107,134,166,0.35)';
 
   return (
     <div style={{ flexShrink: 0, width: '100%' }}>
@@ -187,13 +187,13 @@ export default function MessageInput({
         <div style={{
           display: 'flex', alignItems: 'center', gap: '10px',
           padding: '8px 16px',
-          backgroundColor: isDark ? 'rgba(59,130,246,0.12)' : 'rgba(59,130,246,0.08)',
-          borderTop: `1px solid ${isDark ? 'rgba(59,130,246,0.3)' : 'rgba(59,130,246,0.2)'}`,
-          borderLeft: '3px solid #3b82f6',
+          backgroundColor: isDark ? 'rgba(66,250,255,0.08)' : 'rgba(0,102,255,0.06)',
+          borderTop: `1px solid ${isDark ? 'rgba(66,250,255,0.22)' : 'rgba(0,102,255,0.18)'}`,
+          borderLeft: '3px solid #42faff',
         }}>
-          <i className="fas fa-reply" style={{ color: '#3b82f6', fontSize: '13px', flexShrink: 0 }} />
+          <i className="fas fa-reply" style={{ color: '#42faff', fontSize: '13px', flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#3b82f6', marginBottom: '2px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#42faff', marginBottom: '2px' }}>
               {(() => {
                 const name = replyingTo.senderDisplayName || (replyingTo.senderUsername || '').replace(/^@/, '');
                 if (!name || name === 'You') return 'Replying to yourself';
@@ -202,7 +202,7 @@ export default function MessageInput({
             </div>
             <div style={{
               fontSize: '12px',
-              color: isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.55)',
+              color: isDark ? 'rgba(203,226,252,0.85)' : 'rgba(49,89,125,0.9)',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>
               {replyingTo.content}
@@ -210,7 +210,7 @@ export default function MessageInput({
           </div>
           <button onClick={onCancelReply} title="Cancel reply" style={{
             background: 'none', border: 'none', cursor: 'pointer', padding: '4px',
-            color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)',
+            color: isDark ? 'rgba(155,184,215,0.9)' : 'rgba(95,130,165,0.9)',
             fontSize: '14px', flexShrink: 0,
           }}>
             <i className="fas fa-times" />
@@ -223,18 +223,18 @@ export default function MessageInput({
         <div style={{
           display: 'flex', alignItems: 'center', gap: '10px',
           padding: '8px 16px',
-          backgroundColor: isDark ? 'rgba(249,115,22,0.12)' : 'rgba(249,115,22,0.08)',
-          borderTop: `1px solid ${isDark ? 'rgba(249,115,22,0.3)' : 'rgba(249,115,22,0.2)'}`,
-          borderLeft: '3px solid #f97316',
+          backgroundColor: isDark ? 'rgba(0,200,255,0.10)' : 'rgba(0,102,255,0.06)',
+          borderTop: `1px solid ${isDark ? 'rgba(0,200,255,0.28)' : 'rgba(0,102,255,0.2)'}`,
+          borderLeft: '3px solid #42faff',
         }}>
-          <i className="fas fa-pen" style={{ color: '#f97316', fontSize: '13px', flexShrink: 0 }} />
+          <i className="fas fa-pen" style={{ color: '#00c8ff', fontSize: '13px', flexShrink: 0 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#f97316', marginBottom: '2px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#00c8ff', marginBottom: '2px' }}>
               Editing message
             </div>
             <div style={{
               fontSize: '12px',
-              color: isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.55)',
+              color: isDark ? 'rgba(203,226,252,0.85)' : 'rgba(49,89,125,0.9)',
               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>
               {editingMessage.content}
@@ -242,7 +242,7 @@ export default function MessageInput({
           </div>
           <button onClick={onCancelEdit} title="Cancel edit" style={{
             background: 'none', border: 'none', cursor: 'pointer', padding: '4px',
-            color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)',
+            color: isDark ? 'rgba(155,184,215,0.9)' : 'rgba(95,130,165,0.9)',
             fontSize: '14px', flexShrink: 0,
           }}>
             <i className="fas fa-times" />
@@ -254,8 +254,8 @@ export default function MessageInput({
       {selectedFiles.length > 0 && (
         <div data-testid="file-preview-strip" style={{
           padding: '10px 16px',
-          backgroundColor: isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.05)',
-          borderTop: '1px solid #3b82f6',
+          backgroundColor: isDark ? 'rgba(0,134,255,0.08)' : 'rgba(0,102,255,0.05)',
+          borderTop: '1px solid rgba(66,250,255,0.25)',
         }}>
           <div style={{
             display: 'flex', gap: '8px',
@@ -274,14 +274,14 @@ export default function MessageInput({
                 {isImageLoading ? (
                   <div style={{
                     width: '72px', height: '72px', borderRadius: '8px',
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+                    backgroundColor: isDark ? 'rgba(98,164,255,0.10)' : 'rgba(0,102,255,0.06)',
                     display: 'flex', flexDirection: 'column', alignItems: 'center',
                     justifyContent: 'center', gap: '4px',
-                    border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)'}`,
+                    border: `1px solid ${isDark ? 'rgba(98,164,255,0.24)' : 'rgba(0,102,255,0.2)'}`,
                     animation: 'pulse 1.5s ease-in-out infinite',
                   }}>
-                    <i className="fas fa-image" style={{ fontSize: '18px', color: '#3b82f6', opacity: 0.6 }} />
-                    <i className="fas fa-spinner fa-spin" style={{ fontSize: '10px', color: '#3b82f6', opacity: 0.6 }} />
+                    <i className="fas fa-image" style={{ fontSize: '18px', color: '#42faff', opacity: 0.6 }} />
+                    <i className="fas fa-spinner fa-spin" style={{ fontSize: '10px', color: '#42faff', opacity: 0.6 }} />
                   </div>
                 ) : filePreviews[idx] ? (
                   file.type.startsWith('video/') ? (
@@ -295,34 +295,34 @@ export default function MessageInput({
                 ) : (
                   <div style={{
                     width: '72px', height: '72px', borderRadius: '8px',
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)',
+                    backgroundColor: isDark ? 'rgba(98,164,255,0.10)' : 'rgba(0,102,255,0.06)',
                     display: 'flex', flexDirection: 'column', alignItems: 'center',
                     justifyContent: 'center', gap: '4px',
-                    border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)'}`,
+                    border: `1px solid ${isDark ? 'rgba(98,164,255,0.24)' : 'rgba(0,102,255,0.2)'}`,
                   }}>
                     {(() => {
                       const t = file.type;
                       const n = file.name.toLowerCase();
                       if (t.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac|flac|weba|webm)$/.test(n))
-                        return <><i className="fad fa-waveform-lines" style={{ fontSize: '22px', color: '#a855f7' }} /><span style={{ fontSize: '9px', color: '#a855f7', fontWeight: 700, letterSpacing: '0.05em' }}>AUDIO</span></>;
+                        return <><i className="fad fa-waveform-lines" style={{ fontSize: '22px', color: '#6edfff' }} /><span style={{ fontSize: '9px', color: '#6edfff', fontWeight: 700, letterSpacing: '0.05em' }}>AUDIO</span></>;
                       if (t === 'application/pdf' || n.endsWith('.pdf'))
                         return <><i className="fas fa-file-pdf" style={{ fontSize: '22px', color: '#ef4444' }} /><span style={{ fontSize: '9px', color: '#ef4444', fontWeight: 700 }}>PDF</span></>;
                       if (t.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm)$/.test(n))
                         return <><i className="fas fa-file-video" style={{ fontSize: '22px', color: '#f59e0b' }} /><span style={{ fontSize: '9px', color: '#f59e0b', fontWeight: 700 }}>VIDEO</span></>;
                       if (t.includes('zip') || t.includes('archive') || /\.(zip|rar|7z|tar|gz)$/.test(n))
-                        return <><i className="fas fa-file-archive" style={{ fontSize: '22px', color: '#f97316' }} /><span style={{ fontSize: '9px', color: '#f97316', fontWeight: 700 }}>ZIP</span></>;
+                        return <><i className="fas fa-file-archive" style={{ fontSize: '22px', color: '#00c8ff' }} /><span style={{ fontSize: '9px', color: '#00c8ff', fontWeight: 700 }}>ZIP</span></>;
                       if (t.includes('word') || /\.(doc|docx)$/.test(n))
-                        return <><i className="fas fa-file-word" style={{ fontSize: '22px', color: '#3b82f6' }} /><span style={{ fontSize: '9px', color: '#3b82f6', fontWeight: 700 }}>DOC</span></>;
+                        return <><i className="fas fa-file-word" style={{ fontSize: '22px', color: '#42faff' }} /><span style={{ fontSize: '9px', color: '#42faff', fontWeight: 700 }}>DOC</span></>;
                       if (t.includes('text') || n.endsWith('.txt'))
-                        return <><i className="fas fa-file-alt" style={{ fontSize: '22px', color: '#94a3b8' }} /><span style={{ fontSize: '9px', color: '#94a3b8', fontWeight: 700 }}>TXT</span></>;
-                      return <><i className="fas fa-file" style={{ fontSize: '22px', color: '#3b82f6' }} /></>;
+                        return <><i className="fas fa-file-alt" style={{ fontSize: '22px', color: '#9bb8d7' }} /><span style={{ fontSize: '9px', color: '#9bb8d7', fontWeight: 700 }}>TXT</span></>;
+                      return <><i className="fas fa-file" style={{ fontSize: '22px', color: '#42faff' }} /></>;
                     })()}
                   </div>
                 )}
                 <div style={{
                   fontSize: '10px', marginTop: '3px',
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                  color: isDark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)',
+                  color: isDark ? '#cbe2fc' : '#31597d',
                   maxWidth: '72px',
                 }} title={file.name}>
                   {file.name}
@@ -334,7 +334,7 @@ export default function MessageInput({
                     position: 'absolute', top: '-8px', right: '-8px',
                     width: '22px', height: '22px', borderRadius: '50%',
                     backgroundColor: '#ef4444', color: '#fff', border: '2px solid',
-                    borderColor: isDark ? 'rgb(30,41,59)' : 'rgb(248,250,252)',
+                    borderColor: isDark ? 'rgb(2,13,33)' : '#ffffff',
                     cursor: 'pointer', fontSize: '10px',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     zIndex: 10, lineHeight: 1,
@@ -354,7 +354,7 @@ export default function MessageInput({
             <div style={{ display: 'flex', gap: '6px' }}>
               <button onClick={sendFiles} disabled={uploadingFile || !canSend} style={{
                 padding: '6px 14px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                backgroundColor: canSend ? '#22c55e' : '#64748b', color: '#fff',
+                backgroundColor: canSend ? 'linear-gradient(110deg, #0086ff, #0042f7)' : 'rgba(107,134,166,0.35)', color: '#fff',
                 fontSize: '12px', fontWeight: '600',
               }}>
                 {uploadingFile
@@ -377,13 +377,13 @@ export default function MessageInput({
       {(linkPreview || linkPreviewLoading) && (
         <div style={{
           padding: '8px 16px',
-          backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-          borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'}`,
+          backgroundColor: isDark ? 'rgba(11,33,59,0.6)' : 'rgba(255,255,255,0.7)',
+          borderTop: `1px solid ${isDark ? 'rgba(98,164,255,0.18)' : 'rgba(0,102,255,0.14)'}`,
         }}>
           {linkPreviewLoading && !linkPreview ? (
             <div style={{
               display: 'flex', alignItems: 'center', gap: '8px',
-              fontSize: '12px', color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)',
+              fontSize: '12px', color: isDark ? '#9bb8d7' : '#5f82a5',
             }}>
               <i className="fas fa-spinner fa-spin" style={{ fontSize: '11px' }} />
               Loading preview...
@@ -400,14 +400,14 @@ export default function MessageInput({
         display: 'flex',
         alignItems: 'center',
         padding: '0 12px',
-        backgroundColor: isDark ? '#1e293b' : '#ffffff',
-        borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'}`,
+        backgroundColor: isDark ? '#061630' : 'rgba(255,255,255,0.88)',
+        borderTop: `1px solid ${isDark ? 'rgba(98,164,255,0.18)' : 'rgba(0,102,255,0.14)'}`,
       }}>
         {(!recipientId && !groupId) ? (
           <div style={{
             textAlign: 'center', padding: '10px', borderRadius: '8px', fontSize: '13px',
-            backgroundColor: isDark ? 'rgba(251,191,36,0.1)' : 'rgba(251,191,36,0.08)',
-            color: isDark ? '#fbbf24' : '#d97706', width: '100%',
+            backgroundColor: isDark ? 'rgba(0,134,255,0.10)' : 'rgba(0,102,255,0.08)',
+            color: isDark ? '#42faff' : '#0b6ea8', width: '100%',
           }}>
             <i className="fas fa-arrow-left" style={{ marginRight: '6px' }} />
             Select a conversation to start messaging
@@ -441,7 +441,7 @@ export default function MessageInput({
                 flexShrink: 0, width: '38px', height: '38px', borderRadius: '50%', border: 'none',
                 cursor: canSend ? 'pointer' : 'not-allowed',
                 backgroundColor: inputBg,
-                color: isDark ? '#94a3b8' : '#64748b',
+                color: isDark ? '#9bb8d7' : '#5f82a5',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px',
                 transition: 'background-color 0.15s',
               }}
@@ -478,6 +478,14 @@ export default function MessageInput({
                   onCancelEdit?.();
                 }
               }}
+              onFocus={(e) => {
+                if (!editingMessage) e.currentTarget.style.borderColor = '#42faff';
+                e.currentTarget.style.boxShadow = '0 0 0 3px rgba(66,250,255,0.12)';
+              }}
+              onBlur={(e) => {
+                if (!editingMessage) e.currentTarget.style.borderColor = inputBorder;
+                e.currentTarget.style.boxShadow = 'none';
+              }}
               placeholder={
                 disabled ? "You can't reply to this conversation"
                 : editingMessage ? 'Edit your message…'
@@ -489,10 +497,10 @@ export default function MessageInput({
               style={{
                 flex: 1, padding: '9px 14px', borderRadius: '20px', fontSize: '14px',
                 backgroundColor: editingMessage
-                  ? (isDark ? 'rgba(249,115,22,0.12)' : 'rgba(249,115,22,0.08)')
+                  ? (isDark ? 'rgba(0,200,255,0.10)' : 'rgba(0,102,255,0.06)')
                   : inputBg,
-                border: `1px solid ${editingMessage ? '#f97316' : inputBorder}`,
-                color: isDark ? '#f1f5f9' : '#0f172a',
+                border: `1px solid ${editingMessage ? '#42faff' : inputBorder}`,
+                color: isDark ? '#f8faff' : '#07213f',
                 outline: 'none',
                 opacity: canSend ? 1 : 0.5,
                 transition: 'border-color 0.15s, background-color 0.15s',
@@ -513,9 +521,9 @@ export default function MessageInput({
                   width: '38px', height: '38px', borderRadius: '50%', border: 'none',
                   cursor: 'pointer',
                   backgroundColor: emojiOpen
-                    ? (isDark ? 'rgba(249,115,22,0.2)' : 'rgba(249,115,22,0.12)')
+                    ? (isDark ? 'rgba(66,250,255,0.16)' : 'rgba(0,102,255,0.10)')
                     : inputBg,
-                  color: emojiOpen ? '#f97316' : (isDark ? '#94a3b8' : '#64748b'),
+                  color: emojiOpen ? '#42faff' : (isDark ? '#9bb8d7' : '#5f82a5'),
                   display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px',
                   transition: 'background-color 0.15s, color 0.15s',
                 }}
@@ -542,9 +550,10 @@ export default function MessageInput({
                 flexShrink: 0, width: '38px', height: '38px', borderRadius: '50%', border: 'none',
                 cursor: canSend && message.trim() ? 'pointer' : 'not-allowed',
                 backgroundColor: canSend && message.trim()
-                  ? (editingMessage ? '#f97316' : sendBg)
-                  : (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'),
-                color: canSend && message.trim() ? '#fff' : (isDark ? '#64748b' : '#94a3b8'),
+                  ? (editingMessage ? 'linear-gradient(110deg, #00c8ff, #0086ff)' : sendBg)
+                  : (isDark ? 'rgba(98,164,255,0.14)' : 'rgba(0,102,255,0.10)'),
+                color: canSend && message.trim() ? '#fff' : (isDark ? '#6b86a6' : '#8aa6c6'),
+                boxShadow: canSend && message.trim() ? '0 0 18px rgba(0,140,255,0.45)' : 'none',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px',
                 transition: 'background-color 0.15s',
               }}

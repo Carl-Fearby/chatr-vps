@@ -108,7 +108,7 @@
 
 .button {
   padding: 12px 30px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: none;
   cursor: pointer;
   font-size: 16px;
@@ -120,8 +120,9 @@
 }
 
 .cancelButton.dark {
-  background-color: var(--color-grey-800);
-  color: var(--color-white);
+  background-color: rgba(11, 33, 59, .85);
+  border: 1px solid rgba(98, 164, 255, .3);
+  color: var(--text-primary);
 }
 
 .cancelButton.light {
@@ -135,11 +136,12 @@
 }
 
 .uploadButton.dark {
-  background-color: var(--color-orange-500);
+  background: linear-gradient(110deg, #0086ff, #0042f7);
+  box-shadow: inset 0 1px rgba(48, 197, 255, .85), 0 6px 18px rgba(0, 100, 255, .35);
 }
 
 .uploadButton.light {
-  background-color: var(--color-blue-500);
+  background: linear-gradient(110deg, #0086ff, #0042f7);
 }
 
 .uploadButton:disabled {

@@ -74,11 +74,12 @@ echo ""
 # Apply any pending database migrations and regenerate client
 (cd "$SCRIPT_DIR/backend" && npx prisma migrate deploy --skip-generate 2>/dev/null && npx prisma generate 2>/dev/null) || true
 
-# Start servers
-(cd "$SCRIPT_DIR/backend" && npm run dev) &
+# Start servers. Set the ports explicitly: the frontend proxy expects the
+# backend on 3001, and an inherited PORT value must not move either server.
+(cd "$SCRIPT_DIR/backend" && PORT=3001 npm run dev) &
 BACKEND_PID=$!
 
-(cd "$SCRIPT_DIR/frontend" && npm run dev) &
+(cd "$SCRIPT_DIR/frontend" && PORT=3000 npm run dev) &
 FRONTEND_PID=$!
 
 (cd "$SCRIPT_DIR/backend" && BROWSER=none npx prisma studio --browser none) &

@@ -17,10 +17,12 @@
 }
 
 .calendar-container {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(145deg, rgba(16, 37, 64, .9), rgba(8, 24, 47, .92));
+  border: 1px solid rgba(98, 164, 255, .24);
+  border-radius: 16px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .07), 0 16px 48px rgba(0, 0, 0, .42), 0 0 30px rgba(0, 150, 255, .1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   padding: 1rem;
   width: 100%;
   max-width: 400px;
@@ -51,7 +53,7 @@
 }
 
 .calendar-nav-btn:hover {
-  background: rgba(59, 130, 246, 0.1);
+  background: rgba(66, 250, 255, 0.1);
 }
 
 .calendar-month-year {
@@ -76,7 +78,7 @@
   text-align: center;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--blue-400);
+  color: var(--blue-300);
   padding: 0.5rem 0;
 }
 
@@ -99,7 +101,7 @@
 }
 
 .calendar-day:hover {
-  background: rgba(59, 130, 246, 0.1);
+  background: rgba(66, 250, 255, 0.1);
 }
 
 .calendar-day.other-month {
@@ -183,18 +185,18 @@
 
 .time-picker-select:focus {
   outline: none;
-  border-color: var(--orange-500);
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+  border-color: var(--glass-cyan, #42faff);
+  box-shadow: 0 0 0 3px rgba(66, 250, 255, 0.14);
 }
 
 .time-picker-select:hover {
-  border-color: var(--blue-400);
+  border-color: var(--blue-300);
 }
 
 .time-separator {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--blue-400);
+  color: var(--blue-300);
   margin-top: 1rem;
 }
 
@@ -224,29 +226,31 @@
 }
 
 .calendar-btn-secondary:hover {
-  background: rgba(59, 130, 246, 0.1);
-  border-color: var(--blue-400);
+  background: rgba(66, 250, 255, 0.1);
+  border-color: var(--blue-300);
 }
 
 .calendar-btn-today {
   background: transparent;
-  color: var(--blue-400);
-  border: 1px solid var(--blue-400);
+  color: var(--blue-300);
+  border: 1px solid var(--blue-300);
 }
 
 .calendar-btn-today:hover {
-  background: rgba(59, 130, 246, 0.1);
+  background: rgba(66, 250, 255, 0.1);
   border-color: var(--blue-500);
   color: var(--blue-500);
 }
 
 .calendar-btn-primary {
-  background: var(--orange-500);
+  background: linear-gradient(110deg, #0086ff, #0042f7);
   color: white;
+  border-radius: 10px;
+  box-shadow: inset 0 1px rgba(48, 197, 255, .85);
 }
 
 .calendar-btn-primary:hover {
-  background: var(--orange-600);
+  box-shadow: inset 0 1px rgba(48, 197, 255, .85), 0 0 18px rgba(0, 150, 255, .4);
 }
 
 /* Light Mode Adjustments */
@@ -261,16 +265,16 @@
 }
 
 [data-theme="light"] .calendar-nav-btn:hover {
-  background: rgba(59, 130, 246, 0.05);
+  background: rgba(66, 250, 255, 0.05);
 }
 
 [data-theme="light"] .calendar-day:hover {
-  background: rgba(59, 130, 246, 0.05);
+  background: rgba(66, 250, 255, 0.05);
 }
 
 [data-theme="light"] .time-picker-select {
   background: rgba(237, 237, 237, 0.9);
-  border-color: rgba(59, 130, 246, 0.3);
+  border-color: rgba(66, 250, 255, 0.3);
 }
 
 [data-theme="light"] .time-picker-select:hover {
@@ -290,8 +294,8 @@
 }
 
 [data-theme="light"] .calendar-btn-secondary:hover {
-  background: rgba(59, 130, 246, 0.05);
-  border-color: var(--blue-400);
+  background: rgba(66, 250, 255, 0.05);
+  border-color: var(--blue-300);
 }
 
 [data-theme="light"] .calendar-btn-today {
@@ -300,7 +304,7 @@
 }
 
 [data-theme="light"] .calendar-btn-today:hover {
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(66, 250, 255, 0.08);
   border-color: var(--blue-600);
   color: var(--blue-600);
 }

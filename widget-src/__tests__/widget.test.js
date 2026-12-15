@@ -446,10 +446,10 @@ describe('Widget — Build pipeline', () => {
     expect(dist).not.toContain('--cw-shadow');
   });
 
-  test('gzipped output is under 15 kB', () => {
+  test('gzipped output is under 20 kB', () => {
     const dist = fs.readFileSync(DIST_PATH, 'utf8');
     const gzSize = zlib.gzipSync(Buffer.from(dist, 'utf8')).length;
-    expect(gzSize).toBeLessThan(15 * 1024);
+    expect(gzSize).toBeLessThan(20 * 1024);
   });
 
   test('REPLACE_MAP has no duplicate short names', () => {

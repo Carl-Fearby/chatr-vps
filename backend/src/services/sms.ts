@@ -59,7 +59,8 @@ export async function sendSMS(phoneNumber: string, message: string): Promise<voi
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `JWT ${smsWorksJwt}`,  // SMS Works requires "JWT " prefix
+        // Keep the existing SMS Works authentication format used by the working token.
+        'Authorization': `JWT ${smsWorksJwt}`,
       },
       body: JSON.stringify(requestBody),
     });

@@ -78,15 +78,16 @@
 }
 
 .sectionBody {
-  background-color: var(--bg-card);
+  background: linear-gradient(145deg, rgba(16, 37, 64, 0.78), rgba(8, 24, 47, 0.78));
   border: 1px solid var(--border-color);
   border-radius: 14px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
   overflow: hidden;
 }
 
 [data-theme='light'] .sectionBody {
-  background-color: #ffffff;
-  border-color: rgba(0, 0, 0, 0.08);
+  background-color: rgba(255, 255, 255, 0.86);
+  border-color: rgba(0, 102, 255, 0.16);
 }
 
 /* ── Field row — fixed height, no layout shift ── */
@@ -160,20 +161,20 @@
   box-sizing: border-box;
   padding: 0 10px;
   border-radius: 8px;
-  border: 1px solid #22c55e;
-  background: var(--bg-card);
+  border: 1px solid rgba(98, 164, 255, 0.3);
+  background: rgba(8, 26, 52, 0.72);
   color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   font-family: inherit;
   outline: none;
   min-width: 0;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .fieldInput:focus {
-  border-color: #22c55e;
-  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+  border-color: var(--glass-cyan);
+  box-shadow: 0 0 0 2px rgba(66, 250, 255, 0.16), 0 0 14px rgba(0, 170, 255, 0.18);
 }
 
 .fieldInput::placeholder {
@@ -198,20 +199,20 @@
   -webkit-appearance: none;
   padding: 0 28px 0 10px;
   border-radius: 8px;
-  border: 1px solid #22c55e;
-  background: var(--bg-card);
+  border: 1px solid rgba(98, 164, 255, 0.3);
+  background: rgba(8, 26, 52, 0.72);
   color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   font-family: inherit;
   outline: none;
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .fieldSelect:focus {
-  border-color: #22c55e;
-  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+  border-color: var(--glass-cyan);
+  box-shadow: 0 0 0 2px rgba(66, 250, 255, 0.16), 0 0 14px rgba(0, 170, 255, 0.18);
 }
 
 .selectChevron {

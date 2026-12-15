@@ -6,6 +6,9 @@
   padding: 2rem 1rem;
   position: relative;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 78% 0%, rgba(10, 42, 85, .82), transparent 62%),
+    radial-gradient(ellipse 55% 55% at 8% 100%, rgba(0, 80, 170, .28), transparent 62%);
 }
 
 .hero-content {

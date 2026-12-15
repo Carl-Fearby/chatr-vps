@@ -10,13 +10,13 @@
 }
 
 .introText {
-  color: var(--blue-300);
+  color: var(--text-secondary);
   font-size: 0.875rem;
   margin-bottom: 0.5rem;
 }
 
 .introEmail {
-  color: var(--orange-500);
+  color: var(--blue-300);
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 0;
@@ -37,25 +37,25 @@
   text-align: center;
   padding: 0.75rem 1rem;
   background: var(--bg-input);
-  border: 1px solid var(--overlay-blue-30);
-  border-radius: 0.5rem;
+  border: 1px solid rgba(98, 164, 255, 0.24);
+  border-radius: 12px;
   color: var(--text-primary);
   outline: none;
   transition: all 0.2s;
 }
 
 .otpInputFilled {
-  border-color: var(--orange-500);
+  border-color: var(--blue-300);
   background: var(--overlay-orange-10);
 }
 
 .otpInput:focus {
-  border-color: var(--orange-500);
+  border-color: var(--blue-300);
   box-shadow: 0 0 0 3px var(--overlay-orange-10);
 }
 
 .expiryText {
-  color: var(--blue-300);
+  color: var(--text-secondary);
   font-size: 0.75rem;
   text-align: center;
   margin-bottom: 0;
@@ -71,7 +71,7 @@
 }
 
 .resendText {
-  color: var(--blue-300);
+  color: var(--text-secondary);
   font-size: 0.875rem;
   margin-bottom: 0;
 }
@@ -79,7 +79,7 @@
 .resendBtn {
   background: none;
   border: none;
-  color: var(--orange-500);
+  color: var(--blue-300);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -89,14 +89,14 @@
 
 .hint {
   background: var(--overlay-blue-10);
-  border: 1px solid var(--overlay-blue-30);
-  border-radius: 0.5rem;
+  border: 1px solid rgba(98, 164, 255, 0.24);
+  border-radius: 12px;
   padding: 1rem;
   margin-top: 1rem;
 }
 
 .hintText {
-  color: var(--blue-300);
+  color: var(--text-secondary);
   font-size: 0.75rem;
   text-align: center;
   margin: 0;

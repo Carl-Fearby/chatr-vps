@@ -31,8 +31,8 @@ export default function ConfirmationDialog() {
   const getUrgencyColor = () => {
     switch (urgency) {
       case 'danger': return 'rgba(239, 68, 68, 0.1)';
-      case 'warning': return 'rgba(249, 115, 22, 0.1)';
-      default: return 'rgba(59, 130, 246, 0.1)';
+      case 'warning': return 'rgba(255, 180, 84, 0.12)';
+      default: return 'rgba(0, 134, 255, 0.12)';
     }
   };
 

@@ -4,9 +4,10 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
-  border-radius: 0.5rem;
+  border-radius: 12px;
   cursor: pointer;
   font-size: 0.875rem;
+  font-family: inherit;
   font-weight: 600;
   transition: all 0.2s;
   color: var(--color-white);
@@ -114,8 +115,9 @@
 
 /* Blue button */
 .themeButtonBlue {
-  background: var(--overlay-blue-20);
-  border: 1px solid var(--overlay-blue-50);
+  background: linear-gradient(110deg, rgba(0, 134, 255, 0.28), rgba(0, 66, 247, 0.28));
+  border: 1px solid rgba(66, 250, 255, 0.35);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1);
 }
 
 [data-theme='light'] .themeButtonBlue {
@@ -139,10 +141,11 @@
   background: var(--color-blue-500);
 }
 
-/* Orange button */
+/* Orange button (brand cyan) */
 .themeButtonOrange {
-  background: var(--overlay-orange-20);
-  border: 1px solid var(--overlay-orange-50);
+  background: linear-gradient(110deg, rgba(0, 200, 255, 0.24), rgba(0, 134, 255, 0.24));
+  border: 1px solid rgba(66, 250, 255, 0.35);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1);
 }
 
 [data-theme='light'] .themeButtonOrange {
