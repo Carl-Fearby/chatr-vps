@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.66 — 2026-12-15
+
+**Commit:** `08c1ad4` — fix: resolve prisma client in systemd runtime
+
+---
+
 ## v0.1.65 — 2026-12-15
 
 **Commit:** `d012872` — chore: remove AWS infrastructure dependencies
