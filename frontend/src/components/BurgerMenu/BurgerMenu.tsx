@@ -95,9 +95,6 @@ export default function BurgerMenu({ isDark }: BurgerMenuProps) {
               <button onClick={() => { setIsOpen(false); router.push('/app/users'); }} className={styles.menuItem} style={{ color: textColor }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = hoverBg} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
                 <i className={`fad fa-users-cog ${styles.menuItemIcon}`}></i><span>Users</span>
               </button>
-              <button onClick={() => { setIsOpen(false); router.push('/app/active-users'); }} className={styles.menuItem} style={{ color: textColor }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = hoverBg} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
-                <i className={`fad fa-chart-user ${styles.menuItemIcon}`}></i><span>Active Users</span>
-              </button>
               <button onClick={() => { setIsOpen(false); router.push('/app/admin'); }} className={styles.menuItem} style={{ color: textColor }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = hoverBg} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
                 <i className={`fad fa-headset ${styles.menuItemIcon}`}></i><span>Live Visitors</span>
               </button>
