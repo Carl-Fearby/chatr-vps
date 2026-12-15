@@ -1,5 +1,5 @@
 /**
- * PM2 Ecosystem Config — used on the AWS EC2 deployment.
+ * Optional PM2 configuration for VPS deployments.
  *
  * Start all:  pm2 start ecosystem.config.cjs
  * Restart:    pm2 restart ecosystem.config.cjs
@@ -9,9 +9,6 @@
  * Each instance gets its own Prisma connection pool (DATABASE_POOL_SIZE),
  * so total DB connections = instances × pool size.
  *
- * For a t3.small (2 vCPU):   2 × 20 = 40 connections  (RDS default max = 87)
- * For a t3.medium (2 vCPU):  2 × 20 = 40 connections  (RDS default max = 174)
- * For a t3.large  (2 vCPU):  2 × 25 = 50 connections  (RDS default max = 341)
  */
 module.exports = {
   apps: [

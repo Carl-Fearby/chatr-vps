@@ -25,42 +25,41 @@ Technical terms used throughout the Chatr documentation.
 | **speakeasy** | A Node.js library for generating and verifying TOTP codes for two-factor authentication. |
 | **Token Blacklisting** | Storing invalidated JWTs in Redis so they cannot be reused after logout. |
 
-## AWS & Infrastructure
+## VPS & Infrastructure
 
 | Term | Definition |
 |------|-----------|
-| **AMI** | Amazon Machine Image — a template containing the OS and software for launching EC2 instances. Chatr uses Ubuntu 24.04 LTS. |
-| **ASG** | Auto Scaling Group — automatically launches or terminates EC2 instances based on demand. Suggested for scaling TURN servers. |
+| **VPS image** | Amazon Machine Image — a template containing the OS and software for launching VPS instances. Chatr uses Ubuntu 24.04 LTS. |
+| **ASG** | Auto Scaling Group — automatically launches or terminates VPS instances based on demand. Suggested for scaling TURN servers. |
 | **Certbot** | A command-line tool that obtains and renews TLS certificates from Let's Encrypt automatically. |
-| **CloudWatch** | AWS monitoring service for metrics (CPU, memory, network), logs, and alarms on EC2 and other services. |
+| **VPS monitoring** | VPS monitoring service for metrics (CPU, memory, network), logs, and alarms on VPS and other services. |
 | **Coturn** | Open-source TURN/STUN server software. Used in the TURN factory guide for relaying WebRTC media. |
-| **EC2** | Amazon Elastic Compute Cloud — the virtual server that runs the Chatr backend and frontend in production. |
-| **Elastic IP** | A static public IPv4 address in AWS. Associated with an EC2 instance so the IP doesn't change on reboot. |
-| **ElastiCache** | AWS managed service for Redis (or Valkey). Chatr uses it for presence, caching, and rate limiting in production. |
-| **gp3** | A general-purpose SSD volume type for AWS EBS storage. The default and recommended choice for EC2 and RDS. |
-| **IAM** | AWS Identity and Access Management — controls who can access which AWS resources. Used to grant S3 upload permissions. |
+| **VPS** | Amazon Elastic Compute Cloud — the virtual server that runs the Chatr backend and frontend in production. |
+| **static IP** | A static public IPv4 address in VPS. Associated with an VPS instance so the IP doesn't change on reboot. |
+| **Redis** | VPS managed service for Redis (or Valkey). Chatr uses it for presence, caching, and rate limiting in production. |
+| **SSD** | A general-purpose SSD volume type for VPS EBS storage. The default and recommended choice for VPS and PostgreSQL. |
+| **server credentials** | VPS Identity and Access Management — controls who can access which VPS resources. Used to grant local file storage upload permissions. |
 | **Let's Encrypt** | A free Certificate Authority that issues TLS certificates. Used with Certbot for production HTTPS. |
 | **Nginx** | A reverse proxy server that handles TLS termination, gzip compression, and routing for the production deployment. |
 | **PM2** | A Node.js process manager that keeps applications running, handles restarts, and supports cluster mode for multi-core scaling. |
-| **RDS** | Amazon Relational Database Service — managed PostgreSQL instance used in production. |
-| **RDS Parameter Group** | A configuration set for tuning database parameters like `max_connections` on RDS instances. |
+| **PostgreSQL** | Amazon Relational Database Service — managed PostgreSQL instance used in production. |
+| **PostgreSQL Parameter Group** | A configuration set for tuning database parameters like `max_connections` on PostgreSQL instances. |
 | **Redis** | An in-memory data store used for rate limiting, verification code storage, token blacklisting, and presence tracking. |
-| **Region** | An AWS geographic area (e.g., `eu-west-2` for London). All Chatr services run in the same region. |
+| **Region** | An VPS geographic area (e.g., `eu-west-2` for London). All Chatr services run in the same region. |
 | **Reverse Proxy** | A server (Nginx) that sits between clients and backend services, forwarding requests and handling TLS, compression, and caching. |
-| **S3** | Amazon Simple Storage Service — object storage used in production for uploaded files (images, audio, video). Local development uses the filesystem (`/uploads`). |
-| **Security Group** | A stateful firewall in AWS that controls inbound and outbound traffic to EC2, RDS, and ElastiCache instances. |
-| **SSH / SCP** | Secure Shell (remote terminal access) and Secure Copy (file transfer). Used for deploying to and managing EC2 instances. |
-| **Subnet** | A subdivision of a VPC's IP range. RDS and ElastiCache sit in private subnets not reachable from the internet. |
+| **local file storage** | Amazon Simple Storage Service — object storage used in production for uploaded files (images, audio, video). Local development uses the filesystem (`/uploads`). |
+| **firewall** | A stateful firewall in VPS that controls inbound and outbound traffic to VPS, PostgreSQL, and Redis instances. |
+| **SSH / SCP** | Secure Shell (remote terminal access) and Secure Copy (file transfer). Used for deploying to and managing VPS instances. |
+| **network segment** | A subdivision of a private network's IP range. PostgreSQL and Redis sit in private subnets not reachable from the internet. |
 | **systemd** | The Linux init system that manages services. PM2 registers startup hooks with systemd so apps survive reboots. |
 | **TLS Termination** | Decrypting HTTPS traffic at the reverse proxy (Nginx) so backend services receive plain HTTP. |
-| **Valkey** | A Redis-compatible open-source engine offered as an ElastiCache option. |
-| **VPC** | Virtual Private Cloud — an isolated network in AWS. Chatr's RDS and ElastiCache are in private VPC subnets. |
+| **Valkey** | A Redis-compatible open-source engine offered as an Redis option. |
+| **private network** | Virtual Private Cloud — an isolated network in VPS. Chatr's PostgreSQL and Redis are in private private network subnets. |
 
 ## Backend Libraries & Services
 
 | Term | Definition |
 |------|-----------|
-| **AWS SDK v3** | The official AWS JavaScript SDK (`@aws-sdk/client-s3`, etc.) used for uploading files to S3. |
 | **cheerio** | A server-side HTML parser for scraping and generating link previews. |
 | **dotenv** | A library that loads environment variables from `.env` files into `process.env`. |
 | **Express / Express.js** | A minimal Node.js HTTP framework. Chatr's REST API and Socket.IO server run on a single Express app. |
@@ -68,7 +67,7 @@ Technical terms used throughout the Chatr documentation.
 | **Helmet** | Express middleware that sets security-related HTTP headers (e.g., `X-Frame-Options`, `Content-Security-Policy`). |
 | **ioredis** | A robust Node.js Redis client library used by the Chatr backend. |
 | **Mailtrap** | An email API and testing service used for sending transactional emails (verification codes, password resets). |
-| **Multer** | Express middleware for handling `multipart/form-data` file uploads. Saves files to disk or S3. |
+| **Multer** | Express middleware for handling `multipart/form-data` file uploads. Saves files to disk or local file storage. |
 | **music-metadata** | A library for reading audio file metadata (duration, format) from uploaded voice notes. |
 | **Node.js** | A JavaScript runtime for server-side code. Chatr runs on Node.js 20. |
 | **qrcode** | A library for generating QR code images. Used to produce the QR code during 2FA setup. |

@@ -8,56 +8,25 @@ import { Server } from 'socket.io';
 import { generatePlaceholderWaveform, generateWaveformFromFile } from '../services/waveform';
 import { maybeRegenerateGroupSummary } from '../services/summaryEngine';
 import { processImageVariants, deleteImageVariants, PROFILE_VARIANTS, COVER_VARIANTS } from '../lib/imageResize';
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 
 const router = Router();
-
-// ── S3 / storage config (mirrors file-upload.ts) ─────────────────────────────
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-const S3_BUCKET = process.env.S3_BUCKET || '';
-const AWS_REGION = process.env.AWS_REGION || 'eu-west-2';
-
-const s3 = IS_PRODUCTION ? new S3Client({
-  region: AWS_REGION,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
-  },
-}) : null;
-
-/* istanbul ignore next -- production-only S3 path */
-async function uploadToS3(buffer: Buffer, key: string, mimeType: string): Promise<string> {
-  if (!s3) throw new Error('S3 not configured');
-  await s3.send(new PutObjectCommand({ Bucket: S3_BUCKET, Key: key, Body: buffer, ContentType: mimeType }));
-  return `https://${S3_BUCKET}.s3.${AWS_REGION}.amazonaws.com/${key}`;
-}
-
-/* istanbul ignore next -- production-only S3 path */
-async function deleteFromS3(key: string): Promise<void> {
-  if (!s3) return;
-  await s3.send(new DeleteObjectCommand({ Bucket: S3_BUCKET, Key: key }));
-}
 
 const messagesDir = path.join(__dirname, '../../uploads/messages');
 const audioDir    = path.join(__dirname, '../../uploads/audio');
 const groupProfilesDir = path.join(__dirname, '../../uploads/group-profiles');
 const groupCoversDir   = path.join(__dirname, '../../uploads/group-covers');
-if (!IS_PRODUCTION) {
-  if (!fs.existsSync(messagesDir)) fs.mkdirSync(messagesDir, { recursive: true });
-  if (!fs.existsSync(audioDir))    fs.mkdirSync(audioDir,    { recursive: true });
-  if (!fs.existsSync(groupProfilesDir)) fs.mkdirSync(groupProfilesDir, { recursive: true });
-  if (!fs.existsSync(groupCoversDir))   fs.mkdirSync(groupCoversDir,   { recursive: true });
-}
+if (!fs.existsSync(messagesDir)) fs.mkdirSync(messagesDir, { recursive: true });
+if (!fs.existsSync(audioDir)) fs.mkdirSync(audioDir, { recursive: true });
+if (!fs.existsSync(groupProfilesDir)) fs.mkdirSync(groupProfilesDir, { recursive: true });
+if (!fs.existsSync(groupCoversDir)) fs.mkdirSync(groupCoversDir, { recursive: true });
 
-const storage = IS_PRODUCTION
-  ? multer.memoryStorage()
-  : multer.diskStorage({
-      destination: (req, file, cb) => cb(null, file.mimetype.startsWith('audio/') ? audioDir : messagesDir),
-      filename: (req, file, cb) => {
-        const ext = path.extname(file.originalname);
-        cb(null, `${path.basename(file.originalname, ext)}-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
-      },
-    });
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, file.mimetype.startsWith('audio/') ? audioDir : messagesDir),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    cb(null, `${path.basename(file.originalname, ext)}-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+  },
+});
 
 const upload = multer({
   storage,
@@ -885,16 +854,9 @@ router.delete('/:id', authenticateToken as any, async (req: any, res: Response) 
     for (const msg of messagesWithFiles) {
       if (!msg.fileUrl) continue;
       try {
-        /* istanbul ignore if -- production-only S3 cleanup */
-        if (IS_PRODUCTION) {
-          const url = new URL(msg.fileUrl);
-          const key = url.pathname.replace(/^\//, '');
-          await deleteFromS3(key);
-        } else {
-          const relativePath = msg.fileUrl.replace(/^.*\/uploads\//, '');
-          const absPath = path.join(__dirname, '../../uploads', relativePath);
-          if (fs.existsSync(absPath)) fs.unlinkSync(absPath);
-        }
+        const relativePath = msg.fileUrl.replace(/^.*\/uploads\//, '');
+        const absPath = path.join(__dirname, '../../uploads', relativePath);
+        if (fs.existsSync(absPath)) fs.unlinkSync(absPath);
       } catch (fileErr) {
         /* istanbul ignore next */
         console.warn('Could not delete group message file:', msg.fileUrl, fileErr);
@@ -1361,30 +1323,21 @@ router.post('/:id/upload', authenticateToken as any, upload.single('file') as an
     // Verify membership
     const member = await prisma.groupMember.findFirst({ where: { userId, groupId } });
     if (!member) {
-      if (!IS_PRODUCTION && req.file.path) fs.unlinkSync(req.file.path);
+      if (req.file.path) fs.unlinkSync(req.file.path);
       return res.status(403).json({ error: 'Not a member of this group' });
     }
     if (member.status !== 'accepted') {
-      if (!IS_PRODUCTION && req.file.path) fs.unlinkSync(req.file.path);
+      if (req.file.path) fs.unlinkSync(req.file.path);
       return res.status(403).json({ error: 'Accept the group invite before sending files' });
     }
 
     const isAudio = req.file.mimetype.startsWith('audio/');
+    const localFilePath = req.file.path;
     const subfolder = isAudio ? 'audio' : 'messages';
     const ext = path.extname(req.file.originalname);
     const filename = `${path.basename(req.file.originalname, ext)}-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
 
-    let fileUrl: string;
-    let localFilePath: string | null = null;
-
-    /* istanbul ignore if -- production-only S3 upload */
-    if (IS_PRODUCTION) {
-      const s3Key = `uploads/${subfolder}/${filename}`;
-      fileUrl = await uploadToS3(req.file.buffer, s3Key, req.file.mimetype);
-    } else {
-      localFilePath = req.file.path;
-      fileUrl = `/uploads/${subfolder}/${req.file.filename}`;
-    }
+    const fileUrl = `/uploads/${subfolder}/${req.file.filename}`;
 
     let waveformData: number[] | undefined;
     let audioDurationFromWaveform: number | undefined;
@@ -1469,7 +1422,7 @@ router.post('/:id/upload', authenticateToken as any, upload.single('file') as an
     }
   } catch (err) {
     console.error('Group upload error:', err);
-    if (!IS_PRODUCTION && req.file && req.file.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    if (req.file && req.file.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
     res.status(500).json({ error: 'File upload failed' });
   }
 });

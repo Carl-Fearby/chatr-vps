@@ -9,12 +9,6 @@ jest.mock('../lib/redis', () => ({
   getPresence: jest.fn().mockResolvedValue(null),
 }));
 
-const mockS3Send = jest.fn().mockResolvedValue({});
-jest.mock('@aws-sdk/client-s3', () => ({
-  S3Client: jest.fn(() => ({ send: mockS3Send })),
-  PutObjectCommand: jest.fn((args: any) => args),
-}));
-
 const redisModule = require('../lib/redis');
 
 import widgetRouter, { deleteGuestUser, cleanupStaleGuests } from '../routes/widget';
@@ -854,64 +848,6 @@ describe('Widget Routes', () => {
       (prisma.user.findMany as jest.Mock).mockRejectedValue(new Error('DB down'));
 
       await expect(cleanupStaleGuests()).resolves.toBeUndefined();
-    });
-  });
-
-  // ── Production S3 upload path ─────────────────────────────────────────────
-
-  describe('POST /api/widget/upload (S3 production path)', () => {
-    it('should upload file to S3 and create message in production mode', async () => {
-      process.env.NODE_ENV = 'production';
-      process.env.S3_BUCKET = 'widget-bucket';
-      process.env.AWS_REGION = 'us-east-1';
-
-      const s3Mod = require('@aws-sdk/client-s3');
-      s3Mod.S3Client.mockImplementation(() => ({ send: mockS3Send }));
-      s3Mod.PutObjectCommand.mockImplementation((args: any) => args);
-      mockS3Send.mockResolvedValue({});
-      (redisModule.isTokenBlacklisted as jest.Mock).mockResolvedValue(false);
-
-      let prodApp: express.Express;
-      let prodPrisma: any;
-      jest.isolateModules(() => {
-        const prodRouter = require('../routes/widget').default;
-        prodPrisma = require('../lib/prisma').prisma;
-        prodApp = express();
-        prodApp.use(express.json());
-        prodApp.use('/api/widget', prodRouter);
-      });
-
-      process.env.NODE_ENV = 'test';
-
-      const guestId = 'guest-s3-prod';
-      const token = guestToken(guestId);
-
-      prodPrisma.user.findUnique.mockResolvedValue({ id: guestId, isGuest: true });
-      prodPrisma.user.findFirst.mockResolvedValue({ id: supportAgentId });
-      prodPrisma.message.create.mockResolvedValue({
-        id: 'msg-s3-widget',
-        senderId: guestId,
-        recipientId: supportAgentId,
-        content: 'https://widget-bucket.s3.us-east-1.amazonaws.com/uploads/messages/widget-123.png',
-        type: 'image',
-        fileUrl: 'https://widget-bucket.s3.us-east-1.amazonaws.com/uploads/messages/widget-123.png',
-        fileName: 'photo.png',
-        fileSize: 1024,
-        fileType: 'image/png',
-        createdAt: new Date(),
-      });
-
-      const response = await request(prodApp!)
-        .post('/api/widget/upload')
-        .set('Authorization', `Bearer ${token}`)
-        .attach('file', Buffer.from('fake image data'), {
-          filename: 'photo.png',
-          contentType: 'image/png',
-        })
-        .expect(200);
-
-      expect(response.body.message).toBeDefined();
-      expect(mockS3Send).toHaveBeenCalled();
     });
   });
 

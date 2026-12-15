@@ -24,12 +24,6 @@ jest.mock('../lib/imageResize', () => ({
   COVER_VARIANTS: [{ suffix: '-cover', width: 800 }],
 }));
 
-jest.mock('@aws-sdk/client-s3', () => ({
-  S3Client: jest.fn(),
-  PutObjectCommand: jest.fn(),
-  DeleteObjectCommand: jest.fn(),
-}));
-
 import groupsRouter, { setGroupsSocketIO } from '../routes/groups';
 import { isTokenBlacklisted } from '../lib/redis';
 import { processImageVariants, deleteImageVariants } from '../lib/imageResize';

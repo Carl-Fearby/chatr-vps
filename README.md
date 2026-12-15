@@ -38,8 +38,7 @@ chatr/
 ├── Documentation/     # Complete documentation
 ├── .husky/            # Git hooks (automated testing)
 ├── dev.sh             # Development startup script
-├── aws.sh             # Quick deploy (reads .env.deploy)
-├── deployAWS.sh       # Full AWS deployment script
+├── dev.sh             # Local development startup
 └── package.json       # Monorepo scripts
 ```
 
@@ -60,7 +59,7 @@ chatr/
 
 ## Documentation
 
-- **[Getting Started](./Documentation/GETTING_STARTED.md)** — Full setup guide with Mailtrap, SMS, OpenAI, and AWS configuration
+- **[Getting Started](./Documentation/GETTING_STARTED.md)** — Full local and VPS setup guide
 - [Documentation Index](./Documentation/index.md)
 - [Local Setup (quick)](./Documentation/Getting-Started/Local_Setup.md)
 - [Architecture](./Documentation/Architecture/index.md)
@@ -114,7 +113,7 @@ Disable: `git commit --no-verify`
 **Backend**: Node.js, Express, TypeScript, PostgreSQL, Prisma, Socket.io, Redis
 **Widget**: Vanilla JavaScript, Canvas API, Terser
 **Testing**: Jest, React Testing Library, Supertest, Playwright
-**Infrastructure**: AWS (EC2, RDS, ElastiCache, S3), Nginx, PM2
+**Infrastructure**: VPS, local PostgreSQL, local Redis, Nginx, systemd
 
 ## Testing
 

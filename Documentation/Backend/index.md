@@ -2,7 +2,7 @@
 
 ## Overview
 
-The backend is an Express 4 application written in TypeScript, running on Node.js 20. It serves both a REST API and a Socket.io WebSocket server on a single HTTP port (`3001`). Prisma ORM manages all database access to PostgreSQL. Redis is used for presence state. File uploads are handled by Multer and stored locally in development or on S3 in production.
+The backend is an Express 4 application written in TypeScript, running on Node.js 20. It serves both a REST API and a Socket.io WebSocket server on a single HTTP port (`3001`). Prisma ORM manages all database access to PostgreSQL. Redis is used for presence state. File uploads are handled by Multer and stored locally in development or on local file storage in production.
 
 ---
 
@@ -109,10 +109,6 @@ app.use('/api/dashboard', dashboardRoutes) // Developer dashboard metrics
 | `MAIL_FROM_NAME` | No | From name (default `Chatr`) |
 | `SMS_WORKS_JWT` | No | SMS Works API JWT token |
 | `SMS_WORKS_SENDER` | No | SMS sender name (default: `PRODUCT_NAME`) |
-| `AWS_REGION` | Prod | S3 region |
-| `AWS_ACCESS_KEY_ID` | Prod | IAM access key |
-| `AWS_SECRET_ACCESS_KEY` | Prod | IAM secret |
-| `S3_BUCKET` | Prod | S3 bucket name |
 | `PRODUCT_NAME` | No | App display name (default `Chatr`) |
 | `SWAGGER_USER` | No | Basic auth username for `/api/docs` in production |
 | `SWAGGER_PASS` | No | Basic auth password for `/api/docs` in production |

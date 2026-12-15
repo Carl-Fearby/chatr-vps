@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.65 — 2026-12-15
+
+**Commit:** `d012872` — chore: remove AWS infrastructure dependencies
+
+---
+
 ## v0.1.64 — 2026-12-15
 
 **Commit:** `a89a70e` — fix: complete shared visitor support experience

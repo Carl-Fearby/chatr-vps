@@ -7,7 +7,7 @@ Chatr is a real-time messaging platform built on a Node.js/Express backend and N
 | Section | Description |
 |---------|-------------|
 | [Architecture](./Architecture/index.md) | System design, component diagram, data flow |
-| [AWS Infrastructure](./Architecture/AWS.md) | EC2, RDS, Redis, S3, Nginx — ports and config |
+| [Deployment](./Getting-Started/Deployment.md) | VPS deployment, services, ports and config |
 | [API Reference](./API/Rest_Api.md) | All REST endpoints, request/response schemas |
 | [WebSocket](./WebSocket/Events.md) | Socket.io events, payloads, connection lifecycle |
 | [Database](./Database/Schema.md) | Prisma schema, models, indexes, migrations |
@@ -28,14 +28,13 @@ Chatr is a real-time messaging platform built on a Node.js/Express backend and N
 | [Services](./Backend/Services.md) | Email (Mailtrap), SMS (SMS Works), Waveform |
 | [File Upload](./Backend/File_Upload.md) | Multer config, upload flow, waveform strategy |
 | [Middleware](./Backend/Middleware.md) | JWT auth middleware detail |
-| [Deployment](./Getting-Started/Deployment.md) | AWS infrastructure, deploy script |
-| [AWS Setup Guide](./Getting-Started/DEPLOY_AWS.md) | Step-by-step beginner walkthrough for provisioning AWS |
+| [Getting Started](./Getting-Started/Local_Setup.md) | Local development and VPS prerequisites |
 | [Getting Started](./Getting-Started/Local_Setup.md) | Local development setup |
 | [Testing](./Testing/index.md) | Test suite, Jest config, coverage |
 | [Presentation](./PRESENTATION.md) | Product narrative, architecture overview, and feature showcase |
 | [Version History](./VERSION.md) | Version history and release notes |
 | [Glossary](./GLOSSARY.md) | Definitions of technical terms used throughout the docs |
-| [Factory: TURN Server](./Factory/TURN_SERVER.md) | Step-by-step guide to provisioning a Coturn TURN server on AWS |
+| [Factory: TURN Server](./Factory/TURN_SERVER.md) | Step-by-step guide to provisioning a Coturn TURN server on the VPS |
 
 ## Quick Reference
 
@@ -48,7 +47,7 @@ Chatr is a real-time messaging platform built on a Node.js/Express backend and N
 - **Prisma Studio**: `http://127.0.0.1:5555`
 - **Database**: PostgreSQL via Prisma ORM
 - **Cache/Presence**: Redis
-- **File Storage**: Local (`/uploads`) → S3 in production (50MB limit)
+- **File Storage**: Local VPS filesystem (`/uploads`, 50MB limit)
 - **Widget**: `http://localhost:3001/widget/chatr.js`
 
 ## Voice Calls *(not production ready)*
@@ -76,7 +75,6 @@ Chatr is a real-time messaging platform built on a Node.js/Express backend and N
 - **Admin Panel**: Resizable split-panel UI at `/app/admin` for managing widget chat contacts — view conversations, delete guests, role-gated via `isSupport` flag. Accessible from the burger menu for admin users. Backend returns empty arrays (not 500s) when no contacts exist. 13 backend + 8 frontend tests.
 - **Widget Icon Overhaul**: Core UI icons (chat, send, attach, play, pause) are now inline SVG `data:` URIs instead of external files, fixing Safari rendering failures on HTTPS pages with self-signed certificates
 - **Profile Image Sync**: `BottomNav` uses a three-tier fallback (IndexedDB → UserSettingsContext → localStorage) for the profile avatar, and `syncProfileImageFromServer` dispatches `profileImageUpdated` events so all listening components refresh immediately
-- **Deploy Script Robustness**: `SSH_OPTS` in `deployAWS.sh` changed from a string to a bash array to correctly handle PEM key paths containing spaces
 - **Automated Admin Screenshots**: Playwright captures `44-admin-empty.png` and `45-admin-contacts.png` at 600×450 @2x for the marketing website's features page
 - **Voice Calls** *(not production ready)*: 1-to-1 WebRTC P2P voice calling with Socket.IO signaling, full-screen call overlay, mute toggle, call history persistence, and HTTPS dev setup for iOS microphone access
 - **Dedicated Login Page**: `/login` provides a standalone login and registration form with email/SMS verification — the app no longer includes marketing content (the website lives in a separate `chatr-website` repository)

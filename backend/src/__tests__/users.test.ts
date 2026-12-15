@@ -30,12 +30,6 @@ jest.mock('../services/summaryEngine', () => ({
   maybeRegenerateDMSummary: jest.fn(),
 }));
 
-jest.mock('@aws-sdk/client-s3', () => ({
-  S3Client: jest.fn(),
-  PutObjectCommand: jest.fn(),
-  DeleteObjectCommand: jest.fn(),
-}));
-
 import usersRouter, { setUsersSocketIO } from '../routes/users';
 import { isTokenBlacklisted, invalidateConversationCache } from '../lib/redis';
 import { getConnectedUserIds } from '../lib/conversation';

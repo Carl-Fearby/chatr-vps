@@ -15,15 +15,7 @@ jest.mock('../lib/redis', () => ({
   isTokenBlacklisted: jest.fn().mockResolvedValue(false),
 }));
 
-const mockS3Send = jest.fn().mockResolvedValue({});
-jest.mock('@aws-sdk/client-s3', () => ({
-  S3Client: jest.fn().mockImplementation(() => ({ send: mockS3Send })),
-  PutObjectCommand: jest.fn().mockImplementation((args: any) => args),
-  DeleteObjectCommand: jest.fn().mockImplementation((args: any) => args),
-  GetObjectCommand: jest.fn().mockImplementation((args: any) => args),
-}));
-
-import fileUploadRouter, { setSocketIO, deleteFromS3 } from '../routes/file-upload';
+import fileUploadRouter, { setSocketIO } from '../routes/file-upload';
 
 const prisma = new PrismaClient() as any;
 const redisModule = require('../lib/redis');
@@ -549,110 +541,4 @@ describe('File Upload Routes', () => {
     });
   });
 
-  // ─── S3 utility functions ────────────────────────────────────────────────────
-
-  describe('deleteFromS3', () => {
-    it('returns immediately when S3 client is not configured', async () => {
-      await expect(deleteFromS3('some-key')).resolves.toBeUndefined();
-    });
-
-    it('calls S3 send when S3 client is configured (production)', async () => {
-      process.env.NODE_ENV = 'production';
-      process.env.S3_BUCKET = 'test-bucket';
-      process.env.AWS_REGION = 'us-east-1';
-
-      const s3Mod = require('@aws-sdk/client-s3');
-      s3Mod.S3Client.mockImplementation(() => ({ send: mockS3Send }));
-      s3Mod.DeleteObjectCommand.mockImplementation((args: any) => args);
-      mockS3Send.mockResolvedValue({});
-
-      let prodDeleteFromS3: typeof deleteFromS3;
-      jest.isolateModules(() => {
-        prodDeleteFromS3 = require('../routes/file-upload').deleteFromS3;
-      });
-
-      process.env.NODE_ENV = 'test';
-
-      await prodDeleteFromS3!('uploads/messages/file.jpg');
-      expect(mockS3Send).toHaveBeenCalled();
-    });
-  });
-
-  // ─── Production S3 code paths ────────────────────────────────────────────────
-
-  describe('Production S3 code paths', () => {
-    it('uploads to S3 and downloads from S3 in production mode', async () => {
-      let prodApp: express.Express;
-      let prodPrisma: any;
-
-      process.env.NODE_ENV = 'production';
-      process.env.S3_BUCKET = 'test-bucket';
-      process.env.AWS_REGION = 'us-east-1';
-
-      mockS3Send.mockResolvedValue({});
-      redisModule.checkRateLimit.mockResolvedValue({ allowed: true, remaining: 999, retryAfter: 0 });
-      redisModule.isTokenBlacklisted.mockResolvedValue(false);
-      waveformModule.generatePlaceholderWaveform.mockReturnValue(new Array(50).fill(0.5));
-
-      // Re-establish S3Client mock implementation (cleared by resetMocks)
-      const s3Mod = require('@aws-sdk/client-s3');
-      s3Mod.S3Client.mockImplementation(() => ({ send: mockS3Send }));
-      s3Mod.PutObjectCommand.mockImplementation((args: any) => args);
-      s3Mod.GetObjectCommand.mockImplementation((args: any) => args);
-
-      jest.isolateModules(() => {
-        const prodRouter = require('../routes/file-upload').default;
-        prodPrisma = require('../lib/prisma').prisma;
-        prodApp = express();
-        prodApp.use(express.json());
-        prodApp.use('/api/messages', prodRouter);
-      });
-
-      process.env.NODE_ENV = 'test';
-
-      // ── Test upload ──
-      prodPrisma.message.create.mockResolvedValue({
-        id: 'msg-s3-1',
-        senderId: TEST_USER_ID,
-        recipientId: OTHER_USER_ID,
-        content: 'photo.jpg',
-        type: 'image',
-        status: 'sent',
-        createdAt: new Date(),
-      });
-
-      const uploadRes = await request(prodApp!)
-        .post('/api/messages/upload')
-        .set('Authorization', `Bearer ${authToken}`)
-        .attach('file', Buffer.from('img-data'), { filename: 'photo.jpg', contentType: 'image/jpeg' })
-        .field('recipientId', OTHER_USER_ID)
-        .field('type', 'image');
-
-      expect(uploadRes.status).toBe(200);
-      expect(uploadRes.body.success).toBe(true);
-      expect(uploadRes.body.fileUrl).toContain('s3.');
-      expect(mockS3Send).toHaveBeenCalled();
-
-      // ── Test download ──
-      const { Readable } = require('stream');
-      const readable = Readable.from(['file-content-here']);
-      mockS3Send.mockResolvedValue({ Body: readable, ContentLength: 17 });
-
-      prodPrisma.message.findUnique.mockResolvedValue({
-        fileUrl: 'https://test-bucket.s3.us-east-1.amazonaws.com/uploads/messages/photo.jpg',
-        fileName: 'photo.jpg',
-        fileType: 'image/jpeg',
-        senderId: TEST_USER_ID,
-        recipientId: OTHER_USER_ID,
-      });
-
-      const downloadRes = await request(prodApp!)
-        .get('/api/messages/download/msg-s3-1')
-        .set('Authorization', `Bearer ${authToken}`);
-
-      expect(downloadRes.status).toBe(200);
-      expect(downloadRes.headers['content-disposition']).toContain('photo.jpg');
-      expect(downloadRes.headers['content-length']).toBe('17');
-    });
-  });
 });

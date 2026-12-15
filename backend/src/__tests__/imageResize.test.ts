@@ -8,13 +8,6 @@ const mockSharpInstance = {
 
 jest.mock('sharp', () => jest.fn(() => mockSharpInstance));
 
-const mockS3Send = jest.fn().mockResolvedValue({});
-jest.mock('@aws-sdk/client-s3', () => ({
-  S3Client: jest.fn(() => ({ send: mockS3Send })),
-  PutObjectCommand: jest.fn((args: any) => args),
-  DeleteObjectCommand: jest.fn((args: any) => args),
-}));
-
 jest.mock('fs', () => ({
   ...jest.requireActual('fs'),
   existsSync: jest.fn().mockReturnValue(true),
@@ -208,87 +201,4 @@ describe('imageResize', () => {
     });
   });
 
-  // ── S3 Production Mode ──────────────────────────────────────────────────────
-
-  describe('S3 production mode', () => {
-    const singleVariant: ImageVariant[] = [{ suffix: '', width: 400, height: 400 }];
-    const twoVariants: ImageVariant[] = [
-      { suffix: '', width: 400, height: 400 },
-      { suffix: '-sm', width: 96, height: 96 },
-    ];
-
-    beforeEach(() => {
-      mockS3Send.mockReset().mockResolvedValue({});
-      const s3Mod = require('@aws-sdk/client-s3');
-      s3Mod.S3Client.mockImplementation(() => ({ send: mockS3Send }));
-      s3Mod.PutObjectCommand.mockImplementation((args: any) => args);
-      s3Mod.DeleteObjectCommand.mockImplementation((args: any) => args);
-
-      const sharp = require('sharp');
-      sharp.mockImplementation(() => mockSharpInstance);
-      mockSharpInstance.resize.mockReturnThis();
-      mockSharpInstance.jpeg.mockReturnThis();
-      mockSharpInstance.toBuffer.mockResolvedValue(Buffer.from('fake-image'));
-    });
-
-    it('should upload variants to S3 and return S3 URL', async () => {
-      process.env.NODE_ENV = 'production';
-      process.env.S3_BUCKET = 'test-bucket';
-      process.env.AWS_REGION = 'us-east-1';
-
-      let prodProcess: typeof processImageVariants;
-      jest.isolateModules(() => {
-        prodProcess = require('../lib/imageResize').processImageVariants;
-      });
-
-      process.env.NODE_ENV = 'test';
-
-      const url = await prodProcess!(Buffer.from('test'), 'img.png', 'profiles', singleVariant);
-
-      expect(url).toContain('test-bucket');
-      expect(url).toContain('s3.');
-      expect(mockS3Send).toHaveBeenCalled();
-    });
-
-    it('should delete variants from S3', async () => {
-      process.env.NODE_ENV = 'production';
-      process.env.S3_BUCKET = 'test-bucket';
-      process.env.AWS_REGION = 'us-east-1';
-
-      let prodDelete: typeof deleteImageVariants;
-      jest.isolateModules(() => {
-        prodDelete = require('../lib/imageResize').deleteImageVariants;
-      });
-
-      process.env.NODE_ENV = 'test';
-
-      await prodDelete!(
-        'https://test-bucket.s3.us-east-1.amazonaws.com/uploads/profiles/avatar.jpg',
-        twoVariants,
-      );
-
-      expect(mockS3Send).toHaveBeenCalledTimes(2);
-    });
-
-    it('should handle S3 delete errors gracefully', async () => {
-      process.env.NODE_ENV = 'production';
-      process.env.S3_BUCKET = 'test-bucket';
-      process.env.AWS_REGION = 'us-east-1';
-      mockS3Send.mockRejectedValue(new Error('S3 error'));
-
-      let prodDelete: typeof deleteImageVariants;
-      jest.isolateModules(() => {
-        prodDelete = require('../lib/imageResize').deleteImageVariants;
-      });
-
-      process.env.NODE_ENV = 'test';
-
-      await expect(
-        prodDelete!(
-          'https://test-bucket.s3.us-east-1.amazonaws.com/uploads/profiles/avatar.jpg',
-          singleVariant,
-        ),
-      ).resolves.toBeUndefined();
-    });
-  });
 });

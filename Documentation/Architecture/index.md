@@ -2,7 +2,7 @@
 
 ## Overview
 
-Chatr is a three-tier real-time messaging platform: a Next.js 16 client, an Express 4 API server, and a PostgreSQL 16 database. Real-time communication runs over Socket.io on the same Express process. File uploads are stored locally (`/uploads`) in development and on AWS S3 in production. Presence, session state, conversation caching, and rate limiting are managed in Redis.
+Chatr is a three-tier real-time messaging platform: a Next.js 16 client, an Express 4 API server, and a PostgreSQL 16 database. Real-time communication runs over Socket.io on the same Express process. File uploads are stored locally (`/uploads`) in development and on local VPS storage in production. Presence, session state, conversation caching, and rate limiting are managed in Redis.
 
 ## High-Level Architecture
 
@@ -26,17 +26,17 @@ graph TB
         Multer["Multer<br/>Uploads"]
     end
 
-    subgraph DATA["DATA LAYER — AWS"]
+    subgraph DATA["DATA LAYER — VPS"]
         direction LR
         PG["PostgreSQL<br/>Users · Messages · Conversations · Friendships"]
         Redis["Redis<br/>Presence · Conversations Cache · Rate Limiting"]
-        S3["S3<br/>Files · Audio · Images"]
+        Files["VPS filesystem<br/>Files · Audio · Images"]
     end
 
     CLIENT -->|"HTTP REST + WebSocket"| SERVER
     SERVER -->|"Prisma ORM"| PG
     SERVER -->|"ioredis"| Redis
-    SERVER -->|"AWS SDK"| S3
+    SERVER -->|"local filesystem"| Files
 ```
 
 ## Technology Stack
@@ -76,14 +76,14 @@ graph TB
 
 ### Infrastructure (Production)
 
-| Service | AWS Product | Spec |
+| Service | VPS Product | Spec |
 |---------|------------|------|
-| App Server | EC2 | t3.small, Ubuntu 24.04 |
-| Database | RDS PostgreSQL | db.t3.micro, pg16 |
-| Cache | ElastiCache Redis | cache.t3.micro |
-| File Storage | S3 | Standard |
-| Reverse Proxy | Nginx | on EC2 |
-| Process Manager | PM2 | on EC2 |
+| App Server | VPS | Ubuntu 24.04 |
+| Database | PostgreSQL | pg16, local |
+| Cache | Redis | local |
+| File Storage | VPS filesystem | `/uploads` |
+| Reverse Proxy | Nginx | on VPS |
+| Process Manager | PM2 | on VPS |
 | SSL | Let's Encrypt (Certbot) | — |
 
 ## Request Lifecycle
@@ -151,7 +151,7 @@ sequenceDiagram
     participant R as Recipient
 
     C->>API: POST /api/messages/upload (multipart)
-    API->>API: Multer saves file to disk/S3
+    API->>API: Multer saves file to disk/local file storage
     API->>DB: prisma.message.create (fileUrl, type)
     API-->>C: "{ messageId, fileUrl, needsWaveformGeneration }"
     C->>SV: "message:send { messageId, recipientId }"
@@ -248,4 +248,4 @@ flowchart TD
 
 ## See Also
 
-- [AWS Infrastructure](./AWS.md) — EC2, RDS, Redis, S3, Nginx ports and config
+- [VPS Infrastructure](./VPS.md) — VPS, PostgreSQL, Redis, local file storage, Nginx ports and config

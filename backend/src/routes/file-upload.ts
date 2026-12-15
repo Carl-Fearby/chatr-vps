@@ -6,48 +6,6 @@ import { prisma } from '../lib/prisma';
 import { Server } from 'socket.io';
 import fs from 'fs';
 import { generatePlaceholderWaveform, generateWaveformFromFile } from '../services/waveform';
-import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
-import { Readable } from 'stream';
-
-// ── S3 client (only used in production) ──────────────────────────────────────
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-const S3_BUCKET = process.env.S3_BUCKET || '';
-const AWS_REGION = process.env.AWS_REGION || 'eu-west-2';
-
-const s3 = IS_PRODUCTION ? new S3Client({
-  region: AWS_REGION,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
-  },
-}) : null;
-
-/**
- * Upload a file buffer to S3 and return the public HTTPS URL.
- */
-async function uploadToS3(
-  buffer: Buffer,
-  key: string,
-  mimeType: string
-): Promise<string> {
-  if (!s3) throw new Error('S3 not configured');
-  await s3.send(new PutObjectCommand({
-    Bucket: S3_BUCKET,
-    Key: key,
-    Body: buffer,
-    ContentType: mimeType,
-  }));
-  return `https://${S3_BUCKET}.s3.${AWS_REGION}.amazonaws.com/${key}`;
-}
-
-/**
- * Delete an object from S3 by its key.
- */
-export async function deleteFromS3(key: string): Promise<void> {
-  if (!s3) return;
-  await s3.send(new DeleteObjectCommand({ Bucket: S3_BUCKET, Key: key }));
-}
-
 const router = express.Router();
 
 // io instance set by index.ts after server starts
@@ -66,31 +24,21 @@ interface AuthenticatedRequest extends Request {
 }
 
 
-// Ensure local upload directories exist (dev only)
+// Store uploads on the VPS filesystem and serve them from /uploads.
 const messagesDir = path.join(__dirname, '../../uploads/messages');
 const audioDir = path.join(__dirname, '../../uploads/audio');
+if (!fs.existsSync(messagesDir)) fs.mkdirSync(messagesDir, { recursive: true });
+if (!fs.existsSync(audioDir)) fs.mkdirSync(audioDir, { recursive: true });
 
-if (!IS_PRODUCTION) {
-  if (!fs.existsSync(messagesDir)) fs.mkdirSync(messagesDir, { recursive: true });
-  if (!fs.existsSync(audioDir))    fs.mkdirSync(audioDir,    { recursive: true });
-}
-
-// In production use memory storage (buffer goes straight to S3).
-// In development use disk storage.
-const storage = IS_PRODUCTION
-  ? multer.memoryStorage()
-  : multer.diskStorage({
-      destination: (req, file, cb) => {
-        const isAudio = file.mimetype.startsWith('audio/');
-        cb(null, isAudio ? audioDir : messagesDir);
-      },
-      filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        const ext = path.extname(file.originalname);
-        const nameWithoutExt = path.basename(file.originalname, ext);
-        cb(null, `${nameWithoutExt}-${uniqueSuffix}${ext}`);
-      },
-    });
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, file.mimetype.startsWith('audio/') ? audioDir : messagesDir),
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const ext = path.extname(file.originalname);
+    const nameWithoutExt = path.basename(file.originalname, ext);
+    cb(null, `${nameWithoutExt}-${uniqueSuffix}${ext}`);
+  },
+});
 
 const upload = multer({
   storage,
@@ -198,37 +146,25 @@ router.post('/upload',
     const { recipientId, type, waveform, duration: durationParam, caption } = req.body;
 
     if (!recipientId) {
-      if (!IS_PRODUCTION && req.file.path) fs.unlinkSync(req.file.path);
+      if (req.file.path) fs.unlinkSync(req.file.path);
       return res.status(400).json({ error: 'Recipient ID required' });
     }
 
     const userId = req.user?.userId;
     if (!userId) {
-      if (!IS_PRODUCTION && req.file.path) fs.unlinkSync(req.file.path);
+      if (req.file.path) fs.unlinkSync(req.file.path);
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
     const isAudio = req.file.mimetype.startsWith('audio/');
+    const localFilePath = req.file.path;
     const subfolder = isAudio ? 'audio' : 'messages';
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     const ext = path.extname(req.file.originalname);
     const nameWithoutExt = path.basename(req.file.originalname, ext);
     const filename = `${nameWithoutExt}-${uniqueSuffix}${ext}`;
 
-    let fileUrl: string;
-    let localFilePath: string | null = null;
-
-    if (IS_PRODUCTION) {
-      // Upload buffer directly to S3
-      const s3Key = `uploads/${subfolder}/${filename}`;
-      console.log(`☁️  Uploading to S3: ${s3Key}`);
-      fileUrl = await uploadToS3(req.file.buffer, s3Key, req.file.mimetype);
-      console.log(`✅ S3 upload complete: ${fileUrl}`);
-    } else {
-      // Local dev — file already on disk via diskStorage
-      localFilePath = req.file.path;
-      fileUrl = `/uploads/${subfolder}/${req.file.filename}`;
-    }
+    const fileUrl = `/uploads/${subfolder}/${req.file.filename}`;
 
     // Use provided waveform (voice recorder) or placeholder (MP3 upload)
     let waveformData: number[] | undefined;
@@ -333,7 +269,7 @@ router.post('/upload',
 
   } catch (error) {
     console.error('File upload error:', error);
-    if (!IS_PRODUCTION && req.file && (req.file as any).path && fs.existsSync((req.file as any).path)) {
+    if (req.file && (req.file as any).path && fs.existsSync((req.file as any).path)) {
       fs.unlinkSync((req.file as any).path);
     }
     res.status(500).json({ error: 'File upload failed' });
@@ -368,7 +304,7 @@ router.post('/upload',
  */
 // ── GET /api/messages/download/:messageId ─────────────────────────────────────
 // Proxies the file through the backend so Content-Disposition: attachment
-// with the original filename works in all environments, including S3.
+// with the original filename works consistently with local VPS storage.
 router.get('/download/:messageId', authenticateToken as any, async (req: Request, res: Response) => {
   try {
     const userId = req.user?.userId;
@@ -394,33 +330,12 @@ router.get('/download/:messageId', authenticateToken as any, async (req: Request
     res.setHeader('Access-Control-Allow-Origin', '*');
     if (message.fileType) res.setHeader('Content-Type', message.fileType);
 
-    if (IS_PRODUCTION) {
-      // Extract the S3 key from the URL:
-      // e.g. https://bucket.s3.eu-west-2.amazonaws.com/uploads/messages/file-123.zip
-      // → uploads/messages/file-123.zip
-      const s3Url = new URL(message.fileUrl);
-      const s3Key = s3Url.pathname.replace(/^\//, '');
-
-      const command = new GetObjectCommand({ Bucket: S3_BUCKET, Key: s3Key });
-      const s3Response = await s3!.send(command);
-
-      if (s3Response.ContentLength) {
-        res.setHeader('Content-Length', s3Response.ContentLength);
-      }
-
-      (s3Response.Body as Readable).pipe(res);
-    } else {
-      // Dev — file is on disk
-      // fileUrl is like "http://localhost:3001/uploads/messages/file-123.zip"
-      const urlPath = message.fileUrl.replace(/^https?:\/\/[^/]+/, '');
-      const diskPath = path.resolve(path.join(__dirname, '../../', urlPath));
-
-      if (!fs.existsSync(diskPath)) {
-        return res.status(404).json({ error: 'File not found on disk' });
-      }
-
-      res.sendFile(diskPath);
+    const urlPath = message.fileUrl.replace(/^https?:\/\/[^/]+/, '');
+    const diskPath = path.resolve(path.join(__dirname, '../../', urlPath));
+    if (!fs.existsSync(diskPath)) {
+      return res.status(404).json({ error: 'File not found on disk' });
     }
+    res.sendFile(diskPath);
   } catch (err) {
     console.error('❌ Download error:', err);
     res.status(500).json({ error: 'Download failed' });

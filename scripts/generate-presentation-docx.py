@@ -260,11 +260,11 @@ doc.add_page_break()
 # ═════════════════════════════════════════════════════════════════════════════
 H('Executive Summary')
 
-P('Chatr is a fully functional, production-deployed, real-time messaging platform that demonstrates the breadth of a funded engineering team \u2014 delivered by a single developer in 22 days. It is not a prototype or proof of concept. It is a working product with 50+ user-facing features, 1,300+ automated tests, and a deployment running on AWS infrastructure.', bold=True)
+P('Chatr is a fully functional, production-deployed, real-time messaging platform that demonstrates the breadth of a funded engineering team \u2014 delivered by a single developer in 22 days. It is not a prototype or proof of concept. It is a working product with 50+ user-facing features, 1,300+ automated tests, and a deployment running on VPS infrastructure.', bold=True)
 
 P('For a commercial audience, Chatr shows what a complete product looks like when messaging, AI, and customer support converge into a single platform. Its embeddable chat widget allows any business to add real-time customer support to their website with a single line of code \u2014 competing directly with tools like Intercom ($39\u2013$99/seat/month) at zero recurring cost.')
 
-P('For a technical audience, Chatr demonstrates mastery across frontend development (React 19, Next.js 16), backend engineering (Node.js, Express, Socket.IO), database design (PostgreSQL, Prisma), caching infrastructure (Redis), AI integration (OpenAI GPT-4o-mini), cloud deployment (AWS), and automated testing (Jest, Playwright). Every layer is production-grade, documented, and covered by automated tests.')
+P('For a technical audience, Chatr demonstrates mastery across frontend development (React 19, Next.js 16), backend engineering (Node.js, Express, Socket.IO), database design (PostgreSQL, Prisma), caching infrastructure (Redis), AI integration (OpenAI GPT-4o-mini), cloud deployment (VPS), and automated testing (Jest, Playwright). Every layer is production-grade, documented, and covered by automated tests.')
 
 stats([('50+', 'User Features'), ('1,300+', 'Automated Tests'), ('78,000+', 'Lines of Code'), ('22', 'Days to Ship')])
 
@@ -354,18 +354,18 @@ tech('Transmitted via WebSocket (Socket.IO) for instant delivery. When the recip
 
 H('Voice Messages', level=3)
 P('Users record voice notes directly from the chat input bar. During recording, the other participant sees a "recording\u2026" indicator in real time. Once sent, voice messages display an interactive waveform visualisation showing the audio shape, a duration counter, and playback controls (play, pause, scrub). When the recipient plays the message, the sender receives a "listened" receipt \u2014 equivalent to a read receipt, but specific to audio.')
-tech('Recorded using the Web Audio API and MediaRecorder, encoded as WebM/Opus, uploaded to AWS S3, and streamed on playback. The waveform is pre-computed during recording by sampling audio amplitude data. Played voice notes are cached locally in IndexedDB so repeat listens are instant, even offline.')
+tech('Recorded using the Web Audio API and MediaRecorder, encoded as WebM/Opus, uploaded to local VPS storage, and streamed on playback. The waveform is pre-computed during recording by sampling audio amplitude data. Played voice notes are cached locally in IndexedDB so repeat listens are instant, even offline.')
 
 H('Image Sharing', level=3)
 P('Images appear as inline previews within the conversation, proportionally scaled to fit the message bubble. Tapping any image opens a fullscreen lightbox with a dimmed background, allowing users to view the image at its original resolution. The lightbox supports pinch-to-zoom on mobile and close-on-escape on desktop.')
 img('32-image-lightbox', 'Fullscreen image lightbox')
-tech('On upload, images are processed server-side using the Sharp library to generate multiple resolution variants (thumbnail, medium, full). The frontend loads the smallest variant for the inline preview and the full resolution only when the lightbox is opened, minimising bandwidth usage. All images are stored on S3 with unique hashed filenames.')
+tech('On upload, images are processed server-side using the Sharp library to generate multiple resolution variants (thumbnail, medium, full). The frontend loads the smallest variant for the inline preview and the full resolution only when the lightbox is opened, minimising bandwidth usage. All images are stored on local file storage with unique hashed filenames.')
 
 H('Video Sharing', level=3)
 P('Videos are uploaded and displayed as inline players with a thumbnail preview, file name, and duration. Users tap to play directly within the conversation without leaving the chat. The video player supports standard controls: play, pause, seek, volume, and fullscreen.')
 
 H('File Attachments', level=3)
-P('Chatr supports file uploads up to 50 MB, covering PDFs, Word documents, Excel spreadsheets, ZIP archives, and more. Each attachment is displayed with a type-specific icon (determined by MIME type), the file name, file size, and a download link. Files are uploaded to S3 and streamed directly to the recipient.')
+P('Chatr supports file uploads up to 50 MB, covering PDFs, Word documents, Excel spreadsheets, ZIP archives, and more. Each attachment is displayed with a type-specific icon (determined by MIME type), the file name, file size, and a download link. Files are uploaded to local file storage and streamed directly to the recipient.')
 
 H('Link Previews', level=3)
 P('When a message contains a URL, Chatr automatically fetches the page\u2019s Open Graph metadata (title, description, image, favicon) and renders a rich preview card below the message text. Preview cards show the site name, page title, a description excerpt, and a thumbnail image \u2014 the same way link previews function in Slack and iMessage.')
@@ -671,8 +671,8 @@ P('Redis serves four critical functions: (1) presence tracking (online/away/offl
 P('AI \u2014 OpenAI GPT-4o-mini.', bold=True)
 P('The chatbot (Luna) and automatic conversation summaries use OpenAI\u2019s GPT-4o-mini model via the OpenAI Node.js SDK. Prompts are carefully engineered for conciseness and helpfulness.')
 
-P('Storage \u2014 AWS S3.', bold=True)
-P('All user-uploaded media (images, videos, voice notes, files, avatars, cover images) is stored in S3. Images are processed server-side using the Sharp library, which generates multiple resolution variants (thumbnail, medium, original) on upload.')
+P('Storage \u2014 local VPS storage.', bold=True)
+P('All user-uploaded media (images, videos, voice notes, files, avatars, cover images) is stored in local file storage. Images are processed server-side using the Sharp library, which generates multiple resolution variants (thumbnail, medium, original) on upload.')
 
 H('Real-Time Infrastructure', level=2)
 
@@ -688,7 +688,7 @@ B('When User B opens the conversation and the message scrolls into view, User B\
 P('The entire pipeline from send to receive completes in under 100ms on a typical connection. If User B is offline, the message is stored and delivered on their next connection.')
 
 H('Horizontal Scaling', level=3)
-P('Chatr uses the Socket.IO Redis adapter, which means multiple backend instances can run behind a load balancer and still deliver messages correctly. When Instance 1 receives a message for a user connected to Instance 2, the Redis pub/sub layer ensures the message is relayed to Instance 2 transparently. Scaling horizontally means adding more EC2 instances behind the load balancer \u2014 no code changes required.')
+P('Chatr uses the Socket.IO Redis adapter, which means multiple backend instances can run behind a load balancer and still deliver messages correctly. When Instance 1 receives a message for a user connected to Instance 2, the Redis pub/sub layer ensures the message is relayed to Instance 2 transparently. Scaling horizontally means adding more VPS instances behind the load balancer \u2014 no code changes required.')
 
 H('Database Design', level=2)
 
@@ -708,18 +708,18 @@ H('Media Pipeline', level=2)
 P('When a user uploads a file, the following happens:')
 B('The frontend sends the file to the backend via a multipart POST request.')
 B('The backend validates the file type and size (max 50 MB).')
-B('If the file is an image, Sharp generates three variants: a 200px thumbnail, a 600px medium preview, and the original. All three are uploaded to S3.')
-B('If the file is not an image (video, PDF, archive), it is uploaded to S3 as-is.')
-B('The backend returns the S3 URLs, which are stored in the message record and delivered to the recipient.')
+B('If the file is an image, Sharp generates three variants: a 200px thumbnail, a 600px medium preview, and the original. All three are uploaded to local file storage.')
+B('If the file is not an image (video, PDF, archive), it is uploaded to local file storage as-is.')
+B('The backend returns the local file storage URLs, which are stored in the message record and delivered to the recipient.')
 B('The frontend renders the appropriate preview (image thumbnail, video player, file icon with download link) based on the file type.')
 
 H('Deployment & Scaling', level=2)
 
-P('The production deployment uses five AWS services:')
-B('The Node.js backend runs in PM2 cluster mode across all available CPU cores on an EC2 instance.', prefix='EC2 \u2014')
-B('Managed PostgreSQL with automatic backups, failover, and encryption at rest.', prefix='RDS \u2014')
-B('Managed Redis for presence, rate limiting, pub/sub, and token blacklisting.', prefix='ElastiCache \u2014')
-B('Media storage with server-side encryption and lifecycle policies.', prefix='S3 \u2014')
+P('The production deployment uses five VPS services:')
+B('The Node.js backend runs in PM2 cluster mode across all available CPU cores on an VPS instance.', prefix='VPS \u2014')
+B('Managed PostgreSQL with automatic backups, failover, and encryption at rest.', prefix='PostgreSQL \u2014')
+B('Managed Redis for presence, rate limiting, pub/sub, and token blacklisting.', prefix='Redis \u2014')
+B('Media storage with server-side encryption and lifecycle policies.', prefix='local file storage \u2014')
 B('Reverse proxy, TLS termination, WebSocket upgrade handling, and static file serving.', prefix='Nginx \u2014')
 
 P('The same stack can be run locally using Docker Compose, which provisions PostgreSQL, Redis, the backend, and the frontend in a single command. Development and production environments are architecturally identical.')
@@ -837,7 +837,7 @@ stat_line('Media support', 'Images, video, audio, PDF, documents, archives')
 stat_line('Frontend test coverage', '99%')
 stat_line('Backend test coverage', '73%')
 stat_line('E2E browsers', 'Desktop Chrome + iPhone 14')
-stat_line('Deployment', 'AWS (EC2, RDS, ElastiCache, S3)')
+stat_line('Deployment', 'VPS (VPS, PostgreSQL, Redis, local file storage)')
 stat_line('Offline support', 'IndexedDB cache + outbound message queue + audio cache')
 stat_line('Development time', '22 days')
 stat_line('Total commits', '219')
@@ -860,10 +860,10 @@ H('It Is Tested Like Enterprise Software', level=2, numbered=False)
 P('1,300+ automated tests across three tiers (unit, integration, end-to-end) ensure that every feature works, every edge case is handled, and every deployment is safe. End-to-end tests drive real browsers with two simultaneous test users interacting in real time. 99% frontend coverage and 73% backend coverage exceed the industry average for commercial messaging products. A custom developer dashboard visualises test results, code health, and security posture in real time.')
 
 H('It Is Built on Proven Technology', level=2, numbered=False)
-P('React 19, Next.js 16, Node.js, Express, PostgreSQL, Redis, AWS \u2014 the same stack trusted by Slack, Shopify, Netflix, and Uber. Any JavaScript/TypeScript developer can join the project and be productive on day one. There is no proprietary framework, no exotic language, no vendor-specific tooling. Every technology choice maximises the size of the available talent pool.')
+P('React 19, Next.js 16, Node.js, Express, PostgreSQL, Redis, VPS \u2014 the same stack trusted by Slack, Shopify, Netflix, and Uber. Any JavaScript/TypeScript developer can join the project and be productive on day one. There is no proprietary framework, no exotic language, no vendor-specific tooling. Every technology choice maximises the size of the available talent pool.')
 
 H('It Scales Without Rewriting', level=2, numbered=False)
-P('PM2 cluster mode utilises all CPU cores. The Socket.IO Redis adapter enables horizontal scaling across multiple server instances. PostgreSQL handles millions of messages. S3 handles unlimited media. Nginx load balances traffic. Scaling Chatr means adding servers, not rewriting architecture.')
+P('PM2 cluster mode utilises all CPU cores. The Socket.IO Redis adapter enables horizontal scaling across multiple server instances. PostgreSQL handles millions of messages. local file storage handles unlimited media. Nginx load balances traffic. Scaling Chatr means adding servers, not rewriting architecture.')
 
 H('It Demonstrates Exceptional Engineering Range', level=2, numbered=False)
 P('Frontend development. Backend development. Real-time WebSocket infrastructure. AI integration. Cloud deployment. Database design. Security and authentication. Accessibility. Automated testing at three tiers. Developer tooling. A custom analytics dashboard. Email and SMS services. An embeddable third-party widget. All of this was designed, built, tested, documented, and deployed by a single developer in 22 days. That is not just a product \u2014 it is a statement of capability.', bold=True, size=10.5)

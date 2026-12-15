@@ -166,25 +166,9 @@ Chatr uses `gpt-4o-mini` by default — the cheapest model. Typical usage costs 
 
 ---
 
-### AWS S3 (File Storage — Production Only)
+### File storage
 
-Used for: storing uploaded images, videos, voice notes, and files in production.
-
-**Without it:** Files are stored on the local filesystem at `backend/uploads/`. This is the default in development and works fine.
-
-**Setup (production only):**
-
-1. Create an S3 bucket in your AWS account
-2. Create an IAM user with `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` permissions
-3. Add to `backend/.env`:
-
-```env
-NODE_ENV=production
-S3_BUCKET=your-bucket-name
-AWS_REGION=eu-west-2
-AWS_ACCESS_KEY_ID=AKIA...
-AWS_SECRET_ACCESS_KEY=your-secret-key
-```
+Uploaded images, videos, voice notes and files are stored on the VPS filesystem at `backend/uploads`. No object-storage account or storage credentials are required. Keep this directory in backups when deploying.
 
 ---
 
@@ -212,12 +196,6 @@ JWT_SECRET=pick-any-string-at-least-32-characters-long
 
 # ── AI (OpenAI) ──────────────────────────────────────
 # OPENAI_API_KEY=sk-your-key
-
-# ── File Storage (AWS S3 — production only) ──────────
-# S3_BUCKET=your-bucket
-# AWS_REGION=eu-west-2
-# AWS_ACCESS_KEY_ID=AKIA...
-# AWS_SECRET_ACCESS_KEY=your-secret
 
 # ── Dashboard ────────────────────────────────────────
 # DASHBOARD_TEST_PASSWORD=optional-password-for-test-runner
@@ -271,7 +249,7 @@ Chatr includes deployment scripts for an Ubuntu VPS with Nginx, SSL, systemd, Po
 You'll need:
 - An **Ubuntu VPS** with ports 22, 80, and 443 open
 - PostgreSQL 16 and Redis 7 installed locally
-- Optional S3-compatible object storage for production uploads
+- Optional local file storage-compatible object storage for production uploads
 - A **domain** with DNS A records pointing to the VPS IP
 
 ### 2. Configure `.env.deploy`
@@ -280,26 +258,26 @@ You'll need:
 cp .env.deploy.example .env.deploy
 ```
 
-Fill in your server address, SSH key path, database credentials, Redis host, JWT secret, AWS keys, and domain. See `.env.deploy.example` for documentation of every field.
+Fill in your VPS SSH alias, local database credentials, Redis host, JWT secret, and domain. See `.env.deploy.example` for documentation of every field.
 
 ### 3. Deploy
 
 ```bash
-# Full deploy (code, build, Nginx, SSL)
-bash aws.sh
-
-# Or deploy only what changed
-bash aws.sh backend    # rebuild & restart backend only
-bash aws.sh frontend   # rebuild & restart frontend only
-bash aws.sh docs       # sync Documentation folder only
-bash aws.sh storybook  # build & sync Storybook only
+# Deploy from the project root using the VPS deployment procedure.
+# Preserve backend/.env and backend/uploads, then run:
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run widget:build
+npm run build
+sudo systemctl restart chatr-backend chatr-frontend chatr-website
 ```
 
 > **Note:** The marketing website is deployed separately from the `chatr-website` repository. A top-level `deploy.sh` in the project root orchestrates deploying both the app (`app.chatr-app.online`) and website (`chatr-app.online`).
 
 ### Deploying
 
-Deployment is manual. Run `bash aws.sh` from the project root whenever you're ready to ship.
+Deployment is manual. Use the VPS deployment checklist whenever you're ready to ship.
 
 ---
 
@@ -312,6 +290,6 @@ Deployment is manual. Run `bash aws.sh` from the project root whenever you're re
 | Emails not sending | Check `MAILTRAP_API_KEY` in `.env`. Without it, codes print to the console |
 | SMS not sending | SMS is suppressed in dev by default. Set `ENABLE_SMS=1` to enable |
 | Luna not responding | Set `OPENAI_API_KEY` in `.env`. Without it, Luna is disabled |
-| File uploads failing in prod | Ensure `S3_BUCKET`, `AWS_REGION`, and AWS credentials are set |
+| File uploads failing in production | Check that `backend/uploads` exists and is writable by the service user |
 | Git hooks not running | Run `npm install` from the project root to reinstall Husky |
 | Tests failing on commit | Fix the failing tests, or bypass with `git commit --no-verify` |

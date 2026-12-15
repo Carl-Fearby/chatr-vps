@@ -23,11 +23,6 @@ const nextConfig = {
         port: '3002',
         pathname: '/uploads/**',
       },
-      {
-        protocol: 'https',
-        hostname: '*.amazonaws.com',
-        pathname: '/**',
-      },
     ],
     unoptimized: process.env.NODE_ENV === 'production',
   },

@@ -34,11 +34,11 @@
 
 ## 1. Executive Summary
 
-Chatr is a **fully functional, production-deployed, real-time messaging platform** that demonstrates the breadth of a funded engineering team — delivered by a single developer in 30 days. It is not a prototype or proof of concept. It is a working product with 50+ user-facing features, 3,000+ automated tests, and a deployment running on AWS infrastructure.
+Chatr is a **fully functional, production-deployed, real-time messaging platform** that demonstrates the breadth of a funded engineering team — delivered by a single developer in 30 days. It is not a prototype or proof of concept. It is a working product with 50+ user-facing features, 3,000+ automated tests, and a deployment running on VPS infrastructure.
 
 **For a commercial audience**, Chatr shows what a complete product looks like when messaging, AI, and customer support converge into a single platform. Its embeddable chat widget allows any business to add real-time customer support to their website with a single line of code — competing directly with tools like Intercom (£39–£99/seat/month) at zero recurring cost.
 
-**For a technical audience**, Chatr demonstrates mastery across frontend development (React 19, Next.js 16), backend engineering (Node.js, Express, Socket.IO), database design (PostgreSQL, Prisma), caching infrastructure (Redis), AI integration (OpenAI GPT-4o-mini), cloud deployment (AWS), and automated testing (Jest, Playwright). Every layer is production-grade, documented, and covered by automated tests.
+**For a technical audience**, Chatr demonstrates mastery across frontend development (React 19, Next.js 16), backend engineering (Node.js, Express, Socket.IO), database design (PostgreSQL, Prisma), caching infrastructure (Redis), AI integration (OpenAI GPT-4o-mini), cloud deployment (VPS), and automated testing (Jest, Playwright). Every layer is production-grade, documented, and covered by automated tests.
 
 > This document serves as both a commercial presentation and a technical reference. Each section explains what a feature does, why it matters commercially, and how it is implemented technically.
 
@@ -213,7 +213,7 @@ bash dev.sh
 | Profile image upload | Crop, resize, and upload profile photos |
 | Cover image upload | Banner-style cover photo with crop tool |
 | Image processing | Server-side Sharp resizing (multiple variants: 400px, 320px, 96px) |
-| S3 storage | Production file storage on AWS S3, local dev fallback |
+| local file storage storage | Production file storage on local VPS storage, local dev fallback |
 
 ### 7.4 Presence & Status
 
@@ -332,7 +332,7 @@ Chatr delivers a messaging experience that matches or exceeds what users expect 
 
 **Text Messages** — Delivery status tracking through three states: "sending" (clock icon), "delivered" (single tick), and "read" (double tick, blue). Messages are grouped by date with separator headers and consecutive messages from the same sender are visually grouped. Transmitted via WebSocket (Socket.IO) for instant delivery — under 100ms when the recipient is online.
 
-**Voice Messages** — Users record voice notes directly from the chat input bar. Voice messages display an interactive waveform visualisation, duration counter, and playback controls. The sender receives a "listened" receipt when the recipient plays the message. Recorded using the Web Audio API and MediaRecorder, encoded as WebM/Opus, uploaded to AWS S3.
+**Voice Messages** — Users record voice notes directly from the chat input bar. Voice messages display an interactive waveform visualisation, duration counter, and playback controls. The sender receives a "listened" receipt when the recipient plays the message. Recorded using the Web Audio API and MediaRecorder, encoded as WebM/Opus, uploaded to local VPS storage.
 
 **Image Sharing** — Images appear as inline previews. Tapping opens a fullscreen lightbox with pinch-to-zoom on mobile. Server-side Sharp processing generates thumbnail, medium, and full-resolution variants.
 
@@ -628,10 +628,10 @@ Circular avatar, 16:9 cover banner with built-in crop tools. Display name, bio, 
 | **AI** | OpenAI GPT-4o-mini (bot replies, conversation summaries) |
 | **Email** | Mailtrap (verification, login OTP, password reset) |
 | **SMS** | SMS Works API (phone verification, login OTP) |
-| **Storage** | AWS S3 (production), local filesystem (development) |
+| **Storage** | local VPS storage (production), local filesystem (development) |
 | **Image processing** | Sharp (multi-variant resizing) |
 | **Auth** | JWT (7-day), TOTP 2FA (Speakeasy), Redis token blacklist |
-| **Deployment** | AWS EC2 + RDS + ElastiCache + S3, PM2 (cluster mode), Nginx |
+| **Deployment** | VPS VPS + PostgreSQL + Redis + local file storage, PM2 (cluster mode), Nginx |
 | **Containers** | Docker Compose (PostgreSQL + Redis for local dev) |
 | **Monorepo** | npm workspaces (frontend, backend) |
 
@@ -724,7 +724,7 @@ graph TD
 
     Express --> PostgreSQL[(PostgreSQL 16<br/>Prisma ORM)]
     Express --> Redis[(Redis 7<br/>pub/sub · presence<br/>sessions · rate limits)]
-    Express --> S3[(AWS S3<br/>file storage)]
+    Express --> local file storage[(local VPS storage<br/>file storage)]
 
     NextJS --> Express
 ```
@@ -734,9 +734,9 @@ PM2 runs the backend in **cluster mode** (`instances: 'max'`) with the Redis ada
 ### 16.8 Infrastructure Scaling
 
 - **PM2 Cluster Mode** — Backend runs in cluster mode across all CPU cores. Add instances behind a load balancer for horizontal scaling — no code changes.
-- **Managed PostgreSQL (RDS)** — Automated backups, point-in-time recovery, read replicas for scaling reads. Prisma handles connection pooling.
-- **Redis Adapter (ElastiCache)** — Socket.IO Redis adapter enables WebSocket events across multiple backend instances. Managed Redis with failover.
-- **S3 Media Storage** — All uploaded files stored in S3 with server-side processing (Sharp for images). CDN-ready URLs, unlimited storage.
+- **Managed PostgreSQL (PostgreSQL)** — Automated backups, point-in-time recovery, read replicas for scaling reads. Prisma handles connection pooling.
+- **Redis Adapter (Redis)** — Socket.IO Redis adapter enables WebSocket events across multiple backend instances. Managed Redis with failover.
+- **local file storage Media Storage** — All uploaded files stored in local file storage with server-side processing (Sharp for images). CDN-ready URLs, unlimited storage.
 - **Nginx Reverse Proxy** — SSL termination, WebSocket proxying, gzip compression, and static asset caching. Let's Encrypt auto-renewal.
 - **Zero-Downtime Deploy** — PM2 handles rolling restarts. Deploy new code while existing connections stay active. No maintenance windows.
 
@@ -752,7 +752,7 @@ PM2 runs the backend in **cluster mode** (`instances: 'max'`) with the Redis ada
 ### 16.10 Deployment Options
 
 - **Local (Docker)** — `bash dev.sh` — Docker Compose spins up PostgreSQL and Redis. All servers start with hot reload. Ready in under 60 seconds.
-- **AWS (Production)** — `bash aws.sh` — Deploys to EC2 with RDS, ElastiCache, S3, Nginx, SSL, and PM2 cluster mode.
+- **VPS (Production)** — `bash systemd deployment` — Deploys to VPS with PostgreSQL, Redis, local file storage, Nginx, SSL, and PM2 cluster mode.
 - **Any Cloud** — Standard Node.js + PostgreSQL + Redis. Works on DigitalOcean, Hetzner, Railway, Render, Azure, GCP — anywhere that runs Docker or Node.js.
 
 ### 16.11 Live URLs
@@ -1014,10 +1014,10 @@ scripts/              # Dev & deploy tools
 |------|-------|----------|
 | **Community** | £0 forever | Full source code (MIT), Getting Started guide, documentation & API reference, GitHub Issues, community discussions |
 | **Pay As You Go** | £15/hour | Everything in Community + 1-on-1 expert support, setup & deployment help, troubleshooting & debugging, 48-hour response time |
-| **Starter** (Most Popular) | £99/month | 8 hours/month (£12.38/hr), additional hours at £12/hr, 24-hour response time, email & video call support, AWS deployment assistance |
+| **Starter** (Most Popular) | £99/month | 8 hours/month (£12.38/hr), additional hours at £12/hr, 24-hour response time, email & video call support, VPS deployment assistance |
 | **Professional** | £249/month | 20 hours/month (£12.45/hr), additional hours at £10/hr, same-day response, custom feature development, priority bug fixes, architecture & scaling advice |
 
-**What's included in support:** Setup and installation, AWS/cloud deployment, environment configuration, database migrations, Nginx & SSL setup, widget integration, custom branding, feature customisation, performance tuning, troubleshooting, and architecture guidance.
+**What's included in support:** Setup and installation, VPS deployment, environment configuration, database migrations, Nginx & SSL setup, widget integration, custom branding, feature customisation, performance tuning, troubleshooting, and architecture guidance.
 
 ### Cost of Delay
 
@@ -1029,7 +1029,7 @@ scripts/              # Dev & deploy tools
 | 50 agents | £23,400 | £0 | £23,400 | £117,000 |
 | 100 agents | £46,800 | £0 | £46,800 | £234,000 |
 
-> **Infrastructure cost:** A single AWS EC2 t3.small (~£15/month) runs the entire Chatr platform — backend, frontend, and widget. Add RDS and ElastiCache for managed databases and you're still under £100/month total, regardless of team size.
+> **Infrastructure cost:** A single VPS VPS t3.small (~£15/month) runs the entire Chatr platform — backend, frontend, and widget. Add PostgreSQL and Redis for managed databases and you're still under £100/month total, regardless of team size.
 
 ### ROI Analysis
 
@@ -1037,7 +1037,7 @@ scripts/              # Dev & deploy tools
 - **50-Person Team** — £23,400/yr saved vs. Intercom. Over 5 years, that's £117,000 back in your budget.
 - **White-Label Reseller** — Unlimited. Deploy per-client instances. Charge clients a flat fee while your cost stays at £0/seat.
 
-> **Total cost of ownership:** Chatr costs nothing to license. Your only expense is infrastructure — a single AWS EC2 instance (from ~£15/month) runs the entire platform. Compare that to £39–99/seat/month for Intercom, Drift, or Zendesk.
+> **Total cost of ownership:** Chatr costs nothing to license. Your only expense is infrastructure — a single VPS VPS instance (from ~£15/month) runs the entire platform. Compare that to £39–99/seat/month for Intercom, Drift, or Zendesk.
 
 ### Build vs Buy
 
@@ -1048,7 +1048,7 @@ scripts/              # Dev & deploy tools
 | DevOps / Infrastructure Engineer | 2 months | £12,000–£18,000 |
 | QA / Test Engineer | 3 months | £15,000–£22,000 |
 | Project Manager | 6 months | £20,000–£30,000 |
-| AWS Infrastructure (dev + staging + prod) | 6 months | £3,000–£6,000 |
+| VPS Infrastructure (dev + staging + prod) | 6 months | £3,000–£6,000 |
 | Third-party services (email, SMS, AI) | 6 months | £1,500–£3,000 |
 | **Total Estimate** | **3–6 months** | **£111,500–£164,000** |
 
@@ -1119,7 +1119,7 @@ Feature-for-feature comparison with the biggest names in messaging and live chat
 | Frontend coverage | **99%** |
 | Backend coverage | **73%** |
 | E2E browsers | **Chrome + iPhone 14** |
-| Deployment | **AWS** |
+| Deployment | **VPS** |
 | Offline support | **IndexedDB + queue** |
 | Development time | **30 days** |
 | Total commits | **243** |
@@ -1142,7 +1142,7 @@ Feature-for-feature comparison with the biggest names in messaging and live chat
 
 8. **Accessibility** — ARIA roles, live regions, keyboard navigation, focus management, screen reader labels — throughout every component.
 
-9. **Production deployment** — AWS (EC2 + RDS + ElastiCache + S3), PM2 cluster mode, Nginx reverse proxy, Docker Compose for local dev.
+9. **Production deployment** — VPS (VPS + PostgreSQL + Redis + local file storage), PM2 cluster mode, Nginx reverse proxy, Docker Compose for local dev.
 
 10. **Mobile-first** — Responsive design, safe area insets, bottom navigation, slide-up sheets, touch-friendly interactions.
 
@@ -1171,9 +1171,9 @@ Feature-for-feature comparison with the biggest names in messaging and live chat
 
 **It Is Tested Like Enterprise Software** — 3,000+ tests across three tiers. 99% frontend and 73% backend coverage. Custom dashboard visualises test results, code health, and security in real time.
 
-**It Is Built on Proven Technology** — React 19, Next.js 16, Node.js, PostgreSQL, Redis, AWS — the same stack trusted by Slack, Shopify, Netflix, and Uber. Any JavaScript developer can be productive on day one.
+**It Is Built on Proven Technology** — React 19, Next.js 16, Node.js, PostgreSQL, Redis, VPS — the same stack trusted by Slack, Shopify, Netflix, and Uber. Any JavaScript developer can be productive on day one.
 
-**It Scales Without Rewriting** — PM2 cluster mode, Socket.IO Redis adapter, managed PostgreSQL, S3. Scaling means adding servers, not rewriting architecture.
+**It Scales Without Rewriting** — PM2 cluster mode, Socket.IO Redis adapter, managed PostgreSQL, local file storage. Scaling means adding servers, not rewriting architecture.
 
 **It Demonstrates Exceptional Engineering Range** — Frontend. Backend. Real-time WebSocket infrastructure. AI integration. Cloud deployment. Database design. Security. Accessibility. Three-tier testing. Developer tooling. Analytics dashboard. Email/SMS services. Embeddable widget. All designed, built, tested, documented, and deployed by a single developer in 30 days.
 

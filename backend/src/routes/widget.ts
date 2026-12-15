@@ -8,7 +8,6 @@ import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
 import { authenticateToken } from '../middleware/auth';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getPresence } from '../lib/redis';
 
 const router = Router();
@@ -677,36 +676,16 @@ router.get('/history', authenticateToken as any, async (req: any, res: Response)
  */
 // ── POST /api/widget/upload ───────────────────────────────────────────────────
 // Allows guest users to upload file attachments
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-const S3_BUCKET = process.env.S3_BUCKET || '';
-const AWS_REGION = process.env.AWS_REGION || 'eu-west-2';
-
-const s3 = IS_PRODUCTION ? new S3Client({
-  region: AWS_REGION,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
-  },
-}) : null;
-
-async function uploadToS3(buffer: Buffer, key: string, mimeType: string): Promise<string> {
-  if (!s3) throw new Error('S3 not configured');
-  await s3.send(new PutObjectCommand({ Bucket: S3_BUCKET, Key: key, Body: buffer, ContentType: mimeType }));
-  return `https://${S3_BUCKET}.s3.${AWS_REGION}.amazonaws.com/${key}`;
-}
-
 const messagesDir = path.join(__dirname, '../../uploads/messages');
-if (!IS_PRODUCTION && !fs.existsSync(messagesDir)) fs.mkdirSync(messagesDir, { recursive: true });
+if (!fs.existsSync(messagesDir)) fs.mkdirSync(messagesDir, { recursive: true });
 
-const widgetStorage = IS_PRODUCTION
-  ? multer.memoryStorage()
-  : multer.diskStorage({
-      destination: (_req, _file, cb) => cb(null, messagesDir),
-      filename: (_req, file, cb) => {
-        const ext = path.extname(file.originalname);
-        cb(null, `widget-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
-      },
-    });
+const widgetStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, messagesDir),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    cb(null, `widget-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+  },
+});
 
 const allowedMimes = [
   'image/jpeg', 'image/png', 'image/gif', 'image/webp',
@@ -739,14 +718,7 @@ router.post('/upload', authenticateToken as any, widgetUpload.single('file') as 
     const agent = await prisma.user.findFirst({ where: { isSupport: true, emailVerified: true }, select: { id: true } });
     if (!agent) return res.status(503).json({ error: 'Support unavailable' });
 
-    let fileUrl: string;
-    if (IS_PRODUCTION) {
-      const ext = path.extname(req.file.originalname);
-      const key = `uploads/messages/widget-${Date.now()}${ext}`;
-      fileUrl = await uploadToS3(req.file.buffer, key, req.file.mimetype);
-    } else {
-      fileUrl = `/uploads/messages/${req.file.filename}`;
-    }
+    const fileUrl = `/uploads/messages/${req.file.filename}`;
 
     const isImage = req.file.mimetype.startsWith('image/');
     const isVideo = req.file.mimetype.startsWith('video/');

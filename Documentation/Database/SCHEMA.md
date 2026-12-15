@@ -143,8 +143,8 @@ Represents a registered account.
 | firstName | String | Nullable | First name |
 | lastName | String | Nullable | Last name |
 | password | String | — | bcrypt hash |
-| profileImage | String | Nullable | Relative URL path (local) or S3 URL |
-| coverImage | String | Nullable | Relative URL path (local) or S3 URL |
+| profileImage | String | Nullable | Relative URL path (local) or local file storage URL |
+| coverImage | String | Nullable | Relative URL path (local) or local file storage URL |
 | showOnlineStatus | Boolean | Default true | Whether this user's presence is visible to others |
 | twoFactorSecret | String | Nullable | TOTP secret |
 | twoFactorEnabled | Boolean | Default false | 2FA active flag |
@@ -181,7 +181,7 @@ A direct message between two users.
 | isRead | Boolean | Default false | Read flag |
 | readAt | DateTime | Nullable | When read |
 | createdAt | DateTime | Default now() | — |
-| fileUrl | String | Nullable | Relative path or S3 URL to uploaded file |
+| fileUrl | String | Nullable | Relative path or local file storage URL to uploaded file |
 | fileName | String | Nullable | Original filename |
 | fileSize | Int | Nullable | Bytes |
 | fileType | String | Nullable | MIME type |

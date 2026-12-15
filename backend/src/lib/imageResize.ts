@@ -1,20 +1,6 @@
 import sharp from 'sharp';
 import path from 'path';
 import fs from 'fs';
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
-
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-const S3_BUCKET = process.env.S3_BUCKET || '';
-const AWS_REGION = process.env.AWS_REGION || 'eu-west-2';
-
-const s3 = IS_PRODUCTION ? new S3Client({
-  region: AWS_REGION,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
-  },
-}) : null;
-
 const JPEG_QUALITY = 70;
 
 export interface ImageVariant {
@@ -54,20 +40,11 @@ export async function processImageVariants(
       .jpeg({ quality: JPEG_QUALITY })
       .toBuffer();
 
-    if (IS_PRODUCTION && s3) {
-      const key = `uploads/${subfolder}/${filename}`;
-      await s3.send(new PutObjectCommand({
-        Bucket: S3_BUCKET, Key: key, Body: resized, ContentType: 'image/jpeg',
-      }));
-      const url = `https://${S3_BUCKET}.s3.${AWS_REGION}.amazonaws.com/${key}`;
-      if (variant.suffix === '') fullUrl = url;
-    } else {
-      const dir = path.join(__dirname, '../../uploads', subfolder);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, filename), resized);
-      const url = `/uploads/${subfolder}/${filename}`;
-      if (variant.suffix === '') fullUrl = url;
-    }
+    const dir = path.join(__dirname, '../../uploads', subfolder);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, filename), resized);
+    const url = `/uploads/${subfolder}/${filename}`;
+    if (variant.suffix === '') fullUrl = url;
   }
 
   return fullUrl;
@@ -85,18 +62,11 @@ export async function deleteImageVariants(
   for (const variant of variants) {
     const variantUrl = getVariantUrl(fullUrl, variant.suffix);
 
-    if (IS_PRODUCTION && s3) {
-      try {
-        const key = variantUrl.replace(`https://${S3_BUCKET}.s3.${AWS_REGION}.amazonaws.com/`, '');
-        await s3.send(new DeleteObjectCommand({ Bucket: S3_BUCKET, Key: key }));
-      } catch { /* best effort */ }
-    } else {
-      try {
-        const urlPath = variantUrl.startsWith('http') ? new URL(variantUrl).pathname : variantUrl;
-        const filePath = path.join(__dirname, '../..', urlPath);
-        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-      } catch { /* best effort */ }
-    }
+    try {
+      const urlPath = variantUrl.startsWith('http') ? new URL(variantUrl).pathname : variantUrl;
+      const filePath = path.join(__dirname, '../..', urlPath);
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    } catch { /* best effort */ }
   }
 }
 
