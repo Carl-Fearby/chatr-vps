@@ -159,10 +159,10 @@ export function getVerificationEmailHtml(code: string, userId: string): string {
 </head>
 <body>
   <div class="container">
-    <div class="logo">
-      <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
-    </div>
     <div class="content">
+      <div class="logo">
+        <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
+      </div>
       <h1>Welcome to ${MAIL_FROM_NAME}!</h1>
       <p>Thank you for registering. To complete your registration, please verify your email address using the code below:</p>
       
@@ -243,10 +243,10 @@ export function getLoginVerificationEmailHtml(code: string, username: string): s
 </head>
 <body>
   <div class="container">
-    <div class="logo">
-      <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
-    </div>
     <div class="content">
+      <div class="logo">
+        <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
+      </div>
       <h1>Login Verification</h1>
       <p>Hello ${username},</p>
       <p>We received a login attempt for your account. Please use the code below to complete your login:</p>
@@ -329,10 +329,10 @@ export function getPasswordResetEmailHtml(code: string, username: string, email:
 </head>
 <body>
   <div class="container">
-    <div class="logo">
-      <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
-    </div>
     <div class="content">
+      <div class="logo">
+        <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
+      </div>
       <h1>Password Reset Request</h1>
       <p>Hello ${username},</p>
       <p>We received a request to reset your password. Use the button below to continue:</p>
