@@ -6,6 +6,7 @@ import { authenticateToken } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
 import { getPresence, getAllOnlineUserIds, getMultiplePresences } from '../lib/redis';
 import { deleteWidgetGuestData } from '../lib/widgetHousekeeping';
+import { resolveVisitorLocation } from '../lib/visitorLocation';
 
 const router = Router();
 
@@ -209,6 +210,7 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
       totalMessages,
       ...(() => {
         const context = (g.widgetContext && typeof g.widgetContext === 'object') ? g.widgetContext as Record<string, any> : {};
+        const resolvedLocation = resolveVisitorLocation(context.ipAddress || null, {});
         return {
           currentPage: context.pageUrl || null,
           pageTitle: context.pageTitle || null,
@@ -232,7 +234,13 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
           detailsRequestedAt: context.detailsRequestedAt || null,
           conversationStatus: context.conversationStatus || 'active',
           visitCount: Number(context.visitCount || 1),
-          location: { ipAddress: context.ipAddress || null, countryCode: context.countryCode || null, country: context.country || null, region: context.region || null, city: context.city || null },
+          location: {
+            ipAddress: context.ipAddress || null,
+            countryCode: context.countryCode || resolvedLocation.countryCode || null,
+            country: context.country || resolvedLocation.country || null,
+            region: context.region || resolvedLocation.region || null,
+            city: context.city || resolvedLocation.city || null,
+          },
         };
       })(),
       online: presence?.status === 'online',
