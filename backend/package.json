@@ -20,6 +20,8 @@
     "seed:bot": "ts-node -r tsconfig-paths/register --project tsconfig.seed.json prisma/seed-ai-bot.ts",
     "seed:support": "ts-node --project tsconfig.seed.json prisma/seed-support-user.ts",
     "cleanup:e2e": "ts-node --project tsconfig.seed.json prisma/cleanup-e2e.ts"
+    ,"seed:live-e2e": "tsx scripts/temporary-live-e2e.ts"
+    ,"reset:live-e2e": "tsx scripts/reset-temporary-live-e2e.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

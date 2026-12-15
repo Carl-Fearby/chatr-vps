@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.69 — 2026-12-15
+
+**Commit:** `d135e9f` — test: add guarded temporary live e2e fixture
+
+---
+
 ## v0.1.68 — 2026-12-15
 
 **Commit:** `4eee0e6` — feat: complete Chatr rebrand and populated product screenshots
