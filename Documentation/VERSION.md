@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.76 — 2026-12-15
+
+**Commit:** `fc6af36` — Align OTP back control with app logo
+
+---
+
 ## v0.1.75 — 2026-12-15
 
 **Commit:** `329ead2` — Place email branding inside dark content panel

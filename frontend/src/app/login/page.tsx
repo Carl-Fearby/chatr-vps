@@ -263,22 +263,35 @@ export default function LoginPage() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <div className={`${styles.logoWrap} glass-logo`}>
-          <Image
-            src="/images/logo-horizontal.png"
-            alt={PRODUCT_NAME}
-            width={200}
-            height={66}
-            priority
-            style={{ width: 200, height: "auto" }}
-          />
-        </div>
-
         {verificationStep ? (
-          <div className={styles.verificationView}>
+          <div className={styles.verificationHeader}>
             <button type="button" className={styles.backButton} onClick={resetVerification}>
               <i className="fas fa-arrow-left" /> Back
             </button>
+            <Image
+              src="/images/logo-horizontal.png"
+              alt={PRODUCT_NAME}
+              width={200}
+              height={66}
+              priority
+              style={{ width: 200, height: "auto" }}
+            />
+          </div>
+        ) : (
+          <div className={`${styles.logoWrap} glass-logo`}>
+            <Image
+              src="/images/logo-horizontal.png"
+              alt={PRODUCT_NAME}
+              width={200}
+              height={66}
+              priority
+              style={{ width: 200, height: "auto" }}
+            />
+          </div>
+        )}
+
+        {verificationStep ? (
+          <div className={styles.verificationView}>
             <div className={styles.verificationHeading}>
               <h1>
                 {verificationStep.verificationType === "login"
