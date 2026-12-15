@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.74 — 2026-12-15
+
+**Commit:** `479cda1` — Polish app OTP form layout
+
+---
+
 ## v0.1.73 — 2026-12-15
 
 **Commit:** `a7cd3b0` — Replace app OTP panel with full auth step

@@ -294,6 +294,7 @@ export default function LoginPage() {
               email={verificationStep.email}
               verificationType={verificationStep.verificationType}
               verificationMethod={verificationStep.verificationMethod}
+              showLogo={false}
               onNextVerification={({ userId, verificationType }) =>
                 setVerificationStep({ userId, verificationType, verificationMethod: "sms" })
               }

@@ -20,6 +20,7 @@ interface EmailVerificationProps {
   verificationType?: 'email' | 'login' | 'phone'; // Type of verification
   verificationMethod?: 'email' | 'sms';
   onNextVerification?: (next: { userId: string; verificationType: 'phone' }) => void;
+  showLogo?: boolean;
 }
 
 export function EmailVerificationContent({
@@ -29,6 +30,7 @@ export function EmailVerificationContent({
   verificationType = 'email',
   verificationMethod = 'email',
   onNextVerification,
+  showLogo = true,
 }: EmailVerificationProps) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -273,18 +275,9 @@ export function EmailVerificationContent({
 
   return (
     <>
-      {/* Logo - matching AuthPanel style */}
-      <div className="auth-panel-logo">
-        <Image
-          src="/images/logo-horizontal.png"
-          alt={PRODUCT_NAME}
-          width={180}
-          height={60}
-          priority
-          style={{ width: '180px', height: 'auto' }}
-          className={styles.logoImg}
-        />
-      </div>
+      {showLogo && <div className="auth-panel-logo">
+        <Image src="/images/logo-horizontal.png" alt={PRODUCT_NAME} width={180} height={60} priority style={{ width: '180px', height: 'auto' }} className={styles.logoImg} />
+      </div>}
 
       <div className={styles.intro}>
         <p className={styles.introText}>
@@ -379,7 +372,7 @@ export function EmailVerificationContent({
           <i className="fas fa-lightbulb"></i>{' '}
           {verificationMethod === 'sms' || verificationType === 'phone'
             ? 'Check your phone for the SMS code'
-            : 'Check your spam folder if you don&apos;t see the email'}
+            : "Check your spam folder if you don't see the email"}
         </p>
       </div>
     </>
