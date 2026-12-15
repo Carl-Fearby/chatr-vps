@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch --ignore=../node_modules --ignore=node_modules src/index.ts",
-    "build": "tsc",
+    "build": "tsc && mkdir -p dist/generated && cp -R src/generated/. dist/generated/",
     "start": "node dist/index.js",
     "lint": "eslint src",
     "test": "jest",
