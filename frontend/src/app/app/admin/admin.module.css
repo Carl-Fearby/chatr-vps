@@ -79,7 +79,7 @@
 .infoLine > span:first-child { color: var(--text-secondary); }
 .infoLine > span:last-child { color: var(--text-primary); overflow-wrap: anywhere; }
 .onlineText { color: #22c55e !important; }
-.urlValue { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.66rem; }
+.urlValue { color: #38f0e4; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.66rem; overflow-wrap: anywhere; }
 .mutedText { color: var(--text-secondary); font-size: 0.72rem; }
 
 .divider {
@@ -428,6 +428,7 @@
 }
 
 .cardPage i { color: var(--blue-500); }
+.urlHighlight { color: #38f0e4; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 .cardPage a { color: var(--blue-500); overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
 .cardPage a:hover { text-decoration: underline; }
 .cardHistory { font-size: 0.65rem; color: var(--text-secondary); margin-bottom: 0.25rem; }
@@ -548,7 +549,7 @@
 .historyList a { color: var(--blue-500); text-decoration: none; }
 .historyList a:hover { text-decoration: underline; }
 .historyList span { margin-left: 0.4rem; opacity: 0.65; }
-.historyList .historyUrl { display: block; margin-left: 0; color: var(--text-primary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.65rem; overflow-wrap: anywhere; opacity: 1; }
+.historyList .historyUrl { display: block; margin-left: 0; color: #38f0e4; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.65rem; overflow-wrap: anywhere; opacity: 1; }
 .historyList .historyTitleInline { display: block; margin-left: 0; color: var(--text-secondary); font-size: 0.64rem; opacity: 1; }
 .historyEntry { padding: 0.45rem 0 !important; border-bottom: 1px solid var(--bg-container); }
 .historyEntry:last-child { border-bottom: 0; }

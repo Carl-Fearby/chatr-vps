@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.81 — 2026-12-15
+
+**Commit:** `7b58844` — Highlight visitor URLs in support view
+
+---
+
 ## v0.1.80 — 2026-12-15
 
 **Commit:** `316d784` — Keep visitor page details non-clickable

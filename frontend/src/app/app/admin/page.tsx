@@ -574,7 +574,7 @@ export default function AdminPage() {
                 )}
                 <div className={styles.cardPage}>
                   <i className="fas fa-globe" /> {siteName(c.currentPage) || 'Site not reported'}
-                  {c.currentPage && <span title={c.currentPage}>{c.pageTitle || pagePath(c.currentPage)}</span>}
+                  {c.currentPage && <span className={styles.urlHighlight} title={c.currentPage}>{c.pageTitle || pagePath(c.currentPage)}</span>}
                 </div>
                 <div className={styles.cardHistory}>{c.pathHistory?.length || 0} page{c.pathHistory?.length === 1 ? '' : 's'} viewed{(c.mergedSessionCount || 1) > 1 ? ` · ${c.mergedSessionCount} sessions merged` : ''}</div>
                 <div className={styles.cardMeta}>
