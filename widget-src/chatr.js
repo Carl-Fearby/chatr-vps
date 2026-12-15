@@ -1138,7 +1138,8 @@
 
     var avatarHtml = '';
     if (!isSent) {
-      avatarHtml = '<div class="chatr-msg-avatar" aria-hidden="true"><img src="' + DEFAULT_PROFILE + '" style="' + AVATAR_IMG_CSS + '" onerror="this.style.display=\'none\'"/></div>';
+      var messageAvatar = buildAvatarUrl(state.supportAvatar || DEFAULT_PROFILE) || DEFAULT_PROFILE;
+      avatarHtml = '<div class="chatr-msg-avatar" aria-hidden="true"><img src="' + escHtml(messageAvatar) + '" style="' + AVATAR_IMG_CSS + '"/></div>';
     }
 
     var isAudioMsg = msg.type === 'audio' || (msg.mimeType && msg.mimeType.startsWith('audio/'));
@@ -1833,8 +1834,17 @@
 
     // Incoming message from support agent
     state.socket.on('message:received', function (data) {
-      // Only show messages from the support agent
-      if (data.senderId !== state.supportAgentId) return;
+      // Accept replies from any support agent working the shared visitor
+      // conversation, not only the original assigned agent.
+      if (data.senderId !== state.supportAgentId && data.senderIsSupport !== true) return;
+
+      if (data.senderIsSupport === true && data.senderId !== state.supportAgentId) {
+        state.supportAgentId = data.senderId;
+        state.supportName = data.senderDisplayName || state.supportName;
+        state.supportAvatar = data.senderProfileImage || state.supportAvatar;
+        elName.textContent = firstName(state.supportName);
+        if (state.supportAvatar) setAvatarContent(state.supportAvatar, state.supportName);
+      }
 
       hideTyping();
       state.agentTyping = false;
@@ -1850,7 +1860,7 @@
         type:          data.type,
         fileName:      data.fileName,
         fileSize:      data.fileSize,
-        fileType:      data.fileType || data.mimeType,
+          fileType:      data.fileType || data.mimeType,
         audioWaveform: data.audioWaveform || data.waveform,
         audioDuration: data.audioDuration || data.duration,
         createdAt:     data.timestamp || data.createdAt || new Date().toISOString(),
@@ -1983,23 +1993,6 @@
 
   installPageTracking();
 
-  function nukeSelf() {
-    var token = state.token;
-    var reset = token ? fetch(API_URL + '/api/widget/reset-session', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + token },
-    }).catch(function () {}) : Promise.resolve();
-    reset.then(function () {
-      if (state.contextTimer) { clearInterval(state.contextTimer); state.contextTimer = null; }
-      if (state.socket) { state.socket.disconnect(); state.socket = null; }
-      store.clear();
-      try { localStorage.removeItem('chatr_visitor_key'); } catch (e) { /* ignore */ }
-      window.location.reload();
-    });
-  }
-
-  window.addEventListener('chatr:nuke-self', nukeSelf);
-
   // ── End chat (guest explicitly leaves) ──────────────────────────────────────
   function endChat() {
     // Notify backend so support agent sees the "left" message
@@ -2073,15 +2066,19 @@
         if (data.id) {
           state.supportAgentId = data.id;
           state.supportName    = data.displayName || data.username || 'Support';
-          state.supportAvatar  = null;
+          state.supportAvatar  = data.profileImage || null;
           state.supportOnline  = !!data.online;
           elName.textContent   = firstName(state.supportName);
-          var defaultImg = document.createElement('img');
-          defaultImg.src = DEFAULT_PROFILE;
-          defaultImg.style.cssText = AVATAR_IMG_CSS;
-          defaultImg.onerror = function () { elAvatar.textContent = '?'; };
-          elAvatar.innerHTML = '';
-          elAvatar.appendChild(defaultImg);
+          if (state.supportAvatar) {
+            setAvatarContent(state.supportAvatar, state.supportName);
+          } else {
+            var defaultImg = document.createElement('img');
+            defaultImg.src = DEFAULT_PROFILE;
+            defaultImg.style.cssText = AVATAR_IMG_CSS;
+            defaultImg.onerror = function () { elAvatar.textContent = '?'; };
+            elAvatar.innerHTML = '';
+            elAvatar.appendChild(defaultImg);
+          }
           elStatusTxt.textContent = data.online ? 'Online' : 'Away';
           var dot = document.querySelector('.chatr-status-dot');
           if (dot) dot.style.background = data.online ? '#4ade80' : '#94a3b8';

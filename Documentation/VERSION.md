@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.64 — 2026-12-15
+
+**Commit:** `a89a70e` — fix: complete shared visitor support experience
+
+---
+
 ## v0.1.63 — 2026-12-14
 
 **Commit:** `5559e70` — feat: improve live visitor chat and widget engagement

@@ -630,6 +630,7 @@ router.get('/history', authenticateToken as any, async (req: any, res: Response)
         audioWaveform: true,
         audioDuration: true,
         createdAt: true,
+        sender: { select: { displayName: true, profileImage: true, isGuest: true, isSupport: true } },
       },
     });
 

@@ -431,7 +431,7 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, async (req: Re
         content: true,
         type: true,
         createdAt: true,
-        sender: { select: { displayName: true, isGuest: true, isSupport: true } },
+        sender: { select: { displayName: true, profileImage: true, isGuest: true, isSupport: true } },
       },
     });
 
@@ -443,7 +443,14 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, async (req: Re
     });
 
     if (_adminIo) {
-      _adminIo.to(`user:${guestId}`).emit('message:received', message);
+      _adminIo.to(`user:${guestId}`).emit('message:received', {
+        ...message,
+        senderDisplayName: message.sender.displayName,
+        senderProfileImage: message.sender.profileImage,
+        senderIsGuest: false,
+        senderIsSupport: true,
+        timestamp: message.createdAt,
+      });
       const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
       for (const support of supportUsers) _adminIo.to(`user:${support.id}`).emit('widget:visitor:context', { visitorId: guestId, context: nextGuestContext });
     }

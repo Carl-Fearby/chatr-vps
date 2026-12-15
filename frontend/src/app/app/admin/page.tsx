@@ -105,6 +105,7 @@ export default function AdminPage() {
   const [listWidth, setListWidth] = useState(340);
   const [detailsWidth, setDetailsWidth] = useState(440);
   const resizeRef = useRef<{ column: ResizeColumn; startX: number; startWidth: number } | null>(null);
+  const contactsLoadedRef = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const cannedRepliesRef = useRef<HTMLDivElement>(null);
   const { socket } = useWebSocket();
@@ -164,7 +165,7 @@ export default function AdminPage() {
       return;
     }
     try {
-      setLoading(true);
+      if (!contactsLoadedRef.current) setLoading(true);
       const res = await fetch(`${getApiBase()}/api/admin/widget-contacts`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -182,6 +183,7 @@ export default function AdminPage() {
     } catch {
       setContacts([]);
     } finally {
+      contactsLoadedRef.current = true;
       setLoading(false);
     }
   }, [token]);

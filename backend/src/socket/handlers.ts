@@ -505,7 +505,7 @@ export function setupSocketHandlers(io: Server) {
         // Always emit to the recipient's room — works even when Redis is down
         const senderUser = await prisma.user.findUnique({
           where: { id: userId },
-          select: { isGuest: true },
+          select: { isGuest: true, isSupport: true },
         });
 
         io.to(`user:${data.recipientId}`).emit('message:received', {
@@ -516,6 +516,7 @@ export function setupSocketHandlers(io: Server) {
           senderDisplayName: displayName,
           senderProfileImage: profileImage,
           senderIsGuest: senderUser?.isGuest ?? false,
+          senderIsSupport: senderUser?.isSupport ?? false,
           content: message.content,
           type: message.type,
           timestamp: message.createdAt,
