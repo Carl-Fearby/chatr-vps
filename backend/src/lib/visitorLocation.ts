@@ -23,6 +23,13 @@ export function resolveVisitorLocation(ip: string | null, headers: HeaderMap = {
     country: header(headers, 'x-country-name') || geo?.country || null,
     region: header(headers, 'x-region') || header(headers, 'x-vercel-ip-country-region') || geo?.region || null,
     city: header(headers, 'x-city') || header(headers, 'x-vercel-ip-city') || geo?.city || null,
+    postalCode: null,
+    latitude: null,
+    longitude: null,
+    timezone: null,
+    isp: null,
+    organization: null,
+    asn: null,
   };
 }
 
@@ -44,7 +51,7 @@ export async function resolveVisitorLocationAsync(ip: string | null, headers: He
   const local = resolveVisitorLocation(ip, headers);
   if (!isPublicIp(ip)) return local;
 
-  const cacheKey = `chatr:visitor:geoip:${ip}`;
+  const cacheKey = `chatr:visitor:geoip:v2:${ip}`;
   try {
     const cached = await redis.get(cacheKey);
     if (cached) return { ...local, ...JSON.parse(cached), ipAddress: ip };
@@ -62,6 +69,13 @@ export async function resolveVisitorLocationAsync(ip: string | null, headers: He
       country: typeof data.country === 'string' ? data.country : local.country,
       region: typeof data.region === 'string' ? data.region : local.region,
       city: typeof data.city === 'string' ? data.city : local.city,
+      postalCode: typeof data.postal === 'string' ? data.postal : null,
+      latitude: typeof data.latitude === 'number' ? data.latitude : null,
+      longitude: typeof data.longitude === 'number' ? data.longitude : null,
+      timezone: typeof data.timezone?.id === 'string' ? data.timezone.id : null,
+      isp: typeof data.connection?.isp === 'string' ? data.connection.isp : null,
+      organization: typeof data.connection?.org === 'string' ? data.connection.org : null,
+      asn: typeof data.connection?.asn === 'number' ? String(data.connection.asn) : null,
     };
     await redis.set(cacheKey, JSON.stringify(external), 'EX', GEO_CACHE_TTL);
     return { ...local, ...external, ipAddress: ip };

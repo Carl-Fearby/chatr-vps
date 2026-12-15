@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.87 — 2026-12-15
+
+**Commit:** `aea0025` — Show detailed visitor geolocation
+
+---
+
 ## v0.1.86 — 2026-12-15
 
 **Commit:** `f5b1b1c` — Use cached external visitor geolocation

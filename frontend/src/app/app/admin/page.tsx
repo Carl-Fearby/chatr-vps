@@ -23,7 +23,7 @@ interface WidgetContact {
   userAgent: string | null; screen: string | null; language: string | null; timezone: string | null; referrer: string | null;
   entryUrl?: string | null; entryAt?: string | null; landingReferrer?: string | null; utm?: Record<string, string> | null;
   returningVisitor: boolean; detailsEntered: boolean; detailsRequested?: boolean; conversationStatus?: string; visitCount: number;
-  location: { ipAddress: string | null; countryCode: string | null; country: string | null; region: string | null; city: string | null };
+  location: { ipAddress: string | null; countryCode: string | null; country: string | null; region: string | null; city: string | null; postalCode?: string | null; latitude?: number | null; longitude?: number | null; timezone?: string | null; isp?: string | null; organization?: string | null; asn?: string | null };
   mergedSessionCount?: number;
 }
 
@@ -638,6 +638,10 @@ export default function AdminPage() {
                   <div className={styles.infoLine}><span>Operating system</span><span>{selectedContact.operatingSystem || 'Unknown'}</span></div>
                   <div className={styles.infoLine}><span>Screen</span><span>{selectedContact.screen || 'Unknown'}</span></div>
                   <div className={styles.infoLine}><span>Location</span><span>{[selectedContact.location?.city, selectedContact.location?.region, selectedContact.location?.countryCode].filter(Boolean).join(', ') || 'Unavailable'}</span></div>
+                  {selectedContact.location?.postalCode && <div className={styles.infoLine}><span>Postcode</span><span>{selectedContact.location.postalCode}</span></div>}
+                  {(selectedContact.location?.latitude != null && selectedContact.location?.longitude != null) && <div className={styles.infoLine}><span>Coordinates</span><span>{selectedContact.location.latitude.toFixed(4)}, {selectedContact.location.longitude.toFixed(4)}</span></div>}
+                  {selectedContact.location?.timezone && <div className={styles.infoLine}><span>Timezone</span><span>{selectedContact.location.timezone}</span></div>}
+                  {selectedContact.location?.isp && <div className={styles.infoLine}><span>Network</span><span>{selectedContact.location.isp}</span></div>}
                   <div className={styles.infoLine}><span>Language / zone</span><span>{selectedContact.language || '—'} · {selectedContact.timezone || '—'}</span></div>
                 </div>
                 <div className={styles.infoSection}><div className={styles.infoTitle}>Site history</div>
