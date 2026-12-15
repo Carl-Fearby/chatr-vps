@@ -22,6 +22,7 @@ import {
   getBlockBetween,
 } from '../lib/conversation';
 import { registerRPCHandlers } from './rpcHandlers';
+import { getVisitorIp, resolveVisitorLocation } from '../lib/visitorLocation';
 
 interface AuthenticatedSocket extends Socket {
   userId?: string;
@@ -180,6 +181,18 @@ export function setupSocketHandlers(io: Server) {
         if (!guest) return;
         const previous = (guest?.widgetContext && typeof guest.widgetContext === 'object')
           ? guest.widgetContext as Record<string, any> : {};
+        const handshakeHeaders = socket.handshake.headers as Record<string, string | string[] | undefined>;
+        const serverLocation = resolveVisitorLocation(
+          getVisitorIp(handshakeHeaders, socket.handshake.address),
+          handshakeHeaders,
+        );
+        const locationContext = {
+          ipAddress: serverLocation.ipAddress || previous.ipAddress || null,
+          countryCode: serverLocation.countryCode || previous.countryCode || null,
+          country: serverLocation.country || previous.country || null,
+          region: serverLocation.region || previous.region || null,
+          city: serverLocation.city || previous.city || null,
+        };
         const url = typeof context.pageUrl === 'string' ? context.pageUrl.slice(0, 1000) : null;
         const history = Array.isArray(previous.pathHistory) ? previous.pathHistory : [];
         const changedPage = !!url && history[history.length - 1]?.url !== url;
@@ -191,11 +204,13 @@ export function setupSocketHandlers(io: Server) {
         const contextChanged = changedPage
           || detailsEntered !== !!previous.detailsEntered
           || context.pageTitle !== previous.pageTitle
-          || context.referrer !== previous.referrer;
+          || context.referrer !== previous.referrer
+          || Object.entries(locationContext).some(([key, value]) => value !== (previous as any)[key]);
         if (!contextChanged) return;
         const nextContext = {
           ...previous,
           ...context,
+          ...locationContext,
           pageUrl: url || previous.pageUrl || null,
           pathHistory: nextHistory,
           visitCount,

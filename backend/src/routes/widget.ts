@@ -11,7 +11,7 @@ import { authenticateToken } from '../middleware/auth';
 import { getPresence } from '../lib/redis';
 import { getOrCreateConversation } from '../lib/conversation';
 import { deleteWidgetGuestBatch, deleteWidgetGuestData } from '../lib/widgetHousekeeping';
-import geoip from 'geoip-lite';
+import { getVisitorIp, resolveVisitorLocation } from '../lib/visitorLocation';
 
 const router = Router();
 
@@ -25,20 +25,8 @@ router.use(widgetCors);
 router.options('/{*splat}', widgetCors);
 
 function getVisitorServerContext(req: Request): Record<string, string | null> {
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.ip) || null;
-  const header = (name: string) => {
-    const value = req.headers[name];
-    return typeof value === 'string' ? value.slice(0, 120) : null;
-  };
-  const geo = ip ? geoip.lookup(ip) : null;
-  return {
-    ipAddress: ip,
-    countryCode: header('cf-ipcountry') || header('x-country-code') || header('x-vercel-ip-country') || geo?.country || null,
-    country: header('x-country-name') || geo?.country || null,
-    region: header('x-region') || header('x-vercel-ip-country-region') || geo?.region || null,
-    city: header('x-city') || header('x-vercel-ip-city') || geo?.city || null,
-  };
+  const ip = getVisitorIp(req.headers, req.ip);
+  return resolveVisitorLocation(ip, req.headers);
 }
 
 function mergeVisitorContext(previousValue: unknown, incoming: Record<string, any>, forceDetails = false): Record<string, any> {

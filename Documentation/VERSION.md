@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.84 — 2026-12-15
+
+**Commit:** `3bd55f4` — Refresh GeoIP for returning widget sessions
+
+---
+
 ## v0.1.83 — 2026-12-15
 
 **Commit:** `938ee8d` — Enrich widget visitors with server-side GeoIP
