@@ -10,6 +10,7 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 const EMAIL_TRANSPORT = process.env.EMAIL_TRANSPORT || (process.env.NODE_ENV === 'production' ? 'sendmail' : 'local');
 const EMAIL_OUTBOX_DIR = process.env.EMAIL_OUTBOX_DIR || path.join(process.cwd(), '.local-mail');
 const SENDMAIL_PATH = process.env.SENDMAIL_PATH || '/usr/sbin/sendmail';
+const EMAIL_LOGO_URL = process.env.EMAIL_LOGO_URL || 'https://chatr-app.online/images/logo-horizontal.png';
 
 export interface EmailMessage {
   to: string;
@@ -118,7 +119,7 @@ export function getVerificationEmailHtml(code: string, userId: string): string {
       border: 1px solid #e2e8f0;
     }
     .content {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #06152d 0%, #123c6b 55%, #06204a 100%);
       color: #ffffff;
       border-radius: 8px;
       padding: 16px;
@@ -128,7 +129,7 @@ export function getVerificationEmailHtml(code: string, userId: string): string {
       margin-bottom: 12px;
     }
     .code-box {
-      background: #ffffff;
+      background: #06152d;
       border: 2px solid #ffffff;
       border-radius: 8px;
       padding: 8px 12px;
@@ -136,13 +137,13 @@ export function getVerificationEmailHtml(code: string, userId: string): string {
       font-size: 26px;
       font-weight: bold;
       letter-spacing: 4px;
-      color: #5a67d8;
+      color: #38f0e4;
       white-space: nowrap;
     }
     .button {
       display: inline-block;
-      background: #ffffff;
-      color: #5a67d8;
+      background: #18b6ff;
+      color: #041225;
       padding: 12px 30px;
       border-radius: 6px;
       text-decoration: none;
@@ -151,7 +152,7 @@ export function getVerificationEmailHtml(code: string, userId: string): string {
     }
     .footer {
       margin-top: 30px;
-      color: #e2e8f0;
+      color: #b6d0ef;
       font-size: 14px;
     }
   </style>
@@ -159,7 +160,7 @@ export function getVerificationEmailHtml(code: string, userId: string): string {
 <body>
   <div class="container">
     <div class="logo">
-      <img src="cid:logo" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
+      <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
     </div>
     <div class="content">
       <h1>Welcome to ${MAIL_FROM_NAME}!</h1>
@@ -204,7 +205,7 @@ export function getLoginVerificationEmailHtml(code: string, username: string): s
       border: 1px solid #e2e8f0;
     }
     .content {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #06152d 0%, #123c6b 55%, #06204a 100%);
       color: #ffffff;
       border-radius: 8px;
       padding: 16px;
@@ -214,7 +215,7 @@ export function getLoginVerificationEmailHtml(code: string, username: string): s
       margin-bottom: 12px;
     }
     .code-box {
-      background: #ffffff;
+      background: #06152d;
       border: 2px solid #ffffff;
       border-radius: 8px;
       padding: 8px 12px;
@@ -222,7 +223,7 @@ export function getLoginVerificationEmailHtml(code: string, username: string): s
       font-size: 26px;
       font-weight: bold;
       letter-spacing: 4px;
-      color: #5a67d8;
+      color: #38f0e4;
       white-space: nowrap;
     }
     .warning {
@@ -235,7 +236,7 @@ export function getLoginVerificationEmailHtml(code: string, username: string): s
     }
     .footer {
       margin-top: 30px;
-      color: #e2e8f0;
+      color: #b6d0ef;
       font-size: 14px;
     }
   </style>
@@ -243,7 +244,7 @@ export function getLoginVerificationEmailHtml(code: string, username: string): s
 <body>
   <div class="container">
     <div class="logo">
-      <img src="cid:logo" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
+      <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
     </div>
     <div class="content">
       <h1>Login Verification</h1>
@@ -292,7 +293,7 @@ export function getPasswordResetEmailHtml(code: string, username: string, email:
       border: 1px solid #e2e8f0;
     }
     .content {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #06152d 0%, #123c6b 55%, #06204a 100%);
       color: #ffffff;
       border-radius: 8px;
       padding: 16px;
@@ -304,7 +305,7 @@ export function getPasswordResetEmailHtml(code: string, username: string, email:
     .button {
       display: inline-block;
       background: #ffffff;
-      color: #5a67d8;
+      color: #38f0e4;
       padding: 12px 30px;
       border-radius: 6px;
       text-decoration: none;
@@ -321,7 +322,7 @@ export function getPasswordResetEmailHtml(code: string, username: string, email:
     }
     .footer {
       margin-top: 30px;
-      color: #e2e8f0;
+      color: #b6d0ef;
       font-size: 14px;
     }
   </style>
@@ -329,7 +330,7 @@ export function getPasswordResetEmailHtml(code: string, username: string, email:
 <body>
   <div class="container">
     <div class="logo">
-      <img src="cid:logo" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
+      <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
     </div>
     <div class="content">
       <h1>Password Reset Request</h1>

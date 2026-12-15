@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.70 — 2026-12-15
+
+**Commit:** `1352a8b` — fix: brand transactional emails and include primary e2e user
+
+---
+
 ## v0.1.69 — 2026-12-15
 
 **Commit:** `d135e9f` — test: add guarded temporary live e2e fixture

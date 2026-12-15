@@ -45,8 +45,12 @@ async function main() {
 
   const [alex, jamie, olivia, ethan, priya] = users;
   const others = [jamie, olivia, ethan, priya];
+  const primary = process.env.LIVE_E2E_PRIMARY_EMAIL
+    ? await prisma.user.findUnique({ where: { email: process.env.LIVE_E2E_PRIMARY_EMAIL } })
+    : null;
+  const visibleContacts = primary ? [...others, primary] : others;
 
-  for (const other of others) {
+  for (const other of visibleContacts) {
     await prisma.friendship.upsert({
       where: { requesterId_addresseeId: { requesterId: alex.id, addresseeId: other.id } },
       create: { requesterId: alex.id, addresseeId: other.id, status: 'accepted' },
@@ -71,7 +75,7 @@ async function main() {
   if (!group) {
     group = await prisma.group.create({ data: { ownerId: alex.id, name: GROUP_NAME, description: 'Temporary live browser E2E fixture' } });
   }
-  for (const user of users) {
+  for (const user of primary ? [...users, primary] : users) {
     await prisma.groupMember.upsert({
       where: { userId_groupId: { userId: user.id, groupId: group.id } },
       create: { userId: user.id, groupId: group.id, role: user.id === alex.id ? 'owner' : 'member', status: 'accepted', invitedBy: alex.id },
