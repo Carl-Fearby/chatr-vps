@@ -638,6 +638,7 @@ export default function AdminPage() {
                   <div className={styles.infoLine}><span>Operating system</span><span>{selectedContact.operatingSystem || 'Unknown'}</span></div>
                   <div className={styles.infoLine}><span>Screen</span><span>{selectedContact.screen || 'Unknown'}</span></div>
                   <div className={styles.infoLine}><span>Location</span><span>{[selectedContact.location?.city, selectedContact.location?.region, selectedContact.location?.countryCode].filter(Boolean).join(', ') || 'Unavailable'}</span></div>
+                  {selectedContact.location?.ipAddress && <div className={styles.infoLine}><span>IP address</span><span>{selectedContact.location.ipAddress}</span></div>}
                   {selectedContact.location?.postalCode && <div className={styles.infoLine}><span>Postcode</span><span>{selectedContact.location.postalCode}</span></div>}
                   {(selectedContact.location?.latitude != null && selectedContact.location?.longitude != null) && <div className={styles.infoLine}><span>Coordinates</span><span>{selectedContact.location.latitude.toFixed(4)}, {selectedContact.location.longitude.toFixed(4)}</span></div>}
                   {selectedContact.location?.timezone && <div className={styles.infoLine}><span>Timezone</span><span>{selectedContact.location.timezone}</span></div>}

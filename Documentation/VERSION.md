@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.88 — 2026-12-15
+
+**Commit:** `aca7696` — Show visitor IP in admin details
+
+---
+
 ## v0.1.87 — 2026-12-15
 
 **Commit:** `aea0025` — Show detailed visitor geolocation
