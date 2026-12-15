@@ -108,7 +108,6 @@ export default function ActiveUsersPage() {
   const selected = users.find((user) => user.id === selectedId) || null;
 
   return <div className={styles.page}>
-    <div className={styles.toolbar}><span className={styles.muted}>{users.length} active widget session{users.length === 1 ? '' : 's'} · refreshes every 5 seconds</span></div>
     {loading ? <div className={styles.empty}>Loading active users…</div> : !users.length ? <div className={styles.empty}>No active widget sessions right now.</div> : <div className={styles.activeLayout} style={{ gridTemplateColumns: `${listWidth}px 9px ${detailsWidth}px 9px minmax(320px, 1fr)` }}>
       <aside className={styles.activeList}>
         <div className={styles.panelTitle}>Live visitors</div>
@@ -141,7 +140,7 @@ export default function ActiveUsersPage() {
       <section className={styles.activeChat}>
         {!selected ? <div className={styles.empty}>Select a visitor to open live chat.</div> : <>
           <div className={styles.panelHeader}><div><h2>Live chat</h2><span className={styles.muted}>{selected.name} · {selected.status}</span></div><i className="fas fa-comments" /></div>
-          <div className={styles.chatEmpty}><i className="fas fa-comment-dots" /><p>Open this visitor in Live Visitors to view and reply to the full conversation.</p><a className={styles.button} href={`/app/admin?guestId=${encodeURIComponent(selected.id)}`}>Open live chat</a></div>
+          <div className={styles.chatEmpty}><i className="fas fa-comment-dots" /><p>Open this visitor in Live Visitors to view and reply to the full conversation.</p><a className={styles.button} href={`/app/admin?guestId=${encodeURIComponent(selected.id)}`} target="_blank" rel="noreferrer">Open live chat</a></div>
         </>}
       </section>
     </div>}
