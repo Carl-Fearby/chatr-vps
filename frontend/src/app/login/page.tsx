@@ -12,7 +12,6 @@ import styles from "./login.module.css";
 
 const API = getApiBase();
 const PRODUCT_NAME = process.env.NEXT_PUBLIC_PRODUCT_NAME || "Chatr";
-const WEBSITE_URL = process.env.NEXT_PUBLIC_WEBSITE_URL || "https://chatr-app.online";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -567,9 +566,6 @@ export default function LoginPage() {
           </form>
         )}
 
-        <div className={styles.websiteLink}>
-          <a href={WEBSITE_URL}>Visit chatr-app.online &rarr;</a>
-        </div>
       </div>
     </div>
   );

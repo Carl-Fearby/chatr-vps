@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.72 — 2026-12-15
+
+**Commit:** `a984330` — Remove website reference from app auth forms
+
+---
+
 ## v0.1.71 — 2026-12-15
 
 **Commit:** `5544c57` — Keep live visitor view while opening chat

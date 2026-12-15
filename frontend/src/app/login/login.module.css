@@ -138,20 +138,3 @@
   transition: all 0.3s ease;
 }
 
-.websiteLink {
-  text-align: center;
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(98, 164, 255, .16);
-}
-
-.websiteLink a {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  text-decoration: none;
-  transition: color .2s;
-}
-
-.websiteLink a:hover {
-  color: #42faff;
-}
