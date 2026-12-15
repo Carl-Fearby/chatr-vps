@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.77 — 2026-12-15
+
+**Commit:** `48b00d7` — Move OTP back control toward card corner
+
+---
+
 ## v0.1.76 — 2026-12-15
 
 **Commit:** `fc6af36` — Align OTP back control with app logo
