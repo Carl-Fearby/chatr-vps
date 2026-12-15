@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.91 — 2026-12-15
+
+**Commit:** `5e67052` — Remove repeated Getting Started entry from the docs overview
+
+---
+
 ## v0.1.90 — 2026-12-15
 
 **Commit:** `e2d523a` — Document the current single-VPS deployment and storage layout

@@ -10,7 +10,7 @@ Chatr is a real-time messaging platform built on a Node.js/Express backend and N
 | [Deployment](./Getting-Started/DEPLOYMENT.md) | VPS deployment, services, ports and config |
 | [API Reference](./API/Rest_Api.md) | All REST endpoints, request/response schemas |
 | [WebSocket](./WebSocket/Events.md) | Socket.io events, payloads, connection lifecycle |
-| [Database](./Database/Schema.md) | Prisma schema, models, indexes, migrations |
+| [Database](./Database/SCHEMA.md) | Prisma schema, models, indexes, migrations |
 | [Widget](./Widget/index.md) | Embeddable support chat widget — config, build, icons, API |
 | [Admin](./Admin/index.md) | Widget contact management — admin panel, API endpoints, access control |
 | [Features](./Features/Messaging.md) | Messaging, message requests, presence, friends |
@@ -28,8 +28,7 @@ Chatr is a real-time messaging platform built on a Node.js/Express backend and N
 | [Services](./Backend/Services.md) | Email (Mailtrap), SMS (SMS Works), Waveform |
 | [File Upload](./Backend/File_Upload.md) | Multer config, upload flow, waveform strategy |
 | [Middleware](./Backend/Middleware.md) | JWT auth middleware detail |
-| [Getting Started](./Getting-Started/Local_Setup.md) | Local development and VPS prerequisites |
-| [Getting Started](./Getting-Started/Local_Setup.md) | Local development setup |
+| [Getting Started](./Getting-Started/LOCAL_SETUP.md) | Local development setup and prerequisites |
 | [Testing](./Testing/index.md) | Test suite, Jest config, coverage |
 | [Presentation](./PRESENTATION.md) | Product narrative, architecture overview, and feature showcase |
 | [Version History](./VERSION.md) | Version history and release notes |
@@ -58,7 +57,7 @@ Chatr is a real-time messaging platform built on a Node.js/Express backend and N
 |---|---|
 | **Full documentation** | [Features → Voice Calls](./Features/VOICE_CALLS.md) |
 | **Socket events** | [WebSocket → Voice Call Events](./WebSocket/Events.md#voice-call-events) |
-| **Database model** | [Database → Call](./Database/Schema.md#call) |
+| **Database model** | [Database → Call](./Database/SCHEMA.md#call) |
 | **Frontend context** | [Contexts → CallContext](./Frontend/Contexts/index.md#callcontext) |
 
 **How it works:** Caller taps the phone icon → `call:initiate` → receiver sees full-screen overlay → `call:accept` → WebRTC peer connection established → P2P audio streams. Calls auto-miss after 30s. Disconnects are cleaned up server-side.
