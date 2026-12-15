@@ -27,6 +27,15 @@ interface WidgetContact {
   mergedSessionCount?: number;
 }
 
+interface VisitorEventDetail {
+  id: string;
+  type: string;
+  pageUrl: string | null;
+  pageTitle: string | null;
+  metadata: Record<string, any> | null;
+  occurredAt: string;
+}
+
 interface MessageDetail {
   id: string;
   content: string;
@@ -128,15 +137,6 @@ function MessageContent({ message, onOpenAttachment }: { message: MessageDetail;
   return <>{content}</>;
 }
 
-interface VisitorEventDetail {
-  id: string;
-  type: string;
-  pageUrl: string | null;
-  pageTitle: string | null;
-  metadata: Record<string, any> | null;
-  occurredAt: string;
-}
-
 const CANNED_REPLIES = [
   ['How can we assist you today?', 'How can we assist you today?'],
   ['Welcome and discover needs', 'Welcome — what brings you here today?'],
@@ -179,6 +179,14 @@ const CANNED_REPLIES = [
   ['Warm welcome', 'It is great to have you here — how can our team help?'],
 ] as const;
 
+const engagementLabels: Record<string, string> = {
+  widget_open: 'Chat opened',
+  chat_started: 'Chat started',
+  message_sent: 'Message sent',
+  contact_details_submitted: 'Details submitted',
+  cta_clicked: 'Call to action clicked',
+};
+
 export default function AdminPage() {
   type ResizeColumn = 'list' | 'details';
   const [contacts, setContacts] = useState<WidgetContact[]>([]);
@@ -186,8 +194,8 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedGuest, setSelectedGuest] = useState<string | null>(null);
   const [messages, setMessages] = useState<MessageDetail[]>([]);
-  const [lightbox, setLightbox] = useState<AttachmentPreview | null>(null);
   const [visitorEvents, setVisitorEvents] = useState<VisitorEventDetail[]>([]);
+  const [lightbox, setLightbox] = useState<AttachmentPreview | null>(null);
   const [metrics, setMetrics] = useState<{ visitors: number; activeVisitors: number; chatsStarted: number; chatConversionRate: number; pageViews: number; messagesSent: number } | null>(null);
   const [guestInfo, setGuestInfo] = useState<{ displayName: string; contactEmail: string | null; widgetContext?: Record<string, any> | null } | null>(null);
   const [messagesLoading, setMessagesLoading] = useState(false);
@@ -636,7 +644,7 @@ export default function AdminPage() {
                   {selectedContact.pathHistory?.length ? <ol className={styles.historyList}>{selectedContact.pathHistory.map((path, index) => <li className={styles.historyEntry} key={`${path.url}-${index}`}><span className={styles.historyUrl}>{path.url}</span>{path.title && <span className={styles.historyTitleInline}>{path.title}</span>}{path.at && <span className={styles.historyTimestamp}>{formatDate(path.at)}</span>}</li>)}</ol> : <div className={styles.mutedText}>No page journey recorded yet.</div>}
                 </div>
                 <div className={styles.infoSection}><div className={styles.infoTitle}>Engagement timeline</div>
-                  {visitorEvents.length ? <ol className={styles.timelineList}>{visitorEvents.slice(-40).map((event) => <li key={event.id}><span className={styles.timelineType}>{event.type.replace(/_/g, ' ')}</span><span className={styles.timelineUrl}>{event.pageUrl || ''}</span><span className={styles.historyTimestamp}>{formatDate(event.occurredAt)}</span></li>)}</ol> : <div className={styles.mutedText}>No engagement events yet.</div>}
+                  {visitorEvents.filter((event) => event.type !== 'page_view').length ? <ol className={styles.timelineList}>{visitorEvents.filter((event) => event.type !== 'page_view').slice(-40).map((event) => <li key={event.id}><span className={styles.timelineType}>{engagementLabels[event.type] || event.type.replace(/_/g, ' ')}</span><span className={styles.historyTimestamp}>{formatDate(event.occurredAt)}</span></li>)}</ol> : <div className={styles.mutedText}>No engagement events yet.</div>}
                 </div>
               </div>
             </>

@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.82 — 2026-12-15
+
+**Commit:** `cb66ef8` — Show meaningful engagement events only
+
+---
+
 ## v0.1.81 — 2026-12-15
 
 **Commit:** `7b58844` — Highlight visitor URLs in support view
