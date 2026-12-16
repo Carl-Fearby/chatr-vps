@@ -16,24 +16,18 @@ const subscription = {
 beforeEach(() => {
   jest.clearAllMocks();
   process.env.WIDGET_ALERT_EMAIL = 'support@example.com';
-  process.env.WIDGET_ALERT_FROM = 'alerts@example.com';
   process.env.VAPID_PUBLIC_KEY = 'public';
   process.env.VAPID_PRIVATE_KEY = 'private';
-  process.env.FRONTEND_URL = 'https://app.example.com';
   (prisma.user.findFirst as jest.Mock).mockResolvedValue({ id: 'support', email: 'support@example.com' });
   (redis.hgetall as jest.Mock).mockResolvedValue({ phone: JSON.stringify(subscription) });
-  (sendEmail as jest.Mock).mockResolvedValue(true);
 });
 
-test('delivers both channels without an active support socket', async () => {
+test('sends a visitor push without emailing support, even without an active support socket', async () => {
   await notifyVisitor('guest');
   expect(prisma.user.findFirst).toHaveBeenCalledWith(expect.objectContaining({
     where: { email: { equals: 'support@example.com', mode: 'insensitive' }, emailVerified: true, isSupport: true, isGuest: false },
   }));
-  expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({
-    to: 'support@example.com', text: expect.stringContaining('https://app.example.com/app/admin?guestId=guest'),
-    from: 'Chatr <alerts@example.com>',
-  }), 'alerts@example.com');
+  expect(sendEmail).not.toHaveBeenCalled();
   expect(webpush.sendNotification).toHaveBeenCalledWith(subscription, '{"guestId":"guest"}', expect.objectContaining({ TTL: 300 }));
 });
 
@@ -44,11 +38,18 @@ test('no alerts after support access is revoked', async () => {
   expect(webpush.sendNotification).not.toHaveBeenCalled();
 });
 
-test('removes expired subscriptions and keeps email delivery independent', async () => {
+test('removes expired subscriptions without falling back to email', async () => {
   (webpush.sendNotification as jest.Mock).mockRejectedValueOnce({ statusCode: 410 });
   await notifyVisitor('guest');
   expect(redis.hdel).toHaveBeenCalledWith('chatr:visitor-push:support', 'phone');
-  expect(sendEmail).toHaveBeenCalledTimes(1);
+  expect(sendEmail).not.toHaveBeenCalled();
+});
+
+test('does not email support when there are no subscribed devices', async () => {
+  (redis.hgetall as jest.Mock).mockResolvedValueOnce({});
+  await notifyVisitor('guest');
+  expect(webpush.sendNotification).not.toHaveBeenCalled();
+  expect(sendEmail).not.toHaveBeenCalled();
 });
 
 test('rejects invalid device registrations', () => {

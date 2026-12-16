@@ -2,7 +2,6 @@ import { createHash } from 'crypto';
 import webpush, { PushSubscription } from 'web-push';
 import { prisma } from '../lib/prisma';
 import { redis } from '../lib/redis';
-import { sendEmail } from './email';
 
 const deviceKey = (id: string) => 'chatr:visitor-push:' + id;
 const fingerprint = (endpoint: string) => createHash('sha256').update(endpoint).digest('hex');
@@ -12,7 +11,7 @@ export async function alertRecipient() {
   if (!email) return null;
   return prisma.user.findFirst({
     where: { email: { equals: email, mode: 'insensitive' }, emailVerified: true, isSupport: true, isGuest: false },
-    select: { id: true, email: true },
+    select: { id: true },
   });
 }
 
@@ -67,17 +66,5 @@ async function pushToDevices(id: string, guestId: string) {
 
 export async function notifyVisitor(guestId: string) {
   const recipient = await alertRecipient();
-  if (!recipient?.email) return;
-  const url = new URL('/app/admin', process.env.FRONTEND_URL || 'https://app.chatr-app.online');
-  url.searchParams.set('guestId', guestId);
-  const sender = process.env.WIDGET_ALERT_FROM?.trim() || undefined;
-  await Promise.all([
-    sendEmail({
-      to: recipient.email,
-      from: sender ? `Chatr <${sender}>` : undefined,
-      subject: 'Chatr | New live visitor',
-      text: 'A new visitor has connected to the chat widget.\n\nOpen Live Visitors in Chatr:\n' + url.href,
-    }, sender).catch(() => console.error('Visitor email failed')),
-    pushToDevices(recipient.id, guestId).catch(() => console.error('Visitor push lookup failed')),
-  ]);
+  if (recipient) await pushToDevices(recipient.id, guestId);
 }
