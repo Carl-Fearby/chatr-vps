@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { authenticateToken } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
+import { panelStates } from '../socket/widgetPanels';
 import { getMultiplePresences } from '../lib/redis';
 import { deleteWidgetGuestData } from '../lib/widgetHousekeeping';
 import { resolveVisitorLocationAsync } from '../lib/visitorLocation';
@@ -204,7 +205,11 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
     orderBy: { createdAt: 'desc' },
   });
 
-  const presences = await livePresences();
+  const [presences, tabs] = await Promise.all([
+    livePresences(),
+    _adminIo?.in?.('widget:guests').fetchSockets() ?? [],
+  ]);
+  const panels = panelStates(tabs);
   const contacts = await Promise.all(guests.map(async (g) => {
     const totalMessages = g._count.sentMessages + g._count.receivedMessages;
     const firstMessage = g.sentMessages[0] || null;
@@ -259,6 +264,7 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
             organization: resolvedLocation.organization || null,
             asn: resolvedLocation.asn || null,
           },
+      widgetPanels: { [g.id]: panels.has(g.id) ? panels.get(g.id) : presence ? null : false },
       online: presence?.status === 'online',
       status: presence?.status || 'offline',
       firstMessage: firstMessage
@@ -290,6 +296,7 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
         ...existing,
         ...prefer,
         id: prefer.id,
+        widgetPanels: { ...existing.widgetPanels, ...contact.widgetPanels },
         name: existing.name !== 'Anonymous visitor' ? existing.name : contact.name,
         contactEmail: existing.contactEmail || contact.contactEmail,
         hasConversation: existing.hasConversation || contact.hasConversation,

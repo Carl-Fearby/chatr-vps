@@ -3,7 +3,7 @@ import type { Socket } from 'socket.io-client';
 import type { Receipt } from './ChatStatus';
 
 export function useVisitorChat(socket: Socket | null, guestId: string | null) {
-  const [typing, setTyping] = useState(false);
+  const [typingVisitors, setTypingVisitors] = useState<ReadonlySet<string>>(() => new Set());
   // A socket receipt can beat the HTTP reply or history response.
   const [receipts, setReceipts] = useState<Record<string, Receipt>>({});
   const stopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -26,19 +26,40 @@ export function useVisitorChat(socket: Socket | null, guestId: string | null) {
   }
 
   useEffect(() => {
-    setTyping(false);
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
+    function clearVisitor(id: string) {
+      clearTimeout(timers.get(id));
+      timers.delete(id);
+      setTypingVisitors(previous => {
+        if (!previous.has(id)) return previous;
+        const next = new Set(previous);
+        next.delete(id);
+        return next;
+      });
+    }
+    function onTyping({ userId, isTyping }: { userId: string; isTyping: boolean }) {
+      if (!isTyping) return clearVisitor(userId);
+      clearTimeout(timers.get(userId));
+      timers.set(userId, setTimeout(() => clearVisitor(userId), 3500));
+      setTypingVisitors(previous => previous.has(userId) ? previous : new Set([...previous, userId]));
+    }
+    function clearAll() {
+      timers.forEach(timer => clearTimeout(timer));
+      timers.clear();
+      setTypingVisitors(new Set());
+    }
+    socket?.on('widget:typing', onTyping);
+    socket?.on('disconnect', clearAll);
+    return () => {
+      socket?.off('widget:typing', onTyping);
+      socket?.off('disconnect', clearAll);
+      clearAll();
+    };
+  }, [socket]);
+
+  useEffect(() => {
     setReceipts({});
     if (!socket || !guestId) return;
-    let expiry: ReturnType<typeof setTimeout>;
-    function clear() { clearTimeout(expiry); setTyping(false); }
-    function onTyping(event: { userId: string; isTyping: boolean }) {
-      if (event.userId !== guestId) return;
-      clear();
-      if (event.isTyping) {
-        setTyping(true);
-        expiry = setTimeout(clear, 3500);
-      }
-    }
     function onReceipts(event: { guestId: string; messages: { id: string; status: Receipt }[] }) {
       if (event.guestId !== guestId) return;
       setReceipts(prev => {
@@ -49,19 +70,14 @@ export function useVisitorChat(socket: Socket | null, guestId: string | null) {
         return next;
       });
     }
-    socket.on('widget:typing', onTyping);
     socket.on('widget:receipts', onReceipts);
-    socket.on('disconnect', clear);
     window.addEventListener('blur', stop);
     return () => {
       stop();
-      clearTimeout(expiry);
-      socket.off('widget:typing', onTyping);
       socket.off('widget:receipts', onReceipts);
-      socket.off('disconnect', clear);
       window.removeEventListener('blur', stop);
     };
   }, [socket, guestId, stop]);
 
-  return { typing, receipts, input, stop };
+  return { typingVisitors, receipts, input, stop };
 }

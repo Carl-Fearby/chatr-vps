@@ -1,8 +1,14 @@
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { EventEmitter } from 'events';
 import AdminPage from './page';
 
 jest.mock('@/lib/api', () => ({
   getApiBase: () => '',
+}));
+
+const mockSocket = new EventEmitter();
+jest.mock('@/contexts/WebSocketContext', () => ({
+  useWebSocket: () => ({ socket: mockSocket }),
 }));
 
 const mockContacts = [
@@ -18,6 +24,7 @@ const mockContacts = [
   {
     id: 'guest-2',
     name: 'Anonymous',
+    widgetPanels: { 'guest-2': false, 'older-session': false },
     contactEmail: null,
     createdAt: '2026-03-27T11:00:00Z',
     hasConversation: false,
@@ -106,6 +113,28 @@ describe('AdminPage', () => {
     expect(screen.getByText('3 messages')).toBeInTheDocument();
     expect(screen.getByText('No conversation')).toBeInTheDocument();
     expect(screen.getByText('Hi, I need help with billing')).toBeInTheDocument();
+  });
+
+  it('shows a grouped anonymous visitor typing before selection and keeps open panels across sessions', async () => {
+    await act(async () => { render(<AdminPage />); });
+    expect(await screen.findByText('Widget closed')).toBeVisible();
+    act(() => {
+      mockSocket.emit('widget:panel', { guestId: 'older-session', open: true });
+      mockSocket.emit('widget:typing', { userId: 'older-session', isTyping: true });
+    });
+    expect(screen.getByText('Widget open')).toBeVisible();
+    expect(screen.getByText('Visitor is typing…')).toBeVisible();
+
+    await act(async () => { fireEvent.click(screen.getByText('Anonymous')); });
+    expect(screen.getAllByText('Visitor is typing…')).toHaveLength(2);
+    act(() => {
+      mockSocket.emit('widget:panel', { guestId: 'guest-2', open: false });
+      mockSocket.emit('widget:typing', { userId: 'older-session', isTyping: false });
+    });
+    expect(screen.getAllByText('Widget open')).toHaveLength(2);
+    expect(screen.queryByText('Visitor is typing…')).toBeNull();
+    act(() => { mockSocket.emit('widget:panel', { guestId: 'older-session', open: false }); });
+    expect(screen.getAllByText('Widget closed')).toHaveLength(2);
   });
 
   it('clicking a contact calls the messages endpoint', async () => {

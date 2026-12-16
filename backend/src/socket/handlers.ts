@@ -22,6 +22,7 @@ import {
   getConnectedUserIds,
   getBlockBetween,
 } from '../lib/conversation';
+import { registerWidgetPanel } from './widgetPanels';
 import { registerRPCHandlers } from './rpcHandlers';
 import { getVisitorIp, resolveVisitorLocationAsync } from '../lib/visitorLocation';
 
@@ -113,7 +114,10 @@ export function setupSocketHandlers(io: Server) {
 
     // Route typing only between authenticated widget sessions and support.
     if (socket.isSupport && !socket.isGuest) socket.join('widget:support');
-    if (socket.isGuest) socket.join(`widget:guest:${userId}`);
+    if (socket.isGuest) {
+      socket.join(`widget:guest:${userId}`);
+      registerWidgetPanel(io, socket, userId);
+    }
     let typingTarget: string | undefined;
     const stopWidgetTyping = () => {
       if (typingTarget) io.to(typingTarget).emit('widget:typing', { userId, isTyping: false });

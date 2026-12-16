@@ -6,7 +6,7 @@ import { useWebSocket } from '@/contexts/WebSocketContext';
 import { resolveAssetUrl } from '@/lib/imageUrl';
 import Lightbox, { type LightboxMediaType } from '@/components/Lightbox/Lightbox';
 import styles from './admin.module.css';
-import { ChatStatus, type Receipt } from './ChatStatus';
+import { ChatStatus, WidgetPanelStatus, type Receipt } from './ChatStatus';
 import { useVisitorChat } from './useVisitorChat';
 import VisitorAlerts from './VisitorAlerts';
 
@@ -19,6 +19,7 @@ interface WidgetContact {
   hasConversation: boolean;
   totalMessages: number;
   online: boolean;
+  widgetPanels?: Record<string, boolean | null>;
   status: 'online' | 'away' | 'offline';
   firstMessage: { content: string; createdAt: string } | null;
   currentPage: string | null; pageTitle: string | null; pathHistory: { url: string; title?: string | null; at?: string }[];
@@ -212,12 +213,15 @@ export default function AdminPage() {
   const [listWidth, setListWidth] = useState(340);
   const [detailsWidth, setDetailsWidth] = useState(440);
   const resizeRef = useRef<{ column: ResizeColumn; startX: number; startWidth: number } | null>(null);
+  const pendingPanelUpdates = useRef<Map<string, boolean | null> | null>(null);
   const contactsLoadedRef = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const cannedRepliesRef = useRef<HTMLDivElement>(null);
   const replyFileInputRef = useRef<HTMLInputElement>(null);
   const { socket } = useWebSocket();
   const chat = useVisitorChat(socket, selectedGuest);
+  const isVisitorTyping = (contact: WidgetContact) =>
+    chat.typingVisitors.has(contact.id) || Object.keys(contact.widgetPanels ?? {}).some(id => chat.typingVisitors.has(id));
   const selectedContact = contacts.find((contact) => contact.id === selectedGuest) || null;
 
   useEffect(() => {
@@ -268,11 +272,21 @@ export default function AdminPage() {
     setToken(localStorage.getItem('token'));
   }, []);
 
+  function applyPanelUpdates(contact: WidgetContact, updates: Map<string, boolean | null>) {
+    const panels = { ...contact.widgetPanels };
+    for (const [guestId, open] of updates) {
+      if (contact.id === guestId || guestId in panels) panels[guestId] = open;
+    }
+    return { ...contact, widgetPanels: panels };
+  }
+
   const fetchContacts = useCallback(async () => {
     if (!token) {
       setLoading(false);
       return;
     }
+    const updates = new Map<string, boolean | null>();
+    pendingPanelUpdates.current = updates;
     try {
       if (!contactsLoadedRef.current) setLoading(true);
       const res = await fetch(`${getApiBase()}/api/admin/widget-contacts`, {
@@ -287,11 +301,13 @@ export default function AdminPage() {
         return;
       }
       const data = await res.json();
-      setContacts(data);
+      if (pendingPanelUpdates.current !== updates) return;
+      setContacts(data.map((contact: WidgetContact) => applyPanelUpdates(contact, updates)));
       setError(null);
     } catch {
       setContacts([]);
     } finally {
+      if (pendingPanelUpdates.current === updates) pendingPanelUpdates.current = null;
       contactsLoadedRef.current = true;
       setLoading(false);
     }
@@ -387,9 +403,20 @@ export default function AdminPage() {
         conversationStatus: event.context.conversationStatus || contact.conversationStatus,
       }));
     };
+    const onPanel = ({ guestId, open }: { guestId: string; open: boolean | null }) => {
+      pendingPanelUpdates.current?.set(guestId, open);
+      const update = new Map([[guestId, open]]);
+      setContacts(previous => previous.map(contact => applyPanelUpdates(contact, update)));
+    };
+    socket.on('widget:panel', onPanel);
     socket.on('widget:visitor:context', onVisitorContext);
-    return () => { socket.off('widget:visitor:context', onVisitorContext); };
-  }, [socket]);
+    socket.on('widget:visitor:new', fetchContacts);
+    return () => {
+      socket.off('widget:visitor:context', onVisitorContext);
+      socket.off('widget:visitor:new', fetchContacts);
+      socket.off('widget:panel', onPanel);
+    };
+  }, [socket, fetchContacts]);
 
   const loadMessages = useCallback(async (guestId: string) => {
     if (!token) return;
@@ -581,7 +608,7 @@ export default function AdminPage() {
                     </button>
                     <span className={`${styles.presence} ${styles[`presence${contactStatus[0].toUpperCase()}${contactStatus.slice(1)}`]}`}>
                       <span className={styles.presenceDot} />
-                      {c.online ? 'Online' : contactStatus === 'away' ? 'Away' : 'Offline'}
+                      {isVisitorTyping(c) ? <ChatStatus status="typing" /> : c.online ? 'Online' : contactStatus === 'away' ? 'Away' : 'Offline'}
                     </span>
                   </div>
                   <div className={styles.cardDate}>{formatDate(c.createdAt)}</div>
@@ -604,6 +631,7 @@ export default function AdminPage() {
                 </div>
                 <div className={styles.cardHistory}>{c.pathHistory?.length || 0} page{c.pathHistory?.length === 1 ? '' : 's'} viewed{(c.mergedSessionCount || 1) > 1 ? ` · ${c.mergedSessionCount} sessions merged` : ''}</div>
                 <div className={styles.cardMeta}>
+                  <span className={styles.badgeMuted}><WidgetPanelStatus panels={c.widgetPanels} /></span>
                   {c.hasConversation ? (
                     <span className={styles.badge}>{c.totalMessages} message{c.totalMessages !== 1 ? 's' : ''}</span>
                   ) : (
@@ -647,6 +675,7 @@ export default function AdminPage() {
                 </div>
                 <div className={styles.infoSection}><div className={styles.infoTitle}>Session</div>
                   <div className={styles.infoLine}><span>Status</span><strong className={selectedContact.online ? styles.onlineText : ''}>{selectedContact.status}</strong></div>
+                  <div className={styles.infoLine}><span>Chat widget</span><WidgetPanelStatus panels={selectedContact.widgetPanels} /></div>
                   <div className={styles.infoLine}><span>Time online</span><span>{formatDuration(selectedContact.sessionStartedAt, selectedContact.online ? null : selectedContact.lastSeen)}</span></div>
                   <div className={styles.infoLine}><span>Visitor</span><span>{selectedContact.returningVisitor ? 'Returning' : 'New'} · {selectedContact.visitCount} page visits</span></div>
                   <div className={styles.infoLine}><span>Details</span><span>{selectedContact.detailsEntered ? selectedContact.contactEmail || 'Entered' : 'Anonymous'}</span></div>
@@ -683,7 +712,7 @@ export default function AdminPage() {
             <div className={styles.loading}>Loading messages…</div>
           ) : (
             <>
-              <div className={styles.detailHeader}><div><h2>Live chat</h2><div className={styles.detailSub}>{guestInfo?.displayName || selectedContact?.name || 'Visitor'} · {chat.typing ? <ChatStatus status="typing" /> : selectedContact?.online ? 'Online' : 'Offline'}</div></div></div>
+              <div className={styles.detailHeader}><div><h2>Live chat</h2><div className={styles.detailSub}>{guestInfo?.displayName || selectedContact?.name || 'Visitor'} · {selectedContact && isVisitorTyping(selectedContact) ? <ChatStatus status="typing" /> : selectedContact?.online ? 'Online' : 'Offline'}</div></div></div>
               <div className={styles.messageList}>
                 {messages.length === 0 ? <div className={styles.empty}>No messages yet — send the first message.</div> : messages.map((m) => <div key={m.id} className={`${styles.msg} ${m.type === 'system' ? styles.msgSystem : m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}><div className={styles.msgSender}>{m.sender.displayName}</div><div className={styles.msgContent}><MessageContent message={m} onOpenAttachment={setLightbox} /></div><div className={styles.msgTime}>{formatDate(m.createdAt)}
                   {!m.sender.isGuest && m.type !== 'system' && <> · <ChatStatus status={m.status === 'read' ? 'read' : chat.receipts[m.id] || m.status || 'sent'} /></>}

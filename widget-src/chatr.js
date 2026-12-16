@@ -789,11 +789,13 @@
       if (!name)  { nameInput.focus(); return; }
       if (!email) { emailInput.focus(); return; }
       if (!msg)   { msgInput.focus();  return; }
+      stopVisitorTyping();
       startBtn.disabled = true;
       startBtn.textContent = 'Connecting…';
       startSession(name, msg, email);
     }
 
+    bindVisitorTyping(msgInput);
     on(startBtn,'click', tryStart);
     on(msgInput,'keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); tryStart(); }
@@ -834,6 +836,7 @@
       if (!name)  { nameInput.focus(); return; }
       if (!email) { emailInput.focus(); return; }
       if (!msg)   { msgInput.focus();  return; }
+      stopVisitorTyping();
       sendBtn.disabled = true;
       sendBtn.textContent = 'Sending…';
 
@@ -865,6 +868,7 @@
       });
     }
 
+    bindVisitorTyping(msgInput);
     on(sendBtn,'click', trySubmit);
     on(msgInput,'keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); trySubmit(); }
@@ -1534,6 +1538,7 @@
 
   // ── Render chat phase layout ─────────────────────────────────────────────────
   function renderChatPhase(isResume) {
+    stopVisitorTyping();
     elBody.innerHTML = '';
     elFooter.style.display = 'flex';
     elEndBtn.style.display = 'block';
@@ -1575,9 +1580,8 @@
       elInput.style.height = 'auto';
       elInput.style.height = Math.min(elInput.scrollHeight, 100) + 'px';
       elSend.disabled = !elInput.value.trim();
-      visitorTyping();
     });
-    on(elInput, 'blur', stopVisitorTyping);
+    bindVisitorTyping(elInput);
     queueReceipts();
     on(elSend,'click', sendMessage);
     on(elAttach,'click', function () { elFileInput.click(); });
@@ -1677,19 +1681,26 @@
 
   function stopVisitorTyping() {
     clearTimeout(state._typingTimer);
+    state._typingTimer = null;
     if (state.typingPulse && state.socket && state.socket.connected) {
       state.socket.emit('widget:typing', { isTyping: false });
     }
     state.typingPulse = 0;
   }
-  function visitorTyping() {
-    if (!elInput.value.trim() || !state.socketReady) return stopVisitorTyping();
-    if (!state.typingPulse || Date.now() - state.typingPulse >= 1000) {
+  function emitVisitorTyping() {
+    if (state.socketReady && (!state.typingPulse || Date.now() - state.typingPulse >= 1000)) {
       state.socket.emit('widget:typing', { isTyping: true });
       state.typingPulse = Date.now();
     }
-    clearTimeout(state._typingTimer);
-    state._typingTimer = setTimeout(stopVisitorTyping, 2000);
+  }
+  function bindVisitorTyping(field) {
+    on(field, 'input', function () {
+      if (!field.value.trim()) return stopVisitorTyping();
+      clearTimeout(state._typingTimer);
+      state._typingTimer = setTimeout(stopVisitorTyping, 2000);
+      emitVisitorTyping();
+    });
+    on(field, 'blur', stopVisitorTyping);
   }
   function agentTyping(active) {
     clearTimeout(state.agentTimer);
@@ -1888,6 +1899,8 @@
     // Server signals it has completed async setup and is ready to receive messages
     state.socket.on('socket:ready', function () {
       state.socketReady = true;
+      reportPanel();
+      if (state._typingTimer) emitVisitorTyping();
       elStatusTxt.textContent = 'Online';
       emitVisitorContext(true);
       trackEngagement('page_view');
@@ -2146,8 +2159,15 @@
   }
 
   // ── Toggle panel open/closed ─────────────────────────────────────────────────
+  function reportPanel() {
+    if (state.socketReady && state.socket && state.socket.connected) {
+      state.socket.emit('widget:panel', state.open);
+    }
+  }
+
   function openPanel() {
     state.open = true;
+    reportPanel();
     state.unread = 0;
     updateBadge();
     panel.classList.add('open');
@@ -2176,6 +2196,7 @@
   function closePanel() {
     stopVisitorTyping();
     state.open = false;
+    reportPanel();
     panel.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
     setLauncherState(false);
