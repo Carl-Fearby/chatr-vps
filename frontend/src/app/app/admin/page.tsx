@@ -30,6 +30,8 @@ interface WidgetContact {
   returningVisitor: boolean; detailsEntered: boolean; detailsRequested?: boolean; conversationStatus?: string; visitCount: number;
   location: { ipAddress: string | null; matchesViewerIp?: boolean; countryCode: string | null; country: string | null; region: string | null; city: string | null; postalCode?: string | null; latitude?: number | null; longitude?: number | null; timezone?: string | null; isp?: string | null; organization?: string | null; asn?: string | null };
   mergedSessionCount?: number;
+  archived?: boolean;
+  archivedAt?: string | null;
 }
 
 interface VisitorEventDetail {
@@ -204,6 +206,15 @@ const engagementLabels: Record<string, string> = {
 export default function AdminPage() {
   type ResizeColumn = 'list' | 'details';
   const [contacts, setContacts] = useState<WidgetContact[]>([]);
+  const [view, setView] = useState<'live' | 'archive'>('live');
+  const [mobilePanel, setMobilePanel] = useState<'list' | 'chat' | 'details'>('list');
+  const [archiving, setArchiving] = useState(false);
+  const [autoReplyOpen, setAutoReplyOpen] = useState(false);
+  const [autoReplySettings, setAutoReplySettings] = useState<{ enabled: boolean; message: string } | null>(null);
+  const [autoReplyLoading, setAutoReplyLoading] = useState(false);
+  const [autoReplySaving, setAutoReplySaving] = useState(false);
+  const [autoReplyStatus, setAutoReplyStatus] = useState('');
+  const [archiveSearch, setArchiveSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedGuest, setSelectedGuest] = useState<string | null>(null);
@@ -240,7 +251,7 @@ export default function AdminPage() {
     }
     return '';
   };
-  const selectedDraft = selectedContact ? visitorDraft(selectedContact) : '';
+  const selectedDraft = selectedContact && !selectedContact.archived && view === 'live' ? visitorDraft(selectedContact) : '';
 
   useEffect(() => {
     if (selectedDraft) messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' });
@@ -308,7 +319,10 @@ export default function AdminPage() {
     pendingPanelUpdates.current = updates;
     try {
       if (!contactsLoadedRef.current) setLoading(true);
-      const query = contactsLoadedRef.current ? '' : '?view=summary';
+      const params = new URLSearchParams();
+      if (view === 'archive') params.set('archived', '1');
+      if (!contactsLoadedRef.current) params.set('view', 'summary');
+      const query = params.toString() ? `?${params.toString()}` : '';
       const res = await fetch(`${getApiBase()}/api/admin/widget-contacts${query}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -327,7 +341,7 @@ export default function AdminPage() {
       setError(null);
     } catch {
       if (pendingPanelUpdates.current === updates && !contactsLoadedRef.current) {
-        setError('Could not load live visitors. Retrying…');
+        setError(view === 'archive' ? 'Could not load archived conversations. Retrying…' : 'Could not load live visitors. Retrying…');
       }
     } finally {
       if (pendingPanelUpdates.current === updates) {
@@ -335,7 +349,7 @@ export default function AdminPage() {
         setLoading(false);
       }
     }
-  }, [token]);
+  }, [token, view]);
 
   useEffect(() => {
     if (!token) return;
@@ -458,22 +472,70 @@ export default function AdminPage() {
       const update = new Map([[guestId, open]]);
       setContacts(previous => previous.map(contact => applyPanelUpdates(contact, update)));
     };
+    const onArchived = () => { fetchContacts(); };
     socket.on('widget:panel', onPanel);
     socket.on('widget:visitor:context', onVisitorContext);
     socket.on('widget:visitor:new', fetchContacts);
+    socket.on('widget:visitor:archived', onArchived);
     socket.on('socket:ready', fetchContacts);
     return () => {
       socket.off('widget:visitor:context', onVisitorContext);
       socket.off('widget:visitor:new', fetchContacts);
+      socket.off('widget:visitor:archived', onArchived);
       socket.off('socket:ready', fetchContacts);
       socket.off('widget:panel', onPanel);
     };
   }, [socket, fetchContacts]);
 
+  const openAutoReply = useCallback(async () => {
+    if (!token) return;
+    setAutoReplyOpen(true);
+    setAutoReplyLoading(true);
+    setAutoReplyStatus('');
+    try {
+      const res = await fetch(`${getApiBase()}/api/admin/auto-reply`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Could not load auto-reply settings.');
+      const data = await res.json();
+      setAutoReplySettings({
+        enabled: data.enabled !== false,
+        message: typeof data.message === 'string' ? data.message : '',
+      });
+    } catch {
+      setAutoReplySettings(null);
+      setAutoReplyStatus('Could not load auto-reply settings.');
+    } finally {
+      setAutoReplyLoading(false);
+    }
+  }, [token]);
+
+  const saveAutoReply = async () => {
+    if (!token || !autoReplySettings) return;
+    setAutoReplySaving(true);
+    setAutoReplyStatus('');
+    try {
+      const res = await fetch(`${getApiBase()}/api/admin/auto-reply`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(autoReplySettings),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not save auto-reply settings.');
+      setAutoReplySettings({ enabled: !!data.enabled, message: data.message || '' });
+      setAutoReplyStatus('Auto-reply settings saved.');
+    } catch (err) {
+      setAutoReplyStatus(err instanceof Error ? err.message : 'Could not save auto-reply settings.');
+    } finally {
+      setAutoReplySaving(false);
+    }
+  };
+
   const loadMessages = useCallback(async (guestId: string) => {
     if (!token) return;
     if (guestId !== selectedGuest) { setReplyText(''); clearReplyFile(); }
     setSelectedGuest(guestId);
+    setMobilePanel('chat');
     updateGuestQuery(guestId);
     setMessagesLoading(true);
     try {
@@ -485,7 +547,7 @@ export default function AdminPage() {
       setMessages(data.messages);
       setVisitorEvents(data.events || []);
       setGuestInfo(data.guest);
-      if (typeof data.draft === 'string' && data.draft) chat.seedDraft(guestId, data.draft);
+      if (typeof data.draft === 'string' && data.draft && !data.guest?.widgetContext?.archivedAt) chat.seedDraft(guestId, data.draft);
       setContacts((previous) => previous.map((contact) => contact.id === guestId ? { ...contact, unreadCount: 0 } : contact));
     } catch {
       setMessages([]);
@@ -513,6 +575,7 @@ export default function AdminPage() {
     setContacts((prev) => prev.filter((c) => c.id !== guestId));
     if (selectedGuest === guestId) {
       setSelectedGuest(null);
+      setMobilePanel('list');
       setMessages([]);
       setGuestInfo(null);
       updateGuestQuery(null);
@@ -524,8 +587,53 @@ export default function AdminPage() {
     if (replyFileInputRef.current) replyFileInputRef.current.value = '';
   };
 
+  const switchView = (nextView: 'live' | 'archive') => {
+    if (nextView === view) return;
+    contactsLoadedRef.current = false;
+    pendingPanelUpdates.current = null;
+    setView(nextView);
+    setContacts([]);
+    setSelectedGuest(null);
+    setMobilePanel('list');
+    setMessages([]);
+    setVisitorEvents([]);
+    setGuestInfo(null);
+    setReplyText('');
+    clearReplyFile();
+    setArchiveSearch('');
+    setLoading(true);
+    updateGuestQuery(null);
+  };
+
+  const archiveConversation = async (guestId: string, archived: boolean) => {
+    if (!token || archiving) return;
+    setArchiving(true);
+    try {
+      const res = await fetch(`${getApiBase()}/api/admin/widget-contacts/${guestId}/archive`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ archived }),
+      });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => ({}));
+      const movedIds = new Set<string>(Array.isArray(data.guestIds) ? data.guestIds : [guestId]);
+      movedIds.add(guestId);
+      setContacts((previous) => previous.filter((contact) => !movedIds.has(contact.id)));
+      if (selectedGuest && movedIds.has(selectedGuest)) {
+        setSelectedGuest(null);
+        setMobilePanel('list');
+        setMessages([]);
+        setVisitorEvents([]);
+        setGuestInfo(null);
+        updateGuestQuery(null);
+      }
+    } finally {
+      setArchiving(false);
+    }
+  };
+
   const sendReply = async () => {
-    if (!token || !selectedGuest || sending) return;
+    if (!token || !selectedGuest || sending || view === 'archive' || selectedContact?.archived) return;
     const content = replyText.trim();
     if (!content && !replyFile) return;
     chat.stop();
@@ -563,7 +671,7 @@ export default function AdminPage() {
   };
 
   const requestDetails = async () => {
-    if (!token || !selectedGuest || requestingDetails) return;
+    if (!token || !selectedGuest || requestingDetails || view === 'archive' || selectedContact?.archived) return;
     setRequestingDetails(true);
     try {
       const res = await fetch(`${getApiBase()}/api/admin/widget-contacts/${selectedGuest}/request-details`, {
@@ -601,6 +709,14 @@ export default function AdminPage() {
     try { return new URL(url).pathname || '/'; } catch { return url; }
   };
 
+  const searchQuery = archiveSearch.trim().toLowerCase();
+  const visibleContacts = view === 'archive' && searchQuery
+    ? contacts.filter((contact) => [
+        contact.name, contact.contactEmail, contact.phoneNumber, contact.firstMessage?.content,
+      ].some((value) => value?.toLowerCase().includes(searchQuery)))
+    : contacts;
+  const isArchivedConversation = view === 'archive' || !!selectedContact?.archived;
+
   if (error) {
     return (
       <div className={styles.container}>
@@ -611,21 +727,9 @@ export default function AdminPage() {
     );
   }
 
-  if (!loading && contacts.length === 0) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.emptyState}>
-          <i className="fas fa-inbox" />
-          <p className={styles.emptyTitle}>No live visitors yet</p>
-          <p className={styles.emptySubtitle}>Contacts will appear here when visitors use the chat widget</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className={styles.container}>
-      {metrics && !loading && <div className={styles.metricsBar}>
+    <div className={styles.container} data-mobile-panel={mobilePanel}>
+      {view === 'live' && metrics && !loading && <div className={styles.metricsBar}>
         <span><strong>{contacts.filter(c => c.online || c.status === 'away').length}</strong> active</span>
         <span><strong>{metrics.visitors}</strong> visitors</span>
         <span><strong>{metrics.pageViews}</strong> page views</span>
@@ -635,13 +739,66 @@ export default function AdminPage() {
       </div>}
       <div className={styles.layout} style={{ gridTemplateColumns: `${listWidth}px 9px ${detailsWidth}px 9px minmax(320px, 1fr)` }}>
         <div className={styles.list}>
+          <div className={styles.viewTabs} role="tablist" aria-label="Support inbox views">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'live'}
+              className={`${styles.viewTab} ${view === 'live' ? styles.viewTabActive : ''}`}
+              onClick={() => switchView('live')}
+            >
+              <i className="fas fa-bolt" aria-hidden="true" /> Live
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'archive'}
+              className={`${styles.viewTab} ${view === 'archive' ? styles.viewTabActive : ''}`}
+              onClick={() => switchView('archive')}
+            >
+              <i className="fas fa-box-archive" aria-hidden="true" /> Archive
+            </button>
+            <button
+              type="button"
+              className={styles.autoReplyBtn}
+              onClick={openAutoReply}
+              title="Auto-reply settings"
+              aria-label="Auto-reply settings"
+            >
+              <i className="fas fa-robot" aria-hidden="true" /> <span>Auto reply</span>
+            </button>
+          </div>
+          {view === 'archive' && (
+            <input
+              type="search"
+              className={styles.archiveSearch}
+              value={archiveSearch}
+              onChange={(event) => setArchiveSearch(event.target.value)}
+              placeholder="Search archived chats…"
+              aria-label="Search archived conversations"
+            />
+          )}
           {loading ? (
             <div className={styles.loading}>Loading contacts…</div>
+          ) : visibleContacts.length === 0 ? (
+            <div className={styles.emptyState}>
+              <i className={view === 'archive' ? 'fas fa-box-archive' : 'fas fa-inbox'} />
+              <p className={styles.emptyTitle}>
+                {view === 'archive'
+                  ? (archiveSearch.trim() ? 'No archived chats match your search' : 'No archived conversations yet')
+                  : 'No live visitors yet'}
+              </p>
+              <p className={styles.emptySubtitle}>
+                {view === 'archive'
+                  ? (archiveSearch.trim() ? 'Try another name, email, or message.' : 'Archive a conversation from Live Visitors to keep it here.')
+                  : 'Contacts will appear here when visitors use the chat widget'}
+              </p>
+            </div>
           ) : (
-            contacts.map((c) => (
+            visibleContacts.map((c) => (
               <div
                 key={c.id}
-                className={`${styles.card} ${c.unreadCount ? styles.unread : ''} ${selectedGuest === c.id ? styles.selected : ''}`}
+                className={`${styles.card} ${!c.archived && c.unreadCount ? styles.unread : ''} ${selectedGuest === c.id ? styles.selected : ''}`}
                 onClick={() => loadMessages(c.id)}
               >
                 {(() => {
@@ -655,18 +812,24 @@ export default function AdminPage() {
                       type="button"
                       className={`${styles.chatBubble} ${c.hasConversation ? styles.chatBubbleActive : ''}`}
                       aria-label={`Open chat with ${c.name || 'visitor'}`}
-                      title={c.hasConversation ? 'Open live chat' : 'Start live chat'}
+                      title={c.hasConversation ? (c.archived ? 'Open archived chat' : 'Open live chat') : 'Start live chat'}
                       onClick={(event) => { event.stopPropagation(); loadMessages(c.id); }}
                     >
                       <i className="fas fa-comment-dots" />
                       {c.hasConversation && <span>{c.totalMessages}</span>}
                     </button>
-                    <span className={`${styles.presence} ${styles[`presence${contactStatus[0].toUpperCase()}${contactStatus.slice(1)}`]}`}>
-                      <span className={styles.presenceDot} />
-                      {isVisitorTyping(c) ? <ChatStatus status="typing" /> : c.online ? 'Online' : contactStatus === 'away' ? 'Away' : 'Offline'}
-                    </span>
+                    {c.archived ? (
+                      <span className={`${styles.presence} ${styles.presenceArchived}`}>
+                        <i className="fas fa-box-archive" aria-hidden="true" /> Archived
+                      </span>
+                    ) : (
+                      <span className={`${styles.presence} ${styles[`presence${contactStatus[0].toUpperCase()}${contactStatus.slice(1)}`]}`}>
+                        <span className={styles.presenceDot} />
+                        {isVisitorTyping(c) ? <ChatStatus status="typing" /> : c.online ? 'Online' : contactStatus === 'away' ? 'Away' : 'Offline'}
+                      </span>
+                    )}
                   </div>
-                  <div className={styles.cardDate}>{formatDate(c.createdAt)}</div>
+                  <div className={styles.cardDate}>{c.archived ? `Archived ${formatDate(c.archivedAt || c.createdAt)}` : formatDate(c.createdAt)}</div>
                 </div>
                   );
                 })()}
@@ -687,7 +850,7 @@ export default function AdminPage() {
                 <div className={styles.cardHistory}>{c.pathHistory?.length || 0} page{c.pathHistory?.length === 1 ? '' : 's'} viewed{(c.mergedSessionCount || 1) > 1 ? ` · ${c.mergedSessionCount} sessions merged` : ''}</div>
                 <div className={styles.cardMeta}>
                   <span className={styles.badgeMuted}><WidgetPanelStatus panels={c.widgetPanels} /></span>
-                  {!!c.unreadCount && (
+                  {!c.archived && !!c.unreadCount && (
                     <span className={styles.unreadBadge}>
                       <i className="fas fa-circle" aria-hidden="true" /> {c.unreadCount} unread
                     </span>
@@ -724,7 +887,18 @@ export default function AdminPage() {
             <div className={styles.placeholder}><i className="fas fa-chart-line" /><p>Select a visitor to see details</p></div>
           ) : (
             <>
-              <div className={styles.detailHeader}><div><h2>Visitor details</h2><div className={styles.detailSub}>{selectedContact.name || 'Anonymous visitor'}</div></div></div>
+              <div className={styles.detailHeader}>
+                <button
+                  type="button"
+                  className={styles.mobileBackBtn}
+                  onClick={() => setMobilePanel('chat')}
+                  aria-label="Back to conversation"
+                  title="Back to conversation"
+                >
+                  <i className="fas fa-chevron-left" aria-hidden="true" />
+                </button>
+                <div><h2>Visitor details</h2><div className={styles.detailSub}>{selectedContact.name || 'Anonymous visitor'}</div></div>
+              </div>
               <div className={styles.detailsScroll}>
                 <div className={styles.infoSection}><div className={styles.infoTitle}>Current browsing</div>
                   <div className={styles.infoLine}><span>Site</span><span>{siteName(selectedContact.currentPage) || 'Not reported'}</span></div>
@@ -734,6 +908,7 @@ export default function AdminPage() {
                   <div className={styles.infoLine}><span>Campaign</span><span>{selectedContact.utm ? Object.entries(selectedContact.utm).map(([key, value]) => `${key.replace('utm_', '')}: ${value}`).join(' · ') : 'Organic / direct'}</span></div>
                 </div>
                 <div className={styles.infoSection}><div className={styles.infoTitle}>Session</div>
+                  {selectedContact.archived && <div className={styles.infoLine}><span>Conversation</span><strong>Archived{selectedContact.archivedAt ? ` · ${formatDate(selectedContact.archivedAt)}` : ''}</strong></div>}
                   <div className={styles.infoLine}><span>Status</span><strong className={selectedContact.online ? styles.onlineText : ''}>{selectedContact.status}</strong></div>
                   <div className={styles.infoLine}><span>Chat widget</span><WidgetPanelStatus panels={selectedContact.widgetPanels} /></div>
                   <div className={styles.infoLine}><span>Time online</span><span>{formatDuration(selectedContact.sessionStartedAt, selectedContact.online ? null : selectedContact.lastSeen)}</span></div>
@@ -767,17 +942,66 @@ export default function AdminPage() {
 
         <section className={styles.chatPanel}>
           {!selectedGuest ? (
-            <div className={styles.placeholder}><i className="fas fa-comments" /><p>Select a contact to open the live chat</p></div>
+            <div className={styles.placeholder}><i className={view === 'archive' ? 'fas fa-box-archive' : 'fas fa-comments'} /><p>{view === 'archive' ? 'Select an archived conversation to read it' : 'Select a contact to open the live chat'}</p></div>
           ) : messagesLoading ? (
             <div className={styles.loading}>Loading messages…</div>
           ) : (
             <>
-              <div className={styles.detailHeader}><div><h2>Live chat</h2><div className={styles.detailSub}>{guestInfo?.displayName || selectedContact?.name || 'Visitor'} · {selectedContact && isVisitorTyping(selectedContact) ? <ChatStatus status="typing" /> : selectedContact?.online ? 'Online' : 'Offline'}</div></div></div>
+              <div className={styles.detailHeader}>
+                <button
+                  type="button"
+                  className={styles.mobileBackBtn}
+                  onClick={() => setMobilePanel('list')}
+                  aria-label="Back to visitors"
+                  title="Back to visitors"
+                >
+                  <i className="fas fa-chevron-left" aria-hidden="true" />
+                </button>
+                <div>
+                  <h2>{isArchivedConversation ? 'Archived conversation' : 'Live chat'}</h2>
+                  <div className={styles.detailSub}>
+                    {guestInfo?.displayName || selectedContact?.name || 'Visitor'}
+                    {isArchivedConversation
+                      ? ` · Read-only${selectedContact?.archivedAt ? ` · Archived ${formatDate(selectedContact.archivedAt)}` : ''}`
+                      : <>{' · '}{selectedContact && isVisitorTyping(selectedContact) ? <ChatStatus status="typing" /> : selectedContact?.online ? 'Online' : 'Offline'}</>}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={styles.mobileDetailsBtn}
+                  onClick={() => setMobilePanel('details')}
+                  aria-label="Show visitor details"
+                  title="Visitor details"
+                >
+                  <i className="fas fa-id-card" aria-hidden="true" />
+                </button>
+                {isArchivedConversation ? (
+                  <button
+                    type="button"
+                    className={styles.archiveActionBtn}
+                    onClick={() => archiveConversation(selectedGuest, false)}
+                    disabled={archiving}
+                    title="Restore conversation to live"
+                  >
+                    <i className="fas fa-rotate-left" aria-hidden="true" /> {archiving ? 'Restoring…' : 'Restore to live'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.archiveActionBtn}
+                    onClick={() => archiveConversation(selectedGuest, true)}
+                    disabled={archiving}
+                    title="Archive conversation"
+                  >
+                    <i className="fas fa-box-archive" aria-hidden="true" /> {archiving ? 'Archiving…' : 'Archive'}
+                  </button>
+                )}
+              </div>
               <div className={styles.messageList}>
-                {messages.length === 0 ? <div className={styles.empty}>No messages yet — send the first message.</div> : messages.map((m) => <div key={m.id} className={`${styles.msg} ${m.type === 'system' ? styles.msgSystem : m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}><div className={styles.msgSender}>{m.sender.displayName}</div><div className={styles.msgContent}><MessageContent message={m} onOpenAttachment={setLightbox} /></div><div className={styles.msgTime}>{formatDate(m.createdAt)}
+                {messages.length === 0 ? <div className={styles.empty}>{isArchivedConversation ? 'No messages in this conversation.' : 'No messages yet — send the first message.'}</div> : messages.map((m) => <div key={m.id} className={`${styles.msg} ${m.type === 'system' ? styles.msgSystem : m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}><div className={styles.msgSender}>{m.sender.displayName}</div><div className={styles.msgContent}><MessageContent message={m} onOpenAttachment={setLightbox} /></div><div className={styles.msgTime}>{formatDate(m.createdAt)}
                   {!m.sender.isGuest && m.type !== 'system' && <> · <ChatStatus status={m.status === 'read' ? 'read' : chat.receipts[m.id] || m.status || 'sent'} /></>}
                 </div></div>)}
-                {selectedDraft && (
+                {!isArchivedConversation && selectedDraft && (
                   <div className={`${styles.msg} ${styles.msgGuest} ${styles.msgDraft}`} aria-label="Visitor draft message">
                     <div className={styles.msgSender}>Draft</div>
                     <div className={`${styles.msgContent} ${styles.msgDraftContent}`}>{selectedDraft}</div>
@@ -785,7 +1009,9 @@ export default function AdminPage() {
                 )}
                 <div ref={messagesEndRef} />
               </div>
-              {((selectedContact ? selectedContact.conversationStatus === 'resolved' : guestInfo?.widgetContext?.conversationStatus === 'resolved')) && <div className={styles.endedNotice}><i className="fas fa-check-circle" /> Visitor ended this chat</div>}
+              {!isArchivedConversation && ((selectedContact ? selectedContact.conversationStatus === 'resolved' : guestInfo?.widgetContext?.conversationStatus === 'resolved')) && <div className={styles.endedNotice}><i className="fas fa-check-circle" /> Visitor ended this chat</div>}
+              {isArchivedConversation && <div className={styles.archivedNotice}><i className="fas fa-box-archive" aria-hidden="true" /> This conversation is archived. Restore it to live to reply.</div>}
+              {!isArchivedConversation && <>
               <div className={styles.chatActions} aria-label="Visitor actions">
                 <button className={styles.requestDetailsBtn} onClick={requestDetails} disabled={requestingDetails || selectedContact?.detailsEntered || selectedContact?.detailsRequested} title={selectedContact?.detailsEntered ? 'Visitor details already supplied' : selectedContact?.detailsRequested ? 'Waiting for visitor response' : 'Ask the visitor to fill in their details'}>
                   <i className="fas fa-id-card" /> {selectedContact?.detailsEntered ? 'Details supplied' : selectedContact?.detailsRequested ? 'Details requested' : requestingDetails ? 'Requesting…' : 'Ask for details'}
@@ -823,10 +1049,93 @@ export default function AdminPage() {
                   <button className={styles.replyBtn} onClick={sendReply} disabled={sending || (!replyText.trim() && !replyFile)} title="Send a live reply"><i className="fas fa-paper-plane" /></button>
                 </div>
               </div>
+              </>}
             </>
           )}
         </section>
       </div>
+      {autoReplyOpen && (
+        <div
+          className={styles.autoReplyBackdrop}
+          role="presentation"
+          onClick={() => { if (!autoReplySaving) setAutoReplyOpen(false); }}
+        >
+          <div
+            className={styles.autoReplyModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="auto-reply-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.autoReplyHeader}>
+              <div>
+                <h2 id="auto-reply-title">Offline auto-reply</h2>
+                <p className={styles.autoReplyHint}>Sent when a visitor messages you and no support agent is online.</p>
+              </div>
+              <button
+                type="button"
+                className={styles.autoReplyClose}
+                onClick={() => setAutoReplyOpen(false)}
+                disabled={autoReplySaving}
+                aria-label="Close auto-reply settings"
+              >
+                <i className="fas fa-xmark" aria-hidden="true" />
+              </button>
+            </div>
+            {autoReplyLoading ? (
+              <div className={styles.loading}>Loading auto-reply settings…</div>
+            ) : autoReplySettings ? (
+              <div className={styles.autoReplyBody}>
+                <label className={styles.autoReplyToggleRow}>
+                  <span>
+                    <strong>Send auto-reply when no one is online</strong>
+                    <span className={styles.autoReplyHint}>Visitors get one reply, then another only after a short pause.</span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={autoReplySettings.enabled}
+                    onChange={(event) => setAutoReplySettings({ ...autoReplySettings, enabled: event.target.checked })}
+                  />
+                </label>
+                <label className={styles.autoReplyLabel} htmlFor="auto-reply-message">Auto-reply message</label>
+                <textarea
+                  id="auto-reply-message"
+                  className={styles.autoReplyTextarea}
+                  rows={4}
+                  maxLength={1000}
+                  value={autoReplySettings.message}
+                  onChange={(event) => setAutoReplySettings({ ...autoReplySettings, message: event.target.value })}
+                  placeholder="Thanks for your message. Our team is offline right now and will reply as soon as we can."
+                />
+                <div className={styles.autoReplyMeta}>
+                  <span>Sent from the support agent account.</span>
+                  <span>{autoReplySettings.message.length}/1000</span>
+                </div>
+                {autoReplyStatus && <div className={styles.autoReplyStatus} role="status">{autoReplyStatus}</div>}
+                <div className={styles.autoReplyActions}>
+                  <button type="button" className={styles.autoReplyCancel} onClick={() => setAutoReplyOpen(false)} disabled={autoReplySaving}>Cancel</button>
+                  <button
+                    type="button"
+                    className={styles.autoReplySave}
+                    onClick={saveAutoReply}
+                    disabled={autoReplySaving || (autoReplySettings.enabled && !autoReplySettings.message.trim())}
+                  >
+                    {autoReplySaving ? 'Saving…' : 'Save auto-reply'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className={styles.autoReplyBody}>
+                <div className={styles.autoReplyStatus} role="status">{autoReplyStatus || 'Could not load auto-reply settings.'}</div>
+                <div className={styles.autoReplyActions}>
+                  <button type="button" className={styles.autoReplyCancel} onClick={() => setAutoReplyOpen(false)}>Close</button>
+                  <button type="button" className={styles.autoReplySave} onClick={openAutoReply}>Retry</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       {lightbox && (
         <Lightbox
           isOpen

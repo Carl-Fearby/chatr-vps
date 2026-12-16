@@ -12,9 +12,12 @@ const WEBSITE_URL =
 const BRAND_START = '#00beff';
 const BRAND_END = '#007fff';
 
-// Load the script through Next's same-origin proxy in local development so
-// an untrusted backend certificate cannot prevent the widget from executing.
-const WIDGET_SCRIPT_URL = '/widget/chatr.js';
+// In local development, load through Next's same-origin proxy so an untrusted
+// backend certificate cannot prevent the widget from executing. In production,
+// load directly from the API host so it never depends on the Next proxy port.
+const WIDGET_SCRIPT_URL = process.env.NODE_ENV === 'development'
+  ? '/widget/chatr.js'
+  : `${API_URL}/widget/chatr.js`;
 
 type WidgetTheme = 'auto' | 'dark' | 'light';
 type MenuBounds = { headerBottom: number; left: number; right: number; bottom: number };

@@ -1,10 +1,12 @@
 import { Router, Request, Response } from 'express';
-import { execSync, spawn } from 'child_process';
+import { execSync, exec, spawn } from 'child_process';
+import { promisify } from 'util';
 import path from 'path';
 import fs from 'fs';
 import { isTestMode, setTestMode } from '../lib/testMode';
 
 const router = Router();
+const execAsync = promisify(exec);
 const ROOT = path.resolve(__dirname, '../../../');
 const SKIP = new Set(['node_modules', '.next', 'dist', 'coverage', '.git']);
 const TEST_PASSWORD = process.env.DASHBOARD_TEST_PASSWORD || '';
@@ -185,7 +187,7 @@ function scanSocketEvents(dir: string): { event: string; direction: 'emit' | 'on
 // Build payload
 // ---------------------------------------------------------------------------
 
-function buildDashboard(): object {
+async function buildDashboard(): Promise<object> {
   const logRaw = git('log --format="%h|%aI|%aN|%s" --no-merges');
   const commits: { hash: string; date: string; iso: string; author: string; message: string; hour: number; day: number }[] = [];
   const dailyMap: Record<string, number> = {};
@@ -588,7 +590,7 @@ function buildDashboard(): object {
   type VulnDetail = { name: string; severity: string; via: string; fixAvailable: boolean };
   type AuditSummary = { critical: number; high: number; moderate: number; low: number; info: number; total: number; details: VulnDetail[] };
   /* istanbul ignore next -- skipped in test mode */
-  function npmAudit(dir: string): AuditSummary {
+  async function npmAudit(dir: string): Promise<AuditSummary> {
     const empty: AuditSummary = { critical: 0, high: 0, moderate: 0, low: 0, info: 0, total: 0, details: [] };
     function parse(json: any): AuditSummary {
       const v = json.metadata?.vulnerabilities || {};
@@ -605,8 +607,8 @@ function buildDashboard(): object {
       return { critical: v.critical || 0, high: v.high || 0, moderate: v.moderate || 0, low: v.low || 0, info: v.info || 0, total: v.total || 0, details };
     }
     try {
-      const raw = execSync('npm audit --json 2>/dev/null', { cwd: dir, timeout: 15_000, encoding: 'utf8', maxBuffer: 5 * 1024 * 1024 });
-      return parse(JSON.parse(raw));
+      const { stdout } = await execAsync('npm audit --json 2>/dev/null', { cwd: dir, timeout: 20_000, maxBuffer: 5 * 1024 * 1024 });
+      return parse(JSON.parse(stdout));
     } catch (err: any) {
       try { return parse(JSON.parse(err.stdout || '{}')); } catch { return empty; }
     }
@@ -614,15 +616,16 @@ function buildDashboard(): object {
   const isTest = process.env.NODE_ENV === 'test';
   const skipExpensive = isTest || isTestMode();
   const auditEmpty: AuditSummary = { critical: 0, high: 0, moderate: 0, low: 0, info: 0, total: 0, details: [] };
-  const auditFrontend = skipExpensive ? auditEmpty : npmAudit(path.join(ROOT, 'frontend'));
-  const auditBackend = skipExpensive ? auditEmpty : npmAudit(path.join(ROOT, 'backend'));
+  const [auditFrontend, auditBackend] = skipExpensive
+    ? [auditEmpty, auditEmpty]
+    : await Promise.all([npmAudit(path.join(ROOT, 'frontend')), npmAudit(path.join(ROOT, 'backend'))]);
 
   // ── Build health (TypeScript compilation check) ──────────────────────
   type BuildCheck = { area: string; ok: boolean; errors: number; errorSample: string[] };
   /* istanbul ignore next -- skipped in test mode */
-  function tscCheck(dir: string, area: string): BuildCheck {
+  async function tscCheck(dir: string, area: string): Promise<BuildCheck> {
     try {
-      execSync('npx tsc --noEmit 2>&1', { cwd: dir, timeout: 30_000, encoding: 'utf8' });
+      await execAsync('npx tsc --noEmit 2>&1', { cwd: dir, timeout: 30_000, maxBuffer: 5 * 1024 * 1024 });
       return { area, ok: true, errors: 0, errorSample: [] };
     } catch (err: any) {
       const out: string = err.stdout || err.stderr || '';
@@ -633,7 +636,7 @@ function buildDashboard(): object {
   const buildEmpty: BuildCheck = { area: '', ok: true, errors: 0, errorSample: [] };
   const buildChecks = skipExpensive
     ? [{ ...buildEmpty, area: 'backend' }, { ...buildEmpty, area: 'frontend' }]
-    : [tscCheck(path.join(ROOT, 'backend'), 'backend'), tscCheck(path.join(ROOT, 'frontend'), 'frontend')];
+    : await Promise.all([tscCheck(path.join(ROOT, 'backend'), 'backend'), tscCheck(path.join(ROOT, 'frontend'), 'frontend')]);
 
   // ── Git branches with staleness ──────────────────────────────────────
   type BranchInfo = { name: string; lastCommit: string; author: string; daysAgo: number; isCurrent: boolean };
@@ -667,8 +670,8 @@ function buildDashboard(): object {
         migDirs.forEach(m => appliedMigrations.add(m));
       } else /* istanbul ignore next -- skipped in test mode */ {
         try {
-          const statusRaw = execSync('npx prisma migrate status 2>&1', {
-            cwd: path.join(ROOT, 'backend'), timeout: 15_000, encoding: 'utf8',
+          const { stdout: statusRaw } = await execAsync('npx prisma migrate status 2>&1', {
+            cwd: path.join(ROOT, 'backend'), timeout: 15_000, maxBuffer: 2 * 1024 * 1024,
           });
           if (statusRaw.includes('up to date') || statusRaw.includes('have been applied')) {
             migDirs.forEach(m => appliedMigrations.add(m));
@@ -957,9 +960,10 @@ if (process.env.NODE_ENV !== 'test') {
       }
     } catch { /* ignore corrupt files */ }
   }
-  // Load dashboard metrics from disk cache for instant first request
+  // Load dashboard metrics from disk cache for instant first request, but keep
+  // its real age so stale data is rebuilt in the background after a restart.
   const diskCache = loadDashCache();
-  if (diskCache) cache = { data: diskCache.data, ts: Date.now() };
+  if (diskCache) cache = { data: diskCache.data, ts: Number(diskCache.ts) || 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -1129,11 +1133,12 @@ let rebuildTimer: ReturnType<typeof setTimeout> | null = null;
 function backgroundRebuild() {
   if (rebuilding) return;
   if (rebuildTimer) clearTimeout(rebuildTimer);
-  rebuildTimer = setTimeout(() => {
+  rebuildTimer = setTimeout(async () => {
     rebuildTimer = null;
+    if (rebuilding) return;
     rebuilding = true;
     try {
-      const data = buildDashboard();
+      const data = await buildDashboard();
       cache = { data, ts: Date.now() };
       saveDashCache(data);
     } catch (err) {
@@ -1195,12 +1200,13 @@ function backgroundRebuild() {
  */
 router.get('/', async (_req: Request, res: Response) => {
   try {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
     if (cache) {
       const stale = Date.now() - cache.ts >= CACHE_TTL;
       if (stale) backgroundRebuild();
       return res.json(cache.data);
     }
-    const data = buildDashboard();
+    const data = await buildDashboard();
     cache = { data, ts: Date.now() };
     saveDashCache(data);
     res.json(data);

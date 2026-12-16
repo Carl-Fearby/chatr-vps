@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { prisma } from '../lib/prisma';
 import { generateAIReply } from '../services/openai';
 import { notifyVisitor } from '../services/visitorAlerts';
+import { getAutoReplySettings, shouldSendAutoReply } from '../services/widgetAutoReply';
 import {
   setPresence,
   getPresence,
@@ -34,6 +35,20 @@ interface AuthenticatedSocket extends Socket {
   profileImage?: string | null;
   isGuest?: boolean;
   isSupport?: boolean;
+}
+
+async function hasOnlineSupport(io: Server, supportUsers: { id: string }[]): Promise<boolean> {
+  const rooms = io.sockets.adapter.rooms;
+  const connected = supportUsers.filter((support) => {
+    const room = rooms.get(`user:${support.id}`);
+    return !!room && room.size > 0;
+  });
+  if (!connected.length) return false;
+  const presences = await getMultiplePresences(connected.map((support) => support.id)).catch(() => []);
+  return connected.some((_, index) => {
+    const presence = presences[index];
+    return !presence || presence.status === 'online';
+  });
 }
 
 export function setupSocketHandlers(io: Server) {
@@ -514,11 +529,18 @@ export function setupSocketHandlers(io: Server) {
           });
         }
 
+        let offlineAutoReply: {
+          guestId: string;
+          supportUsers: { id: string }[];
+          context: Record<string, any>;
+        } | null = null;
+
         if (socket.isGuest) {
           clearWidgetDraft(userId);
           const guest = await prisma.user.findUnique({ where: { id: userId }, select: { widgetContext: true } });
           const context = guest?.widgetContext && typeof guest.widgetContext === 'object' ? guest.widgetContext as Record<string, any> : {};
-          const nextContext = { ...context, conversationStatus: 'active', conversationReopenedAt: new Date().toISOString() };
+          const { archivedAt: _archivedAt, ...restContext } = context;
+          const nextContext = { ...restContext, conversationStatus: 'active', conversationReopenedAt: new Date().toISOString() };
           await prisma.user.update({
             where: { id: userId },
             data: { widgetContext: nextContext },
@@ -527,6 +549,10 @@ export function setupSocketHandlers(io: Server) {
           if (supportUsers.some(support => support.id === message.recipientId) &&
               message.senderId === userId && message.type !== 'system') {
             io.to('widget:support').emit('widget:message:new', { id: message.id, guestId: userId });
+          }
+          if (message.senderId === userId && message.type === 'text' &&
+              supportUsers.some(support => support.id === message.recipientId)) {
+            offlineAutoReply = { guestId: userId, supportUsers, context: nextContext };
           }
           for (const support of supportUsers) {
             io.to(`user:${support.id}`).emit('widget:visitor:context', { visitorId: userId, context: nextContext });
@@ -623,6 +649,66 @@ export function setupSocketHandlers(io: Server) {
           conversationId: convo.id,
           conversationStatus: convo.status,
         });
+
+        // ── Offline auto-reply ───────────────────────────────
+        const pendingAutoReply = offlineAutoReply as {
+          guestId: string;
+          supportUsers: { id: string }[];
+          context: Record<string, any>;
+        } | null;
+        if (pendingAutoReply) {
+          try {
+            const supportOnline = await hasOnlineSupport(io, pendingAutoReply.supportUsers);
+            if (!supportOnline) {
+              const settings = await getAutoReplySettings();
+              if (shouldSendAutoReply(pendingAutoReply.context, settings)) {
+                const agent = pendingAutoReply.supportUsers[0];
+                if (agent) {
+                  const autoMessage = await prisma.message.create({
+                    data: {
+                      senderId: agent.id,
+                      recipientId: pendingAutoReply.guestId,
+                      content: settings.message,
+                      type: 'text',
+                      status: 'delivered',
+                    },
+                    include: { sender: { select: { id: true, username: true, profileImage: true, displayName: true } } },
+                  });
+                  await prisma.user.update({
+                    where: { id: pendingAutoReply.guestId },
+                    data: {
+                      widgetContext: {
+                        ...pendingAutoReply.context,
+                        autoReplySentAt: new Date().toISOString(),
+                      },
+                    },
+                  });
+                  await Promise.all([
+                    invalidateConversationCache(pendingAutoReply.guestId),
+                    invalidateConversationCache(agent.id),
+                  ]);
+                  io.to(`user:${pendingAutoReply.guestId}`).emit('message:received', {
+                    id: autoMessage.id,
+                    senderId: agent.id,
+                    recipientId: pendingAutoReply.guestId,
+                    senderUsername: autoMessage.sender?.username || '',
+                    senderDisplayName: autoMessage.sender?.displayName || null,
+                    senderProfileImage: autoMessage.sender?.profileImage || null,
+                    senderIsGuest: false,
+                    senderIsSupport: true,
+                    content: settings.message,
+                    type: 'text',
+                    timestamp: autoMessage.createdAt,
+                    createdAt: autoMessage.createdAt,
+                    status: 'delivered',
+                  });
+                }
+              }
+            }
+          } catch (err) {
+            console.error('Offline auto-reply error:', err);
+          }
+        }
 
         // ── AI Bot reply ──────────────────────────────────────
         const AI_BOT_ID = process.env.AI_BOT_USER_ID;

@@ -849,6 +849,23 @@ describe('Widget Routes', () => {
       });
     });
 
+    it('keeps archived conversations even without a conversation row', async () => {
+      const staleGuests = [
+        { id: 'archived-guest', widgetContext: { archivedAt: '2026-12-16T10:00:00.000Z' } },
+        { id: 'disposable-guest' },
+      ];
+      (prisma.user.findMany as jest.Mock).mockResolvedValue(staleGuests);
+      (prisma.conversation.findMany as jest.Mock).mockResolvedValue([]);
+      (prisma.message.deleteMany as jest.Mock).mockResolvedValue({ count: 0 });
+      (prisma.user.deleteMany as jest.Mock).mockResolvedValue({ count: 1 });
+
+      await cleanupStaleGuests();
+
+      expect(prisma.user.deleteMany).toHaveBeenCalledWith({
+        where: { id: { in: ['disposable-guest'] } },
+      });
+    });
+
     it('should do nothing when all stale guests have conversations', async () => {
       const staleGuests = [{ id: 'busy-guest' }];
       (prisma.user.findMany as jest.Mock).mockResolvedValue(staleGuests);
@@ -889,6 +906,58 @@ describe('Widget Routes', () => {
         .send({ guestName: 'Visitor', message: 'Help me please' });
 
       expect(res.status).toBe(503);
+    });
+
+    it('returns and stores the configured offline auto-reply', async () => {
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue({ id: supportAgentId });
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([{ id: supportAgentId }]);
+      (prisma.user.create as jest.Mock).mockResolvedValue({
+        id: 'guest-offline-2',
+        displayName: 'Offline Visitor',
+        contactEmail: 'visitor@example.com',
+        widgetContext: {},
+      });
+      (prisma.conversation.create as jest.Mock).mockResolvedValue({ id: 'conv-offline-2' });
+      (prisma.appSetting.findUnique as jest.Mock).mockResolvedValue({
+        key: 'widget:auto-reply',
+        value: { enabled: true, message: 'Our team is offline right now.' },
+      });
+      (prisma.message.create as jest.Mock).mockResolvedValue({ id: 'msg-offline' });
+      (redisModule.getPresence as jest.Mock).mockResolvedValue(null);
+
+      const res = await request(app)
+        .post('/api/widget/offline-message')
+        .send({ guestName: 'Offline Visitor', contactEmail: 'visitor@example.com', message: 'Hello?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.autoReply).toBe('Our team is offline right now.');
+      expect(prisma.message.create).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({
+          senderId: supportAgentId,
+          recipientId: 'guest-offline-2',
+          content: 'Our team is offline right now.',
+        }),
+      }));
+    });
+
+    it('does not auto-reply when the setting is off', async () => {
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue({ id: supportAgentId });
+      (prisma.user.create as jest.Mock).mockResolvedValue({
+        id: 'guest-offline-3', displayName: 'Visitor', contactEmail: 'v@example.com', widgetContext: {},
+      });
+      (prisma.conversation.create as jest.Mock).mockResolvedValue({ id: 'conv-offline-3' });
+      (prisma.appSetting.findUnique as jest.Mock).mockResolvedValue({
+        key: 'widget:auto-reply', value: { enabled: false, message: 'Offline' },
+      });
+      (prisma.message.create as jest.Mock).mockResolvedValue({ id: 'msg-offline' });
+
+      const res = await request(app)
+        .post('/api/widget/offline-message')
+        .send({ guestName: 'Visitor', contactEmail: 'v@example.com', message: 'Hello?' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.autoReply).toBeUndefined();
+      expect(prisma.message.create).toHaveBeenCalledTimes(1);
     });
 
     it('should create guest, conversation, and message on success', async () => {

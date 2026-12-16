@@ -12,4 +12,11 @@ describe('WidgetDemoPage', () => {
     render(<WidgetDemoPage />);
     expect(screen.getAllByText(/widget/i).length).toBeGreaterThan(0);
   });
+
+  it('loads the widget script from the API host outside development', () => {
+    render(<WidgetDemoPage />);
+    const script = document.getElementById('chatr-widget-script') as HTMLScriptElement | null;
+    expect(script).not.toBeNull();
+    expect(script?.src).toMatch(/^https?:\/\/.+\/widget\/chatr\.js\?t=\d+$/);
+  });
 });

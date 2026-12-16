@@ -2386,6 +2386,81 @@ describe('Socket Handlers', () => {
     });
   });
 
+  // ─── offline auto-reply ───────────────────────────────────────────────
+  describe('offline auto-reply for visitor messages', () => {
+    it('sends the auto-reply when no support agent is online', async () => {
+      const { io, socket, events } = await connectSocket({
+        userId: 'guest-1', username: 'widget_guest', displayName: 'Visitor', isGuest: true, isSupport: false, data: {},
+      });
+      socket.emit.mockClear();
+      io.to.mockClear();
+      io._toEmit.mockClear();
+      prisma.user.findUnique.mockImplementation(async (args: any) => {
+        if (args?.where?.id === 'guest-1') return { widgetContext: {} };
+        return { privacyOnlineStatus: 'everyone', isGuest: false };
+      });
+      prisma.user.findMany.mockImplementation(async (args: any) => {
+        if (args?.where?.isSupport) return [{ id: 'agent-1' }];
+        return [];
+      });
+      prisma.appSetting.findUnique.mockResolvedValue(null);
+      prisma.message.create.mockReset();
+      prisma.message.create
+        .mockResolvedValueOnce(makeMockMessage({
+          id: 'msg-guest-1', senderId: 'guest-1', recipientId: 'agent-1', content: 'Hello',
+          createdAt: new Date('2026-12-16T10:00:00Z'),
+        }))
+        .mockResolvedValueOnce({
+          id: 'msg-auto-1', senderId: 'agent-1', recipientId: 'guest-1',
+          content: 'Thanks for your message. Our support team is offline right now.', type: 'text',
+          status: 'delivered', createdAt: new Date('2026-12-16T10:00:01Z'),
+          sender: { id: 'agent-1', username: '@agent', displayName: 'Support', profileImage: null },
+        });
+
+      await events['message:send']({ recipientId: 'agent-1', content: 'Hello' });
+
+      expect(prisma.message.create).toHaveBeenCalledTimes(2);
+      expect(prisma.message.create).toHaveBeenNthCalledWith(2, expect.objectContaining({
+        data: expect.objectContaining({
+          senderId: 'agent-1', recipientId: 'guest-1', type: 'text',
+          content: expect.stringMatching(/offline right now/i),
+        }),
+      }));
+      expect(io.to).toHaveBeenCalledWith('user:guest-1');
+      expect(io._toEmit).toHaveBeenCalledWith('message:received', expect.objectContaining({
+        senderId: 'agent-1', recipientId: 'guest-1', senderIsSupport: true,
+      }));
+      expect(prisma.user.update).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ widgetContext: expect.objectContaining({ autoReplySentAt: expect.any(String) }) }),
+      }));
+    });
+
+    it('does not auto-reply when a support agent is online', async () => {
+      const { io, events } = await connectSocket({
+        userId: 'guest-2', username: 'widget_guest_2', displayName: 'Visitor', isGuest: true, isSupport: false, data: {},
+      });
+      prisma.user.findUnique.mockImplementation(async (args: any) => {
+        if (args?.where?.id === 'guest-2') return { widgetContext: {} };
+        return { privacyOnlineStatus: 'everyone', isGuest: false };
+      });
+      prisma.user.findMany.mockImplementation(async (args: any) => {
+        if (args?.where?.isSupport) return [{ id: 'agent-1' }];
+        return [];
+      });
+      prisma.appSetting.findUnique.mockResolvedValue(null);
+      prisma.message.create.mockReset();
+      prisma.message.create.mockResolvedValue(makeMockMessage({
+        id: 'msg-guest-2', senderId: 'guest-2', recipientId: 'agent-1', content: 'Hello',
+      }));
+      io.sockets.adapter.rooms.set('user:agent-1', new Set(['sock-agent']));
+      redis.getMultiplePresences.mockResolvedValue([{ status: 'online' }]);
+
+      await events['message:send']({ recipientId: 'agent-1', content: 'Hello' });
+
+      expect(prisma.message.create).toHaveBeenCalledTimes(1);
+    });
+  });
+
   // ─── group:typing ─────────────────────────────────────────────────────────
   describe('group:typing', () => {
     it('broadcasts typing to group members except sender', async () => {

@@ -51,6 +51,60 @@ describe('Admin Routes', () => {
     (isTokenBlacklisted as jest.Mock).mockResolvedValue(false);
   });
 
+  describe('auto-reply settings', () => {
+    it('returns default auto-reply settings when none are saved', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.appSetting.findUnique as jest.Mock).mockResolvedValue(null);
+
+      const res = await request(app)
+        .get('/api/admin/auto-reply')
+        .set('Authorization', `Bearer ${supportToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.enabled).toBe(true);
+      expect(res.body.message).toMatch(/offline right now/i);
+    });
+
+    it('saves auto-reply settings for support users', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.appSetting.upsert as jest.Mock).mockResolvedValue({});
+
+      const res = await request(app)
+        .put('/api/admin/auto-reply')
+        .set('Authorization', `Bearer ${supportToken}`)
+        .send({ enabled: true, message: ' We are offline right now. ' });
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ enabled: true, message: 'We are offline right now.' });
+      expect(prisma.appSetting.upsert).toHaveBeenCalledWith(expect.objectContaining({
+        where: { key: 'widget:auto-reply' },
+        update: { value: { enabled: true, message: 'We are offline right now.' } },
+      }));
+    });
+
+    it('rejects an empty auto-reply when enabled', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+
+      const res = await request(app)
+        .put('/api/admin/auto-reply')
+        .set('Authorization', `Bearer ${supportToken}`)
+        .send({ enabled: true, message: '   ' });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/auto-reply message is required/i);
+    });
+
+    it('rejects non-support users', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: false });
+
+      const res = await request(app)
+        .get('/api/admin/auto-reply')
+        .set('Authorization', `Bearer ${regularToken}`);
+
+      expect(res.status).toBe(403);
+    });
+  });
+
   describe('GET /api/admin/widget-contacts', () => {
     it('should return 401 without auth token', async () => {
       const res = await request(app).get('/api/admin/widget-contacts');
@@ -178,6 +232,129 @@ describe('Admin Routes', () => {
       expect(prisma.user.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where: { isGuest: true } })
       );
+    });
+
+    it('hides archived conversations from the live list', async () => {
+      const archivedGuest = {
+        ...mockGuest,
+        id: 'guest-archived-4',
+        contactEmail: 'archived@example.com',
+        widgetContext: { visitorKey: 'visitor-archived', archivedAt: '2026-12-16T10:00:00.000Z' },
+      };
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([mockGuest, archivedGuest]);
+      (prisma.message.findMany as jest.Mock).mockResolvedValue([]);
+
+      const res = await request(app)
+        .get('/api/admin/widget-contacts')
+        .set('Authorization', `Bearer ${supportToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.map((contact: any) => contact.id)).toEqual([guestUserId]);
+      expect(res.body[0].archived).toBe(false);
+    });
+
+    it('returns archived conversations when the archive view is requested', async () => {
+      const archivedGuest = {
+        ...mockGuest,
+        id: 'guest-archived-4',
+        contactEmail: null,
+        widgetContext: { visitorKey: 'visitor-archived', archivedAt: '2026-12-16T10:00:00.000Z' },
+      };
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([mockGuest, archivedGuest]);
+      (prisma.message.findMany as jest.Mock).mockResolvedValue([
+        { senderId: 'guest-archived-4', createdAt: new Date('2026-12-16T09:58:00.000Z') },
+      ]);
+
+      const res = await request(app)
+        .get('/api/admin/widget-contacts?archived=1')
+        .set('Authorization', `Bearer ${supportToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(1);
+      expect(res.body[0]).toMatchObject({
+        id: 'guest-archived-4',
+        archived: true,
+        archivedAt: '2026-12-16T10:00:00.000Z',
+        unreadCount: 0,
+      });
+    });
+  });
+
+  describe('PATCH /api/admin/widget-contacts/:guestId/archive', () => {
+    it('should return 401 without auth token', async () => {
+      const res = await request(app).patch(`/api/admin/widget-contacts/${guestUserId}/archive`).send({ archived: true });
+      expect(res.status).toBe(401);
+    });
+
+    it('should return 403 when user is not support', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: false });
+      const res = await request(app)
+        .patch(`/api/admin/widget-contacts/${guestUserId}/archive`)
+        .set('Authorization', `Bearer ${regularToken}`)
+        .send({ archived: true });
+      expect(res.status).toBe(403);
+    });
+
+    it('should return 404 when guest does not exist', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue(null);
+      const res = await request(app)
+        .patch('/api/admin/widget-contacts/nonexistent/archive')
+        .set('Authorization', `Bearer ${supportToken}`)
+        .send({ archived: true });
+      expect(res.status).toBe(404);
+    });
+
+    it('archives a conversation and matching browser sessions', async () => {
+      const guest = { id: guestUserId, contactEmail: null, widgetContext: { visitorKey: 'visitor-1' } };
+      const sibling = { id: 'guest-sibling-5', contactEmail: null, widgetContext: { visitorKey: 'visitor-1' } };
+      const other = { id: 'guest-other-6', contactEmail: null, widgetContext: { visitorKey: 'visitor-2' } };
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue(guest);
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([guest, sibling, other]);
+      (prisma.user.update as jest.Mock).mockResolvedValue({});
+
+      const res = await request(app)
+        .patch(`/api/admin/widget-contacts/${guestUserId}/archive`)
+        .set('Authorization', `Bearer ${supportToken}`)
+        .send({ archived: true });
+
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({
+        success: true,
+        archived: true,
+        guestIds: [guestUserId, 'guest-sibling-5'],
+      });
+      expect(res.body.archivedAt).toEqual(expect.any(String));
+      expect(prisma.user.update).toHaveBeenCalledTimes(2);
+      expect(prisma.user.update).toHaveBeenCalledWith(expect.objectContaining({
+        where: { id: guestUserId },
+        data: { widgetContext: { visitorKey: 'visitor-1', archivedAt: expect.any(String) } },
+      }));
+    });
+
+    it('restores an archived conversation', async () => {
+      const guest = {
+        id: guestUserId,
+        contactEmail: 'visitor@example.com',
+        widgetContext: { visitorKey: 'visitor-1', archivedAt: '2026-12-16T10:00:00.000Z' },
+      };
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue(guest);
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([guest]);
+      (prisma.user.update as jest.Mock).mockResolvedValue({});
+
+      const res = await request(app)
+        .patch(`/api/admin/widget-contacts/${guestUserId}/archive`)
+        .set('Authorization', `Bearer ${supportToken}`)
+        .send({ archived: false });
+
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ success: true, archived: false, archivedAt: null });
+      const update = (prisma.user.update as jest.Mock).mock.calls[0][0];
+      expect(update.data.widgetContext).not.toHaveProperty('archivedAt');
     });
   });
 
@@ -389,6 +566,24 @@ describe('Admin Routes', () => {
 
       expect(res.status).toBe(404);
       expect(res.body.error).toBe('Guest not found');
+    });
+
+    it('should reject replies to archived conversations', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue({
+        id: guestUserId,
+        isGuest: true,
+        widgetContext: { archivedAt: '2026-12-16T10:00:00.000Z' },
+      });
+
+      const res = await request(app)
+        .post(`/api/admin/widget-contacts/${guestUserId}/reply`)
+        .set('Authorization', `Bearer ${supportToken}`)
+        .send({ content: 'Hello again' });
+
+      expect(res.status).toBe(409);
+      expect(res.body.error).toMatch(/archived/i);
+      expect(prisma.message.create).not.toHaveBeenCalled();
     });
 
     it('should create message and return it on success', async () => {

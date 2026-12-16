@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.98 — 2026-12-16
+
+**Commit:** `9de24b1` — Add offline auto-reply settings and fix dashboard refresh.
+
+---
+
 ## v0.1.97 — 2026-12-16
 
 **Commit:** `ae69b57` — Keep visitor drafts visible after an admin refresh.

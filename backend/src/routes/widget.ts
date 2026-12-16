@@ -12,6 +12,7 @@ import { getPresence } from '../lib/redis';
 import { getOrCreateConversation } from '../lib/conversation';
 import { deleteWidgetGuestBatch, deleteWidgetGuestData } from '../lib/widgetHousekeeping';
 import { getVisitorIp, resolveVisitorLocationAsync } from '../lib/visitorLocation';
+import { getAutoReplySettings, shouldSendAutoReply } from '../services/widgetAutoReply';
 
 const router = Router();
 
@@ -23,6 +24,24 @@ export function setWidgetSocketIO(io: any) { _widgetIo = io; }
 const widgetCors = cors({ origin: '*', credentials: false });
 router.use(widgetCors);
 router.options('/{*splat}', widgetCors);
+
+async function hasOnlineSupport(agent: { id: string }): Promise<boolean> {
+  let agents: { id: string }[] = [agent];
+  try {
+    const list = await prisma.user.findMany({
+      where: { isSupport: true, emailVerified: true },
+      select: { id: true },
+    });
+    if (list?.length) agents = list;
+  } catch { /* fall back to the primary agent */ }
+  for (const candidate of agents) {
+    try {
+      const presence = await getPresence(candidate.id);
+      if (presence?.status === 'online') return true;
+    } catch { /* Redis unavailable — treat as offline */ }
+  }
+  return false;
+}
 
 async function getVisitorServerContext(req: Request): Promise<Record<string, string | null>> {
   const ip = getVisitorIp(req.headers, req.ip);
@@ -239,7 +258,7 @@ export async function cleanupStaleGuests(): Promise<void> {
     // records with no conversation are disposable after the retention window.
     const toDelete = staleGuests.filter(g => {
       const context = g.widgetContext && typeof g.widgetContext === 'object' ? g.widgetContext as Record<string, any> : {};
-      return !hasConvo.has(g.id) && !liveIds.has(g.id) && !g.contactEmail && !context.detailsEntered;
+      return !hasConvo.has(g.id) && !liveIds.has(g.id) && !g.contactEmail && !context.detailsEntered && !context.archivedAt;
     });
     if (!toDelete.length) return;
 
@@ -297,11 +316,7 @@ router.get('/support-agent', async (_req: Request, res: Response) => {
       return res.status(404).json({ error: 'No support agent configured' });
     }
 
-    let online = false;
-    try {
-      const presence = await getPresence(agent.id);
-      online = presence?.status === 'online';
-    } catch { /* Redis unavailable — assume offline */ }
+    const online = await hasOnlineSupport(agent);
 
     return res.json({
       id: agent.id,
@@ -738,7 +753,7 @@ router.post('/upload', authenticateToken as any, widgetUpload.single('file') as 
     const convo = await getOrCreateConversation(guestId, agent.id);
     const guestUser = await prisma.user.findUnique({
       where: { id: guestId },
-      select: { username: true, displayName: true, profileImage: true, isGuest: true, isSupport: true },
+      select: { username: true, displayName: true, profileImage: true, isGuest: true, isSupport: true, widgetContext: true },
     });
 
     const fileUrl = `/uploads/messages/${req.file.filename}`;
@@ -761,6 +776,20 @@ router.post('/upload', authenticateToken as any, widgetUpload.single('file') as 
       },
       select: { id: true, senderId: true, recipientId: true, content: true, type: true, fileUrl: true, fileName: true, fileSize: true, fileType: true, status: true, createdAt: true },
     });
+
+    const uploadContext = guestUser?.widgetContext && typeof guestUser.widgetContext === 'object'
+      ? guestUser.widgetContext as Record<string, any> : {};
+    if (uploadContext.archivedAt) {
+      const { archivedAt: _archivedAt, ...restContext } = uploadContext;
+      const nextContext = { ...restContext, conversationStatus: 'active', conversationReopenedAt: new Date().toISOString() };
+      await prisma.user.update({ where: { id: guestId }, data: { widgetContext: nextContext } });
+      if (_widgetIo) {
+        const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+        for (const support of supportUsers || []) {
+          _widgetIo.to(`user:${support.id}`).emit('widget:visitor:context', { visitorId: guestId, context: nextContext });
+        }
+      }
+    }
 
     if (_widgetIo) {
       if (guestUser?.isGuest) _widgetIo.to('widget:support').emit('widget:message:new', { id: message.id, guestId });
@@ -869,6 +898,27 @@ router.post('/offline-message', async (req: Request, res: Response) => {
       },
     });
 
+    let autoReply: string | undefined;
+    try {
+      const settings = await getAutoReplySettings();
+      const context = guestUser.widgetContext && typeof guestUser.widgetContext === 'object'
+        ? guestUser.widgetContext as Record<string, any> : {};
+      if (shouldSendAutoReply(context, settings) && !(await hasOnlineSupport(agent))) {
+        await prisma.message.create({
+          data: {
+            senderId: agent.id,
+            recipientId: guestUser.id,
+            content: settings.message,
+            type: 'text',
+            status: 'delivered',
+          },
+        });
+        autoReply = settings.message;
+      }
+    } catch (autoReplyError) {
+      console.error('Offline auto-reply error:', autoReplyError);
+    }
+
     if (_widgetIo) {
       _widgetIo.to('widget:support').emit('widget:message:new', { id: incoming.id, guestId: guestUser.id });
       _widgetIo.to(`user:${agent.id}`).emit('widget:offline-message', {
@@ -879,7 +929,7 @@ router.post('/offline-message', async (req: Request, res: Response) => {
       });
     }
 
-    return res.json({ success: true });
+    return res.json({ success: true, ...(autoReply ? { autoReply } : {}) });
   } catch (err) {
     console.error('❌ widget/offline-message error:', err);
     return res.status(500).json({ error: 'Internal server error' });

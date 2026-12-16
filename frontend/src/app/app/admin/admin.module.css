@@ -979,3 +979,443 @@
   opacity: 0.7;
   margin: 0.35rem 0 0;
 }
+
+.viewTabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.1rem 0 0.35rem;
+  background: var(--bg-primary);
+}
+
+.viewTab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.45rem;
+  background: var(--bg-container);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.viewTab:hover {
+  color: var(--text-primary);
+  border-color: var(--blue-500);
+}
+
+.viewTabActive {
+  color: #fff;
+  background: var(--blue-500);
+  border-color: var(--blue-500);
+}
+
+.autoReplyBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.45rem;
+  background: var(--bg-container);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.autoReplyBtn:hover {
+  color: var(--text-primary);
+  border-color: var(--blue-500);
+}
+
+.autoReplyBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.autoReplyModal {
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  background: var(--bg-container);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  color: var(--text-primary);
+}
+
+.autoReplyHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.autoReplyHeader h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.autoReplyHint {
+  display: block;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.autoReplyClose {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: 0.45rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.autoReplyClose:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.autoReplyBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.autoReplyToggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.55rem;
+  background: var(--bg-primary);
+  cursor: pointer;
+  font-size: 0.78rem;
+}
+
+.autoReplyToggleRow input {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  accent-color: var(--blue-500);
+  cursor: pointer;
+}
+
+.autoReplyLabel {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+
+.autoReplyTextarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.autoReplyTextarea:focus {
+  outline: none;
+  border-color: var(--blue-500);
+}
+
+.autoReplyMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+}
+
+.autoReplyStatus {
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.45rem;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+}
+
+.autoReplyActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.autoReplyCancel,
+.autoReplySave {
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.autoReplyCancel {
+  background: var(--bg-container);
+  color: var(--text-secondary);
+}
+
+.autoReplySave {
+  background: var(--blue-500);
+  border-color: var(--blue-500);
+  color: #fff;
+}
+
+.autoReplyCancel:disabled,
+.autoReplySave:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.viewTabActive:hover {
+  color: #fff;
+}
+
+.archiveSearch {
+  width: 100%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.45rem;
+  background: var(--bg-container);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+}
+
+.archiveSearch::placeholder {
+  color: var(--text-secondary);
+}
+
+.archiveSearch:focus {
+  outline: none;
+  border-color: var(--blue-500);
+}
+
+.presenceArchived {
+  color: #f59e0b;
+}
+
+.archiveActionBtn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.45rem;
+  background: var(--bg-container);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.archiveActionBtn:hover:not(:disabled) {
+  color: var(--blue-500);
+  border-color: var(--blue-500);
+}
+
+.archiveActionBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.archivedNotice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.75rem;
+  border-top: 1px solid var(--border-color);
+  background: rgba(245, 158, 11, 0.08);
+  color: #fbbf24;
+  font-size: 0.72rem;
+}
+
+/* Mobile-only controls. They stay hidden on desktop. */
+.mobileBackBtn,
+.mobileDetailsBtn {
+  display: none;
+}
+
+/* Mobile layout: one panel at a time. Desktop keeps the three-column grid. */
+@media (max-width: 768px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .layout .list,
+  .layout .detailsPanel,
+  .layout .chatPanel {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+  }
+
+  .container[data-mobile-panel="list"] .detailsPanel,
+  .container[data-mobile-panel="list"] .chatPanel {
+    display: none;
+  }
+
+  .container[data-mobile-panel="chat"] .list,
+  .container[data-mobile-panel="chat"] .detailsPanel {
+    display: none;
+  }
+
+  .container[data-mobile-panel="details"] .list,
+  .container[data-mobile-panel="details"] .chatPanel {
+    display: none;
+  }
+
+  .list {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .metricsBar {
+    gap: 0.4rem 0.75rem;
+  }
+
+  .detailHeader {
+    gap: 0.45rem;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .detailHeader > div {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .detailHeader h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .detailHeader .detailSub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobileBackBtn,
+  .mobileDetailsBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.45rem;
+    background: var(--bg-container);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .messageList {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .detailsScroll {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .replyBar {
+    padding: 0.55rem 0.65rem calc(0.55rem + env(safe-area-inset-bottom));
+  }
+
+  .replyInput,
+  .archiveSearch,
+  .autoReplyTextarea {
+    font-size: 16px;
+  }
+
+  .autoReplyBackdrop {
+    align-items: flex-end;
+    padding: 0.75rem;
+  }
+
+  .autoReplyModal {
+    max-height: calc(100dvh - 1.5rem);
+  }
+
+  .viewTab,
+  .autoReplyBtn {
+    padding: 0.45rem 0.45rem;
+  }
+
+  .autoReplyBtn span {
+    display: none;
+  }
+
+  .chatActions {
+    padding: 0.5rem 0.65rem 0.2rem;
+  }
+
+  .cannedReplyWrap {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .requestDetailsBtn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .archivedNotice {
+    padding-bottom: calc(0.65rem + env(safe-area-inset-bottom));
+  }
+
+  .deleteBtn {
+    opacity: 0.7;
+  }
+}

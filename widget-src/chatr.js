@@ -848,11 +848,15 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data.success) {
+          var autoReplyHtml = data.autoReply
+            ? '<div style="margin-top:0.85rem;padding:0.65rem 0.75rem;border-radius:10px;background:var(--cw-recv-bg);color:var(--cw-recv-text);text-align:left;font-size:0.78rem;line-height:1.4">' + escHtml(data.autoReply) + '</div>'
+            : '';
           elBody.innerHTML = [
             '<div id="chatr-w-intro" style="text-align:center">',
               '<div style="font-size:2rem;margin-bottom:0.75rem">&#x2709;</div>',
               '<div id="chatr-w-greeting">Message sent!</div>',
               '<div style="font-size:0.8rem;opacity:0.7;margin-top:0.5rem">We\'ll get back to you at <strong>' + escHtml(email) + '</strong></div>',
+              autoReplyHtml,
             '</div>',
           ].join('');
         } else {

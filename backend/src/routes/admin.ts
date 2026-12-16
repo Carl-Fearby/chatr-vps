@@ -10,6 +10,7 @@ import { deleteWidgetGuestData } from '../lib/widgetHousekeeping';
 import { canonicalIp, getVisitorIp, resolveVisitorLocationAsync } from '../lib/visitorLocation';
 import { getWidgetDraft } from '../socket/widgetDrafts';
 import visitorAlerts from './visitorAlerts';
+import { getAutoReplySettings, saveAutoReplySettings, MAX_AUTO_REPLY_LENGTH } from '../services/widgetAutoReply';
 
 const router = Router();
 router.use('/visitor-alerts', visitorAlerts);
@@ -68,6 +69,22 @@ async function requireSupport(req: Request, res: Response): Promise<boolean> {
   return true;
 }
 
+function widgetContextOf(value: unknown): Record<string, any> {
+  return value && typeof value === 'object' ? value as Record<string, any> : {};
+}
+
+function isArchivedContext(context: Record<string, any>): boolean {
+  return typeof context.archivedAt === 'string' && context.archivedAt.length > 0;
+}
+
+function visitorGroupKey(guest: { id: string; contactEmail?: string | null; widgetContext?: unknown }): string {
+  const context = widgetContextOf(guest.widgetContext);
+  if (guest.contactEmail) return guest.id;
+  const screen = context.screenWidth ? `${context.screenWidth}×${context.screenHeight || ''}` : '';
+  const fingerprint = [context.ipAddress, context.userAgent, screen, context.language].filter(Boolean).join('|');
+  return (typeof context.visitorKey === 'string' && context.visitorKey) || fingerprint || guest.id;
+}
+
 async function markWidgetGuestRead(guestId: string): Promise<number> {
   const result = await prisma.message.updateMany({
     where: { senderId: guestId, status: { not: 'read' }, deletedAt: null },
@@ -79,6 +96,39 @@ async function markWidgetGuestRead(guestId: string): Promise<number> {
   }
   return count;
 }
+
+router.get('/auto-reply', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireSupport(req, res))) return;
+    res.set('Cache-Control', 'no-store');
+    return res.json(await getAutoReplySettings());
+  } catch (err) {
+    console.error('Admin auto-reply load error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.put('/auto-reply', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireSupport(req, res))) return;
+    const { enabled, message } = req.body as { enabled?: unknown; message?: unknown };
+    if (typeof enabled !== 'boolean' || typeof message !== 'string') {
+      return res.status(400).json({ error: 'enabled and message are required' });
+    }
+    const trimmed = message.trim();
+    if (enabled && !trimmed) {
+      return res.status(400).json({ error: 'Auto-reply message is required when auto-reply is on' });
+    }
+    if (trimmed.length > MAX_AUTO_REPLY_LENGTH) {
+      return res.status(400).json({ error: `Auto-reply message must be ${MAX_AUTO_REPLY_LENGTH} characters or less` });
+    }
+    const saved = await saveAutoReplySettings({ enabled, message: trimmed });
+    return res.json(saved);
+  } catch (err) {
+    console.error('Admin auto-reply save error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
 // Support-only registered-user management.
 router.get('/users', authenticateToken, async (req: Request, res: Response) => {
@@ -256,10 +306,12 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
     const firstMessage = g.sentMessages[0] || null;
     const lastReply = g.receivedMessages?.[0]?.createdAt;
     const lastReplyAt = lastReply ? new Date(lastReply).getTime() : 0;
-    const unreadCount = (unreadByGuest.get(g.id) || [])
-      .filter((createdAt) => createdAt.getTime() > lastReplyAt).length;
     const presence = presences.get(g.id);
-    const context = (g.widgetContext && typeof g.widgetContext === 'object') ? g.widgetContext as Record<string, any> : {};
+    const context = widgetContextOf(g.widgetContext);
+    const archivedAt = isArchivedContext(context) ? context.archivedAt as string : null;
+    const archived = !!archivedAt;
+    const unreadCount = archived ? 0 : (unreadByGuest.get(g.id) || [])
+      .filter((createdAt) => createdAt.getTime() > lastReplyAt).length;
     const resolvedLocation = await resolveVisitorLocationAsync(context.ipAddress || null, {}, { cacheOnly });
 
     return {
@@ -274,6 +326,8 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
       hasConversation: totalMessages > 0,
       totalMessages,
       unreadCount,
+      archived,
+      archivedAt,
           currentPage: context.pageUrl || null,
           pageTitle: context.pageTitle || null,
           pathHistory: Array.isArray(context.pathHistory) ? context.pathHistory : [],
@@ -326,12 +380,13 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
     const grouped = new Map<string, any>();
     for (const [index, contact] of contacts.entries()) {
       const stored = guests[index].widgetContext;
-      const context = stored && typeof stored === 'object' ? stored as Record<string, any> : {};
+      const context = widgetContextOf(stored);
       const fingerprint = [context.ipAddress, contact.userAgent, contact.screen, contact.language].filter(Boolean).join('|');
-      const key = contact.contactEmail ? contact.id : (context.visitorKey || fingerprint || contact.id);
+      const rawKey = contact.contactEmail ? contact.id : ((typeof context.visitorKey === 'string' && context.visitorKey) || fingerprint || contact.id);
+      const key = `${contact.archived ? 'archived' : 'live'}:${rawKey}`;
       const existing = grouped.get(key);
       if (!existing) {
-        grouped.set(key, { ...contact, visitorGroupKey: key, mergedSessionCount: 1 });
+        grouped.set(key, { ...contact, visitorGroupKey: rawKey, mergedSessionCount: 1 });
         continue;
       }
 
@@ -348,19 +403,74 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
         contactEmail: existing.contactEmail || contact.contactEmail,
         hasConversation: existing.hasConversation || contact.hasConversation,
         totalMessages: existing.totalMessages + contact.totalMessages,
-        unreadCount: (existing.unreadCount || 0) + (contact.unreadCount || 0),
+        unreadCount: existing.archived || contact.archived ? 0 : (existing.unreadCount || 0) + (contact.unreadCount || 0),
         firstMessage: existing.firstMessage || contact.firstMessage,
         pathHistory: history,
         visitCount: existing.visitCount + contact.visitCount,
         returningVisitor: existing.returningVisitor || contact.returningVisitor || existing.mergedSessionCount > 0,
         mergedSessionCount: existing.mergedSessionCount + 1,
-        visitorGroupKey: key,
+        visitorGroupKey: rawKey,
+        archived: !!(existing.archived || contact.archived),
+        archivedAt: existing.archivedAt || contact.archivedAt || null,
       });
     }
 
-    return res.json(Array.from(grouped.values()));
+    const archiveView = req.query.archived === '1' || req.query.archived === 'true';
+    const visible = Array.from(grouped.values()).filter((contact) => archiveView ? contact.archived : !contact.archived);
+    if (archiveView) visible.sort((a, b) => String(b.archivedAt || '').localeCompare(String(a.archivedAt || '')));
+    return res.json(visible);
   } catch (err) {
     console.error('Admin widget-contacts error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Archive or restore a support conversation. Archived chats stay available in
+// the workspace archive and are kept by guest housekeeping.
+router.patch('/widget-contacts/:guestId/archive', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireSupport(req, res))) return;
+    const { guestId } = req.params as { guestId: string };
+    const archived = req.body?.archived !== false;
+    const guest = await prisma.user.findFirst({
+      where: { id: guestId, isGuest: true },
+      select: { id: true, contactEmail: true, widgetContext: true },
+    });
+    if (!guest) return res.status(404).json({ error: 'Guest not found' });
+
+    const targetKey = visitorGroupKey(guest);
+    const allGuests = (await prisma.user.findMany({
+      where: { isGuest: true },
+      select: { id: true, contactEmail: true, widgetContext: true },
+    })) || [];
+    let targets = allGuests.filter((candidate) => visitorGroupKey(candidate) === targetKey);
+    if (!targets.length) targets = [guest];
+
+    const archivedAt = archived ? new Date().toISOString() : null;
+    const updatedIds = targets.map((target) => target.id);
+    await Promise.all(targets.map((target) => {
+      const previous = widgetContextOf(target.widgetContext);
+      const next = { ...previous };
+      if (archived) next.archivedAt = archivedAt;
+      else delete next.archivedAt;
+      return prisma.user.update({
+        where: { id: target.id },
+        data: { widgetContext: next },
+      });
+    }));
+
+    if (_adminIo) {
+      const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+      for (const support of supportUsers || []) {
+        _adminIo.to(`user:${support.id}`).emit('widget:visitor:archived', {
+          guestId, guestIds: updatedIds, archived, archivedAt,
+        });
+      }
+    }
+
+    return res.json({ success: true, archived, archivedAt, guestIds: updatedIds });
+  } catch (err) {
+    console.error('Admin archive widget-contact error:', err);
     return res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -377,8 +487,10 @@ router.post('/widget-contacts/:guestId/request-details', authenticateToken, asyn
     if (!guest) return res.status(404).json({ error: 'Guest not found' });
 
     const requestedAt = new Date().toISOString();
-    const previous = guest.widgetContext && typeof guest.widgetContext === 'object'
-      ? guest.widgetContext as Record<string, any> : {};
+    const previous = widgetContextOf(guest.widgetContext);
+    if (isArchivedContext(previous)) {
+      return res.status(409).json({ error: 'Conversation is archived. Restore it before requesting details.' });
+    }
     await prisma.user.update({
       where: { id: guestId },
       data: { widgetContext: { ...previous, detailsRequested: true, detailsRequestedAt: requestedAt } },
@@ -549,6 +661,11 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, uploadReplyFil
       return res.status(404).json({ error: 'Guest not found' });
     }
 
+    if (isArchivedContext(widgetContextOf(guest.widgetContext))) {
+      if (uploadFile?.path && fs.existsSync(uploadFile.path)) fs.unlinkSync(uploadFile.path);
+      return res.status(409).json({ error: 'Conversation is archived. Restore it before replying.' });
+    }
+
     const supportUserId = req.user!.userId;
 
     let conversation = await prisma.conversation.findFirst({
@@ -610,7 +727,8 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, uploadReplyFil
     await markWidgetGuestRead(guestId);
 
     const guestContext = guest.widgetContext && typeof guest.widgetContext === 'object' ? guest.widgetContext as Record<string, any> : {};
-    const nextGuestContext = { ...guestContext, conversationStatus: 'waiting', lastAgentReplyAt: new Date().toISOString() };
+    const { autoReplySentAt: _autoReplySentAt, ...guestRest } = guestContext;
+    const nextGuestContext = { ...guestRest, conversationStatus: 'waiting', lastAgentReplyAt: new Date().toISOString() };
     await prisma.user.update({
       where: { id: guestId },
       data: { widgetContext: nextGuestContext },

@@ -1,8 +1,10 @@
 /** @type {import('next').NextConfig} */
 const path = require('path');
 
-// Server-side proxy always uses plain HTTP to avoid TLS cert issues
-const BACKEND_PROXY_URL = 'http://localhost:3001';
+// Server-side proxy always uses plain HTTP to avoid TLS cert issues.
+// Local development runs the backend on 3001; the live server uses 3101.
+const BACKEND_PROXY_URL = process.env.BACKEND_PROXY_URL ||
+  (process.env.NODE_ENV === 'production' ? 'http://localhost:3101' : 'http://localhost:3001');
 
 const nextConfig = {
   reactStrictMode: false,

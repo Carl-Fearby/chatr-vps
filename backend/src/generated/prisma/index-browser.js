@@ -300,6 +300,12 @@ exports.Prisma.VisitorEventScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.AppSettingScalarFieldEnum = {
+  key: 'key',
+  value: 'value',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.VisitorNoteScalarFieldEnum = {
   id: 'id',
   visitorId: 'visitorId',
@@ -315,6 +321,10 @@ exports.Prisma.SortOrder = {
 
 exports.Prisma.NullableJsonNullValueInput = {
   DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.JsonNullValueInput = {
   JsonNull: Prisma.JsonNull
 };
 
@@ -348,6 +358,7 @@ exports.Prisma.ModelName = {
   Call: 'Call',
   Friendship: 'Friendship',
   VisitorEvent: 'VisitorEvent',
+  AppSetting: 'AppSetting',
   VisitorNote: 'VisitorNote'
 };
 

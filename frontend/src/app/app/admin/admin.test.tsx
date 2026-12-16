@@ -301,6 +301,170 @@ describe('AdminPage', () => {
     });
   });
 
+  it('opens the archive view and shows read-only conversation history', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn(async (url: RequestInfo | URL, options?: RequestInit) => {
+      const u = String(url);
+      if (u.includes('/messages')) {
+        return mockResponse({ ...mockMessages, guest: { ...mockMessages.guest, widgetContext: { archivedAt: '2026-12-16T10:00:00.000Z' } } });
+      }
+      if (u.includes('archived=1')) {
+        return mockResponse([{
+          ...mockContacts[0],
+          archived: true,
+          archivedAt: '2026-12-16T10:00:00.000Z',
+          unreadCount: 0,
+        }]);
+      }
+      return originalFetch(url, options);
+    }) as unknown as typeof fetch;
+
+    await act(async () => { render(<AdminPage />); });
+    expect(await screen.findByText('Sarah')).toBeVisible();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('tab', { name: /archive/i }));
+    });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/widget-contacts?archived=1&view=summary'),
+        expect.anything()
+      );
+    });
+    expect(await screen.findByRole('tab', { name: /archive/i })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText(/^Archived /)).toBeVisible();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open chat with Sarah' }));
+    });
+    expect(await screen.findByText('Archived conversation')).toBeVisible();
+    expect(screen.getByText('Restore to live')).toBeVisible();
+    expect(screen.queryByPlaceholderText('Type a reply…')).toBeNull();
+    expect(screen.getByText('Hi, I need help')).toBeVisible();
+  });
+
+  it('archives a conversation from the live workspace', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn(async (url: RequestInfo | URL, options?: RequestInit) => {
+      if (String(url).includes('/archive')) {
+        return mockResponse({ success: true, archived: true, guestIds: ['guest-1'] });
+      }
+      return originalFetch(url, options);
+    }) as unknown as typeof fetch;
+
+    await act(async () => { render(<AdminPage />); });
+    await waitFor(() => {
+      expect(screen.getByText('Sarah')).toBeInTheDocument();
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open chat with Sarah' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /^Archive$/ }));
+    });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/widget-contacts/guest-1/archive'),
+        expect.objectContaining({
+          method: 'PATCH',
+          body: JSON.stringify({ archived: true }),
+        })
+      );
+    });
+    expect(screen.queryByText('Sarah')).toBeNull();
+  });
+
+  it('filters archived conversations by search text', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn(async (url: RequestInfo | URL, options?: RequestInit) => {
+      if (String(url).includes('archived=1')) {
+        return mockResponse([
+          { ...mockContacts[0], archived: true, archivedAt: '2026-12-16T10:00:00.000Z', unreadCount: 0 },
+          { ...mockContacts[1], id: 'guest-9', name: 'Daniel', archived: true, archivedAt: '2026-12-16T09:00:00.000Z', unreadCount: 0 },
+        ]);
+      }
+      return originalFetch(url, options);
+    }) as unknown as typeof fetch;
+
+    await act(async () => { render(<AdminPage />); });
+    await screen.findByText('Sarah');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('tab', { name: /archive/i }));
+    });
+    expect(await screen.findByText('Daniel')).toBeVisible();
+
+    fireEvent.change(screen.getByLabelText('Search archived conversations'), { target: { value: 'dan' } });
+    expect(screen.queryByText('Sarah')).toBeNull();
+    expect(screen.getByText('Daniel')).toBeVisible();
+  });
+
+  it('opens and saves offline auto-reply settings', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn(async (url: RequestInfo | URL, options?: RequestInit) => {
+      if (String(url).includes('/api/admin/auto-reply')) {
+        if (options?.method === 'PUT') return mockResponse({ enabled: true, message: 'We will reply soon.' });
+        return mockResponse({ enabled: true, message: 'Thanks, we are offline right now.' });
+      }
+      return originalFetch(url, options);
+    }) as unknown as typeof fetch;
+
+    await act(async () => { render(<AdminPage />); });
+    await waitFor(() => expect(screen.getByText('Sarah')).toBeInTheDocument());
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Auto-reply settings' }));
+    });
+    expect(await screen.findByRole('dialog', { name: 'Offline auto-reply' })).toBeVisible();
+    const textarea = screen.getByLabelText('Auto-reply message');
+    expect(textarea).toHaveValue('Thanks, we are offline right now.');
+
+    fireEvent.change(textarea, { target: { value: 'We will reply soon.' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save auto-reply' }));
+    });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/api/admin/auto-reply'),
+        expect.objectContaining({
+          method: 'PUT',
+          body: JSON.stringify({ enabled: true, message: 'We will reply soon.' }),
+        })
+      );
+    });
+    expect(await screen.findByText('Auto-reply settings saved.')).toBeVisible();
+  });
+
+  it('navigates between list, chat, and details panels on mobile', async () => {
+    const { container } = await act(async () => render(<AdminPage />));
+    const root = () => container.querySelector('[data-mobile-panel]');
+    expect(root()).toHaveAttribute('data-mobile-panel', 'list');
+
+    await waitFor(() => {
+      expect(screen.getByText('Sarah')).toBeInTheDocument();
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open chat with Sarah' }));
+    });
+    expect(root()).toHaveAttribute('data-mobile-panel', 'chat');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Show visitor details' }));
+    });
+    expect(root()).toHaveAttribute('data-mobile-panel', 'details');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Back to conversation' }));
+    });
+    expect(root()).toHaveAttribute('data-mobile-panel', 'chat');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Back to visitors' }));
+    });
+    expect(root()).toHaveAttribute('data-mobile-panel', 'list');
+  });
+
   it('delete button calls the delete endpoint', async () => {
     window.confirm = jest.fn(() => true);
 

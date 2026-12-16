@@ -287,6 +287,12 @@ model VisitorEvent {
   @@index([type, occurredAt(sort: Desc)])
 }
 
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
 model VisitorNote {
   id        String   @id @default(uuid())
   visitorId String

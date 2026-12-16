@@ -77,6 +77,14 @@ const mockPrismaClient = {
     create: jest.fn(),
     findMany: jest.fn(),
   },
+  appSetting: {
+    create: jest.fn(),
+    findUnique: jest.fn(),
+    findMany: jest.fn(),
+    update: jest.fn(),
+    upsert: jest.fn(),
+    delete: jest.fn(),
+  },
   messageEditHistory: {
     findMany: jest.fn(),
   },
