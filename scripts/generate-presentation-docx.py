@@ -502,7 +502,7 @@ callout('The widget is the feature that transforms Chatr from a messaging app in
 H('How It Works', level=2)
 P('Any website can add live customer support by pasting a single line of JavaScript into their HTML. A floating chat bubble appears in the bottom-right corner of the page. When a visitor clicks the bubble, a chat panel opens with a customisable greeting, asking for their name and initial question. No account creation, no email address, no sign-up flow \u2014 zero friction.')
 
-P('Once the visitor submits their name and message, a real-time connection is established via Socket.IO. The message appears instantly in the support agent\u2019s Chatr inbox, tagged with a "Guest" badge so the agent can distinguish customer enquiries from internal conversations. The agent replies directly from Chatr, and the visitor sees the response in real time on the website. The conversation persists for 24 hours, so visitors can close the tab and return later to continue the conversation.')
+P('Once the visitor submits their name and message, a real-time connection is established via Socket.IO. The message appears instantly in the support agent\u2019s Chatr inbox, tagged with a "Guest" badge so the agent can distinguish customer enquiries from internal conversations. The agent replies directly from Chatr, and the visitor sees the response in real time on the website. The conversation persists for 72 hours, so visitors can close the tab and return later to continue the conversation.')
 
 pair('11-widget-intro', '11b-widget-form-filled',
      'Widget greeting panel',
@@ -526,7 +526,7 @@ B('A one-click "Copy Embed Code" button that generates the complete HTML snippet
 img('37-widget-palette-designer', 'Widget Palette Designer \u2014 colours, themes, and embed code', width=WIDE_W)
 
 H('Technical Implementation', level=2)
-P('The widget is a standalone JavaScript file (chatr.js) that can be loaded from any domain. It injects its own DOM elements, styles, and event handlers without interfering with the host page. The widget creates a guest session on the backend (no authentication required), establishes a Socket.IO WebSocket connection, and routes messages to the designated agent. Sessions are stored in localStorage with a 24-hour TTL.')
+P('The widget is a standalone JavaScript file (chatr.js) that can be loaded from any domain. It injects its own DOM elements, styles, and event handlers without interfering with the host page. The widget creates a guest session on the backend (no authentication required), establishes a Socket.IO WebSocket connection, and routes messages to the designated agent. Sessions are stored in localStorage with a 72-hour TTL.')
 P('The widget supports all DM features: text messages, voice notes, file attachments, link previews, typing indicators, and read receipts. It is not a stripped-down version \u2014 it is the full Chatr messaging experience embedded in a third-party website.')
 
 

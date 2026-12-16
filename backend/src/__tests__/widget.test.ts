@@ -174,6 +174,7 @@ describe('Widget Routes', () => {
 
       const decoded = jwt.verify(response.body.token, process.env.JWT_SECRET || 'test-secret') as any;
       expect(decoded.userId).toBe('guest-new-123');
+      expect(decoded.exp - decoded.iat).toBe(72 * 60 * 60);
 
       expect(prisma.user.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -806,7 +807,12 @@ describe('Widget Routes', () => {
     it('should do nothing when no stale guests found', async () => {
       (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
 
+      const before = Date.now();
       await cleanupStaleGuests();
+      const { where } = (prisma.user.findMany as jest.Mock).mock.calls[0][0];
+      const cutoff = where.updatedAt.lt.getTime();
+      expect(cutoff).toBeGreaterThanOrEqual(before - 72 * 60 * 60 * 1000);
+      expect(cutoff).toBeLessThanOrEqual(Date.now() - 72 * 60 * 60 * 1000);
 
       expect(prisma.conversation.findMany).not.toHaveBeenCalled();
       expect(prisma.message.deleteMany).not.toHaveBeenCalled();

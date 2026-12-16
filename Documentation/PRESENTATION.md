@@ -250,7 +250,7 @@ bash dev.sh
 | Feature | Detail |
 |---------|--------|
 | Drop-in script tag | One line of HTML to embed on any website |
-| Guest sessions | Visitors chat without creating an account (24h session persistence) |
+| Guest sessions | Visitors chat without creating an account (72h session persistence) |
 | Real-time messaging | Full Socket.IO integration for live chat |
 | File uploads | Images, documents, audio — from the widget |
 | Customisable | Accent colours, title, greeting message, light/dark/auto theme |
@@ -413,7 +413,7 @@ Each group has a name, avatar, cover image, and description. All seven message t
 
 Any website adds live support by pasting one line of JavaScript. A floating chat bubble appears. When a visitor clicks, a panel opens asking for their name and question — no sign-up, no email, zero friction.
 
-Messages arrive instantly in the agent's Chatr inbox, tagged with a "Guest" badge. The agent replies from Chatr; the visitor sees the response in real time. Sessions persist for 24 hours.
+Messages arrive instantly in the agent's Chatr inbox, tagged with a "Guest" badge. The agent replies from Chatr; the visitor sees the response in real time. Sessions persist for 72 hours.
 
 **Four steps from embed to live conversation:**
 
@@ -463,13 +463,13 @@ The widget isn't a stripped-down chat box. It supports the full Chatr messaging 
 
 ### 11.5 Technical Implementation
 
-The widget is a standalone JavaScript file (`chatr.js`) that injects its own DOM without interfering with the host page. It creates a guest session via Socket.IO with a 24-hour TTL in localStorage.
+The widget is a standalone JavaScript file (`chatr.js`) that injects its own DOM without interfering with the host page. It creates a guest session over HTTP, saves the 72-hour token in localStorage, and uses Socket.IO for live messages.
 
 | Aspect | Detail |
 |--------|--------|
 | Runtime | Standalone JS — no dependencies, no framework required |
 | Transport | Socket.IO — WebSocket with automatic fallback to long-polling, sub-100ms delivery |
-| Sessions | localStorage — 24h TTL, visitors can close tab and return to conversation |
+| Sessions | localStorage — 72h TTL, visitors can close tab and return to conversation |
 | Auth | None required — name and message, that's it |
 | Isolation | Scoped CSS — no style conflicts with host page |
 

@@ -118,7 +118,6 @@
   var DEV_MODE = !!cfg.devMode;
 
   var SESSION_KEY = 'chatr_widget_session';
-  var SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
   var DEFAULT_PROFILE = API_URL + '/assets/default-profile.jpg';
   var AVATAR_IMG_CSS = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
   var ICONS_URL = API_URL + '/widget/icons/';
@@ -140,7 +139,11 @@
 
   // ── Session storage helpers ──────────────────────────────────────────────────
   // Dev mode: use sessionStorage (cleared when tab closes, but we also clear on init).
-  // Production: use localStorage (persists for 24 hours then expires automatically).
+  // The server issues the deadline. Saving messages or toggling the panel keeps it.
+  function tokenExpiresAt(token) {
+    var payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload)).exp * 1000;
+  }
   var store = (function () {
     var s = DEV_MODE ? sessionStorage : localStorage;
     return {
@@ -149,8 +152,9 @@
           var raw = s.getItem(SESSION_KEY);
           if (!raw) return null;
           var parsed = JSON.parse(raw);
-          // Expire sessions older than 24 h
-          if (parsed && parsed.expiresAt && Date.now() > parsed.expiresAt) {
+          // Older widgets could keep moving the stored deadline beyond the token expiry.
+          var deadline = Math.min(parsed.expiresAt || Infinity, tokenExpiresAt(parsed.token));
+          if (!(deadline > Date.now())) {
             s.removeItem(SESSION_KEY);
             return null;
           }
@@ -160,7 +164,7 @@
       set: function (val) {
         try {
           s.setItem(SESSION_KEY, JSON.stringify(Object.assign({}, val, {
-            expiresAt: Date.now() + SESSION_TTL_MS,
+            expiresAt: tokenExpiresAt(val.token),
           })));
         } catch (e) { /* ignore */ }
       },

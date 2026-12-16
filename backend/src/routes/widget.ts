@@ -14,6 +14,8 @@ import { deleteWidgetGuestBatch, deleteWidgetGuestData } from '../lib/widgetHous
 import { getVisitorIp, resolveVisitorLocationAsync } from '../lib/visitorLocation';
 import { getAutoReplySettings, shouldSendAutoReply } from '../services/widgetAutoReply';
 
+const SESSION_TTL_SECONDS = 72 * 60 * 60;
+
 const router = Router();
 
 // Socket.IO reference — set after server starts
@@ -126,7 +128,7 @@ router.post('/visitor-session', async (req: Request, res: Response) => {
       if (existing) {
         const mergedContext = mergeVisitorContext(existing.widgetContext, context);
         await prisma.user.update({ where: { id: existing.id }, data: { widgetContext: mergedContext } });
-        const token = jwt.sign({ userId: existing.id }, process.env.JWT_SECRET || 'your-secret-key', { expiresIn: '24h' });
+        const token = jwt.sign({ userId: existing.id }, process.env.JWT_SECRET || 'your-secret-key', { expiresIn: SESSION_TTL_SECONDS });
         return res.json({ token, guestId: existing.id, reused: true });
       }
     }
@@ -147,7 +149,7 @@ router.post('/visitor-session', async (req: Request, res: Response) => {
       },
       select: { id: true },
     });
-    const token = jwt.sign({ userId: guest.id }, process.env.JWT_SECRET || 'your-secret-key', { expiresIn: '24h' });
+    const token = jwt.sign({ userId: guest.id }, process.env.JWT_SECRET || 'your-secret-key', { expiresIn: SESSION_TTL_SECONDS });
     return res.json({ token, guestId: guest.id });
   } catch (err) {
     console.error('❌ widget/visitor-session error:', err);
@@ -213,16 +215,13 @@ export async function deleteGuestUser(guestId: string): Promise<void> {
   }
 }
 
-// ── Cleanup: delete disposable anonymous guests older than 24 hours ───────────
+// ── Cleanup: delete inactive, disposable anonymous guests ───────────
 export async function cleanupStaleGuests(): Promise<void> {
   try {
-    // Match the widget's 24-hour local session token lifetime so a retained
-    // anonymous browser session is never pointed at a deleted guest record.
-    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
-
-    // Find all guest users created more than 24 hours ago
+    // Issuing a fresh token updates the guest, including on a resumed session.
+    const cutoff = new Date(Date.now() - SESSION_TTL_SECONDS * 1000);
     const staleGuests = await prisma.user.findMany({
-      where: { isGuest: true, createdAt: { lt: cutoff } },
+      where: { isGuest: true, updatedAt: { lt: cutoff } },
       select: { id: true, contactEmail: true, widgetContext: true },
     });
 
@@ -479,7 +478,7 @@ router.post('/guest-session', async (req: Request, res: Response) => {
     const token = jwt.sign(
       { userId: guestUser.id },
       process.env.JWT_SECRET || 'your-secret-key',
-      { expiresIn: '24h' }
+      { expiresIn: SESSION_TTL_SECONDS }
     );
 
     return res.json({

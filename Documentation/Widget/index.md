@@ -10,7 +10,7 @@ The widget is a self-contained vanilla JavaScript IIFE (~37 kB minified, ~12 kB 
 - Code block syntax highlighting with copy-to-clipboard
 - Collapsible long messages ("Read more")
 - Dark/light/auto theme support
-- Session persistence (24h TTL) via localStorage
+- Session persistence (72h TTL) via localStorage
 - Audio waveform visualization (Canvas API)
 - Inline SVG data URIs for core UI icons (chat, send, attach, play, pause) with external SVG fallback for file-type icons
 - Visitor context capture (page URL, referrer, user agent, screen size, language, timezone) sent on session start
@@ -186,7 +186,7 @@ Support users can review all widget contacts from the **Widget Contacts** admin 
                     Clear localStorage → Show intro form
 ```
 
-Sessions expire after 24 hours. In `devMode`, sessions use `sessionStorage` instead and are cleared on every widget load.
+A guest token expires 72 hours after it is issued. The widget saves that deadline with the chat in localStorage so visitors can return on the same site and browser. Opening or closing the panel and sending messages keep the same deadline. Expiry clears the saved session on the next load. Conversations are retained for support. In `devMode`, sessions use `sessionStorage` instead and are cleared on every widget load.
 
 ## Testing
 
