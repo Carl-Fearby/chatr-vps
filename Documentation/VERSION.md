@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.99 — 2026-12-16
+
+**Commit:** `7f098a4` — Update dependencies to clear security audit warnings.
+
+---
+
 ## v0.1.98 — 2026-12-16
 
 **Commit:** `9de24b1` — Add offline auto-reply settings and fix dashboard refresh.

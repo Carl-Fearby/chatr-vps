@@ -46,7 +46,6 @@ Technical terms used throughout the Chatr documentation.
 
 | Term | Definition |
 |------|-----------|
-| **cheerio** | A server-side HTML parser for scraping and generating link previews. |
 | **dotenv** | A library that loads environment variables from `.env` files into `process.env`. |
 | **Express / Express.js** | A minimal Node.js HTTP framework. Chatr's REST API and Socket.IO server run on a single Express app. |
 | **express-validator** | Middleware for validating and sanitising incoming request data in Express routes. |

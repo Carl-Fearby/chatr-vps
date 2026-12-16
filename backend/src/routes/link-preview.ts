@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { load } from 'cheerio';
 import { authenticateToken } from '../middleware/auth';
 
 const router = Router();
@@ -24,6 +23,67 @@ function resolveUrl(relative: string | undefined, base: string): string | null {
   } catch {
     return null;
   }
+}
+
+const HTML_ENTITIES: Record<string, string> = {
+  amp: '&',
+  apos: "'",
+  gt: '>',
+  lt: '<',
+  nbsp: ' ',
+  quot: '"',
+};
+
+function decodeHtmlEntities(value: string): string {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity: string) => {
+    if (entity[0] === '#') {
+      const code = entity[1].toLowerCase() === 'x'
+        ? parseInt(entity.slice(2), 16)
+        : parseInt(entity.slice(1), 10);
+      if (Number.isFinite(code) && code >= 0 && code <= 0x10ffff) {
+        try { return String.fromCodePoint(code); } catch { return match; }
+      }
+      return match;
+    }
+    return HTML_ENTITIES[entity.toLowerCase()] ?? match;
+  });
+}
+
+function parseTagAttributes(tag: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  const body = tag.replace(/^<\s*[a-z0-9:-]+/i, '').replace(/\/?\s*>$/, '');
+  const attrRe = /([a-z_:][-a-z0-9_:.]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/gi;
+  let match: RegExpExecArray | null;
+  while ((match = attrRe.exec(body))) {
+    const name = match[1].toLowerCase();
+    if (!(name in attrs)) {
+      attrs[name] = decodeHtmlEntities(match[2] ?? match[3] ?? match[4] ?? '');
+    }
+  }
+  return attrs;
+}
+
+function parseHtmlMetadata(html: string) {
+  const meta = new Map<string, string>();
+  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+    const attrs = parseTagAttributes(tag);
+    const key = (attrs.property || attrs.name || '').toLowerCase();
+    if (key && attrs.content !== undefined && !meta.has(key)) meta.set(key, attrs.content);
+  }
+
+  const iconHrefs = new Map<string, string>();
+  for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
+    const attrs = parseTagAttributes(tag);
+    const rel = (attrs.rel || '').trim().toLowerCase();
+    if (rel && attrs.href !== undefined && !iconHrefs.has(rel)) iconHrefs.set(rel, attrs.href);
+  }
+
+  const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+  const pageTitle = titleMatch
+    ? decodeHtmlEntities(titleMatch[1].replace(/<[^>]*>/g, '')).trim()
+    : '';
+
+  return { meta, iconHrefs, pageTitle };
 }
 
 // oEmbed providers for sites that ship OG tags deep in JS-heavy pages
@@ -108,25 +168,25 @@ async function fetchViaHtml(url: string): Promise<LinkPreview> {
     const headEnd = html.indexOf('</head>');
     const parseChunk = headEnd > 0 ? html.slice(0, headEnd + 7) : html.slice(0, 800_000);
 
-    const $ = load(parseChunk);
+    const { meta, iconHrefs, pageTitle } = parseHtmlMetadata(parseChunk);
 
-    const ogTitle = $('meta[property="og:title"]').attr('content');
-    const ogDesc = $('meta[property="og:description"]').attr('content');
-    const ogImage = $('meta[property="og:image"]').attr('content');
-    const ogSiteName = $('meta[property="og:site_name"]').attr('content');
-    const twitterTitle = $('meta[name="twitter:title"]').attr('content');
-    const twitterDesc = $('meta[name="twitter:description"]').attr('content');
-    const twitterImage = $('meta[name="twitter:image"]').attr('content');
+    const ogTitle = meta.get('og:title');
+    const ogDesc = meta.get('og:description');
+    const ogImage = meta.get('og:image');
+    const ogSiteName = meta.get('og:site_name');
+    const twitterTitle = meta.get('twitter:title');
+    const twitterDesc = meta.get('twitter:description');
+    const twitterImage = meta.get('twitter:image');
 
-    const title = ogTitle || twitterTitle || $('title').text().trim() || null;
-    const description = ogDesc || twitterDesc || $('meta[name="description"]').attr('content') || null;
+    const title = ogTitle || twitterTitle || pageTitle || null;
+    const description = ogDesc || twitterDesc || meta.get('description') || null;
     const image = resolveUrl(ogImage || twitterImage || undefined, url);
     const siteName = ogSiteName || new URL(url).hostname.replace(/^www\./, '') || null;
 
     const faviconHref =
-      $('link[rel="icon"]').attr('href') ||
-      $('link[rel="shortcut icon"]').attr('href') ||
-      $('link[rel="apple-touch-icon"]').attr('href');
+      iconHrefs.get('icon') ||
+      iconHrefs.get('shortcut icon') ||
+      iconHrefs.get('apple-touch-icon');
     const favicon = resolveUrl(faviconHref, url) || resolveUrl('/favicon.ico', url);
 
     return { url, title, description, image, siteName, favicon };
