@@ -6,6 +6,8 @@ import { useWebSocket } from '@/contexts/WebSocketContext';
 import { resolveAssetUrl } from '@/lib/imageUrl';
 import Lightbox, { type LightboxMediaType } from '@/components/Lightbox/Lightbox';
 import styles from './admin.module.css';
+import { ChatStatus, type Receipt } from './ChatStatus';
+import { useVisitorChat } from './useVisitorChat';
 import VisitorAlerts from './VisitorAlerts';
 
 interface WidgetContact {
@@ -38,6 +40,7 @@ interface VisitorEventDetail {
 }
 
 interface MessageDetail {
+  status?: Receipt;
   id: string;
   content: string;
   type: string;
@@ -214,6 +217,7 @@ export default function AdminPage() {
   const cannedRepliesRef = useRef<HTMLDivElement>(null);
   const replyFileInputRef = useRef<HTMLInputElement>(null);
   const { socket } = useWebSocket();
+  const chat = useVisitorChat(socket, selectedGuest);
   const selectedContact = contacts.find((contact) => contact.id === selectedGuest) || null;
 
   useEffect(() => {
@@ -333,8 +337,16 @@ export default function AdminPage() {
       setContacts((previous) => previous.map((contact) => contact.id === selectedGuest ? { ...contact, hasConversation: true, totalMessages: contact.totalMessages + 1, ...(message.senderId === selectedGuest ? { conversationStatus: 'active' } : {}) } : contact));
       setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
     };
+    const onReceipts = (event: { guestId: string; messages: { id: string; status: Receipt }[] }) => {
+      if (event.guestId !== selectedGuest) return;
+      setMessages(previous => previous.map(message => {
+        const update = event.messages.find(item => item.id === message.id);
+        return update ? { ...message, status: update.status } : message;
+      }));
+    };
     socket.on('message:received', onMessage);
-    return () => { socket.off('message:received', onMessage); };
+    socket.on('widget:receipts', onReceipts);
+    return () => { socket.off('message:received', onMessage); socket.off('widget:receipts', onReceipts); };
   }, [socket, selectedGuest]);
 
   useEffect(() => {
@@ -381,6 +393,7 @@ export default function AdminPage() {
 
   const loadMessages = useCallback(async (guestId: string) => {
     if (!token) return;
+    if (guestId !== selectedGuest) { setReplyText(''); clearReplyFile(); }
     setSelectedGuest(guestId);
     setMessagesLoading(true);
     try {
@@ -388,6 +401,7 @@ export default function AdminPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
+      if (!res.ok) throw new Error("Unable to load conversation");
       setMessages(data.messages);
       setVisitorEvents(data.events || []);
       setGuestInfo(data.guest);
@@ -397,7 +411,7 @@ export default function AdminPage() {
     } finally {
       setMessagesLoading(false);
     }
-  }, [token]);
+  }, [token, selectedGuest]);
 
   // Allow the normal Chats list to deep-link directly to a visitor here.
   // The contacts request may finish after the route loads, so wait for both.
@@ -431,6 +445,7 @@ export default function AdminPage() {
     if (!token || !selectedGuest || sending) return;
     const content = replyText.trim();
     if (!content && !replyFile) return;
+    chat.stop();
     setSending(true);
     try {
       const url = `${getApiBase()}/api/admin/widget-contacts/${selectedGuest}/reply`;
@@ -530,7 +545,7 @@ export default function AdminPage() {
     <div className={styles.container}>
       <VisitorAlerts token={token} />
       {metrics && <div className={styles.metricsBar}>
-        <span><strong>{metrics.activeVisitors}</strong> active</span>
+        <span><strong>{contacts.filter(c => c.online || c.status === 'away').length}</strong> active</span>
         <span><strong>{metrics.visitors}</strong> visitors</span>
         <span><strong>{metrics.pageViews}</strong> page views</span>
         <span><strong>{metrics.chatsStarted}</strong> chats</span>
@@ -668,9 +683,11 @@ export default function AdminPage() {
             <div className={styles.loading}>Loading messages…</div>
           ) : (
             <>
-              <div className={styles.detailHeader}><div><h2>Live chat</h2><div className={styles.detailSub}>{guestInfo?.displayName || selectedContact?.name || 'Visitor'} · {selectedContact?.online ? 'Online' : 'Offline'}</div></div></div>
+              <div className={styles.detailHeader}><div><h2>Live chat</h2><div className={styles.detailSub}>{guestInfo?.displayName || selectedContact?.name || 'Visitor'} · {chat.typing ? <ChatStatus status="typing" /> : selectedContact?.online ? 'Online' : 'Offline'}</div></div></div>
               <div className={styles.messageList}>
-                {messages.length === 0 ? <div className={styles.empty}>No messages yet — send the first message.</div> : messages.map((m) => <div key={m.id} className={`${styles.msg} ${m.type === 'system' ? styles.msgSystem : m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}><div className={styles.msgSender}>{m.sender.displayName}</div><div className={styles.msgContent}><MessageContent message={m} onOpenAttachment={setLightbox} /></div><div className={styles.msgTime}>{formatDate(m.createdAt)}</div></div>)}
+                {messages.length === 0 ? <div className={styles.empty}>No messages yet — send the first message.</div> : messages.map((m) => <div key={m.id} className={`${styles.msg} ${m.type === 'system' ? styles.msgSystem : m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}><div className={styles.msgSender}>{m.sender.displayName}</div><div className={styles.msgContent}><MessageContent message={m} onOpenAttachment={setLightbox} /></div><div className={styles.msgTime}>{formatDate(m.createdAt)}
+                  {!m.sender.isGuest && m.type !== 'system' && <> · <ChatStatus status={m.status === 'read' ? 'read' : chat.receipts[m.id] || m.status || 'sent'} /></>}
+                </div></div>)}
                 <div ref={messagesEndRef} />
               </div>
               {((selectedContact ? selectedContact.conversationStatus === 'resolved' : guestInfo?.widgetContext?.conversationStatus === 'resolved')) && <div className={styles.endedNotice}><i className="fas fa-check-circle" /> Visitor ended this chat</div>}
@@ -707,7 +724,7 @@ export default function AdminPage() {
                     aria-label="Attach file to reply"
                   />
                   <button type="button" className={styles.replyAttachBtn} onClick={() => replyFileInputRef.current?.click()} disabled={sending} title="Attach file" aria-label="Attach file"><i className="fas fa-paperclip" /></button>
-                  <input type="text" className={styles.replyInput} placeholder={replyFile ? 'Add a caption (optional)…' : 'Type a reply…'} value={replyText} onChange={(e) => setReplyText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); } }} disabled={sending} />
+                  <input type="text" className={styles.replyInput} placeholder={replyFile ? 'Add a caption (optional)…' : 'Type a reply…'} value={replyText} onBlur={chat.stop} onChange={(e) => { setReplyText(e.target.value); chat.input(e.target.value); }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); } }} disabled={sending} />
                   <button className={styles.replyBtn} onClick={sendReply} disabled={sending || (!replyText.trim() && !replyFile)} title="Send a live reply"><i className="fas fa-paper-plane" /></button>
                 </div>
               </div>

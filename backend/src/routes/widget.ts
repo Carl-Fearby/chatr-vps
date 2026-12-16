@@ -101,7 +101,7 @@ router.post('/visitor-session', async (req: Request, res: Response) => {
           previous.language,
           previous.timezone,
         ].filter(Boolean).join('|') : '';
-        return (visitorKey && previous?.visitorKey === visitorKey) ||
+        return visitorKey ? previous?.visitorKey === visitorKey :
           (!!browserFingerprint && previousFingerprint === browserFingerprint);
       });
       if (existing) {
@@ -425,7 +425,7 @@ router.post('/guest-session', async (req: Request, res: Response) => {
           previous.language,
           previous.timezone,
         ].filter(Boolean).join('|');
-        return (visitorKey && previous.visitorKey === visitorKey) || (!!fingerprint && previousFingerprint === fingerprint);
+        return visitorKey ? previous.visitorKey === visitorKey : (!!fingerprint && previousFingerprint === fingerprint);
       });
     }
 
@@ -572,6 +572,43 @@ router.patch('/guest-details', authenticateToken as any, async (req: any, res: R
  */
 // ── GET /api/widget/history ───────────────────────────────────────────────────
 // Returns message history for a resumed guest session (last 100 messages)
+// A missing guest is distinct from a new visitor who has never chatted.
+router.get('/session-state', authenticateToken, async (req: Request, res: Response) => {
+  const guestId = req.user!.userId;
+  const guest = await prisma.user.findUnique({
+    where: { id: guestId },
+    select: { isGuest: true },
+  });
+  res.set('Cache-Control', 'no-store');
+  if (!guest) return res.json({ exists: false });
+  if (!guest.isGuest) return res.sendStatus(403);
+  const [messages, conversation] = await Promise.all([
+    prisma.message.count({ where: { type: { not: 'system' }, OR: [{ senderId: guestId }, { recipientId: guestId }] } }),
+    prisma.conversation.findFirst({ where: { OR: [{ participantA: guestId }, { participantB: guestId }] }, select: { id: true } }),
+  ]);
+  return res.json({ exists: true, hasConversation: !!conversation, hasMessages: messages > 0 });
+});
+
+router.post('/receipts', authenticateToken, async (req: Request, res: Response) => {
+  const guestId = req.user!.userId;
+  const { ids, status } = req.body || {};
+  if (!Array.isArray(ids) || !ids.length || ids.length > 100 ||
+      !ids.every(id => typeof id === 'string' && id.length <= 128) ||
+      (status !== 'delivered' && status !== 'read')) return res.sendStatus(400);
+  const guest = await prisma.user.findFirst({ where: { id: guestId, isGuest: true }, select: { id: true } });
+  if (!guest) return res.sendStatus(403);
+  const where = { id: { in: ids }, recipientId: guestId, sender: { isSupport: true } };
+  const updated = await prisma.message.updateMany({
+    where: { ...where, status: { in: status === 'read' ? ['sent', 'delivered'] : ['sent'] } },
+    data: status === 'read' ? { status, readAt: new Date() } : { status },
+  });
+  if (updated.count && _widgetIo) {
+    const messages = await prisma.message.findMany({ where, select: { id: true, status: true } });
+    _widgetIo.to('widget:support').emit('widget:receipts', { guestId, messages });
+  }
+  return res.sendStatus(204);
+});
+
 router.get('/history', authenticateToken as any, async (req: any, res: Response) => {
   try {
     const guestId = req.user?.userId;
@@ -597,6 +634,7 @@ router.get('/history', authenticateToken as any, async (req: any, res: Response)
       take: 100,
       select: {
         id: true,
+        status: true,
         senderId: true,
         recipientId: true,
         content: true,

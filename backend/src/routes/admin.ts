@@ -4,7 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { authenticateToken } from '../middleware/auth';
 import { prisma } from '../lib/prisma';
-import { getPresence, getAllOnlineUserIds, getMultiplePresences } from '../lib/redis';
+import { getMultiplePresences } from '../lib/redis';
 import { deleteWidgetGuestData } from '../lib/widgetHousekeeping';
 import { resolveVisitorLocationAsync } from '../lib/visitorLocation';
 import visitorAlerts from './visitorAlerts';
@@ -107,17 +107,29 @@ router.patch('/users/:userId/support', authenticateToken, async (req: Request, r
   }
 });
 
-// Live widget sessions. Presence is held in Redis by the authenticated widget socket.
+// A cached presence can survive a restart. Only authenticated sockets join
+// user rooms, and a room remains live until its last tab disconnects.
+async function connectedUsers(): Promise<Set<string>> {
+  const adapter = _adminIo?.of('/')?.adapter;
+  if (!adapter) return new Set();
+  const rooms: Iterable<string> = adapter.allRooms ? await adapter.allRooms() : adapter.rooms.keys();
+  return new Set(Array.from(rooms).filter(room => room.startsWith('user:')).map(room => room.slice(5)));
+}
+
+async function livePresences() {
+  const ids = Array.from(await connectedUsers());
+  const cached = ids.length ? await getMultiplePresences(ids).catch(() => []) : [];
+  return new Map(ids.map((id, index) => [id, {
+    status: cached[index]?.status === 'away' ? 'away' : 'online',
+    lastSeen: cached[index]?.lastSeen ?? null,
+  }]));
+}
+
 router.get('/active-users', authenticateToken, async (req: Request, res: Response) => {
   try {
     if (!(await requireSupport(req, res))) return;
-    const onlineIds = await getAllOnlineUserIds();
-    if (!onlineIds.length) return res.json([]);
-    const presences = await getMultiplePresences(onlineIds);
-    const activeIds = onlineIds.filter((id, index) => {
-      const p = presences[index];
-      return !!p && p.status !== 'offline';
-    });
+    const presences = await livePresences();
+    const activeIds = Array.from(presences.keys());
     if (!activeIds.length) return res.json([]);
 
     const guests = await prisma.user.findMany({
@@ -126,10 +138,10 @@ router.get('/active-users', authenticateToken, async (req: Request, res: Respons
     });
     const guestMap = new Map(guests.map(g => [g.id, g]));
 
-    return res.json(activeIds.flatMap((id, index) => {
+    return res.json(activeIds.flatMap(id => {
       const guest = guestMap.get(id);
       if (!guest) return [];
-      const presence = presences[index];
+      const presence = presences.get(id);
       const context = (guest.widgetContext && typeof guest.widgetContext === 'object')
         ? guest.widgetContext as Record<string, any> : {};
       return [{
@@ -171,6 +183,7 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
       displayName: true,
       contactEmail: true,
       phoneNumber: true,
+      lastSeen: true,
       createdAt: true,
       visitorAssignedToId: true,
       visitorStatus: true,
@@ -191,14 +204,11 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
     orderBy: { createdAt: 'desc' },
   });
 
+  const presences = await livePresences();
   const contacts = await Promise.all(guests.map(async (g) => {
     const totalMessages = g._count.sentMessages + g._count.receivedMessages;
     const firstMessage = g.sentMessages[0] || null;
-    let presence = null;
-    try {
-      if (typeof getPresence === 'function') presence = await getPresence(g.id);
-    } catch { /* Redis unavailable — report the guest as offline */ }
-
+    const presence = presences.get(g.id);
     const context = (g.widgetContext && typeof g.widgetContext === 'object') ? g.widgetContext as Record<string, any> : {};
     const resolvedLocation = await resolveVisitorLocationAsync(context.ipAddress || null, {});
 
@@ -217,7 +227,7 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
           pageTitle: context.pageTitle || null,
           pathHistory: Array.isArray(context.pathHistory) ? context.pathHistory : [],
           sessionStartedAt: context.sessionStartedAt || g.createdAt,
-          lastSeen: presence?.lastSeen || null,
+          lastSeen: presence?.lastSeen || g.lastSeen || null,
           browser: context.browser || null,
           operatingSystem: context.operatingSystem || null,
           userAgent: context.userAgent || null,
@@ -358,6 +368,8 @@ router.get('/widget-contacts/:guestId/messages', authenticateToken, async (req: 
       type: true,
       senderId: true,
       recipientId: true,
+      status: true,
+      readAt: true,
       createdAt: true,
       fileUrl: true,
       fileName: true,
@@ -394,7 +406,7 @@ router.get('/widget-metrics', authenticateToken, async (req: Request, res: Respo
       prisma.visitorEvent.findMany({ where: { occurredAt: { gte: since } }, select: { visitorId: true, type: true, occurredAt: true } }),
     ]);
     const visitorIds = new Set(visitors.map((visitor) => visitor.id));
-    const onlineIds = await getAllOnlineUserIds();
+    const onlineIds = Array.from(await connectedUsers());
     const uniqueVisitors = new Set(events.map((event) => event.visitorId));
     const count = (type: string) => events.filter((event) => event.type === type).length;
     const chatVisitors = new Set(events.filter((event) => event.type === 'chat_started').map((event) => event.visitorId));
@@ -430,6 +442,7 @@ router.delete('/widget-contacts/:guestId', authenticateToken, async (req: Reques
   }
 
   await deleteWidgetGuestData(guestId);
+  _adminIo?.to(`user:${guestId}`).emit('widget:session-deleted', { guestId });
 
   return res.json({ success: true });
   } catch (err) {

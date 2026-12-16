@@ -111,6 +111,27 @@ export function setupSocketHandlers(io: Server) {
     // Join user to their personal room
     socket.join(`user:${userId}`);
 
+    // Route typing only between authenticated widget sessions and support.
+    if (socket.isSupport && !socket.isGuest) socket.join('widget:support');
+    if (socket.isGuest) socket.join(`widget:guest:${userId}`);
+    let typingTarget: string | undefined;
+    const stopWidgetTyping = () => {
+      if (typingTarget) io.to(typingTarget).emit('widget:typing', { userId, isTyping: false });
+      typingTarget = undefined;
+    };
+    socket.on('widget:typing', (data: { guestId?: string; isTyping: boolean }) => {
+      if (typeof data?.isTyping !== 'boolean') return;
+      if (!data.isTyping) return stopWidgetTyping();
+      const target = socket.isGuest ? 'widget:support'
+        : socket.isSupport && typeof data.guestId === 'string' && data.guestId.length <= 128
+          ? `widget:guest:${data.guestId}` : undefined;
+      if (!target) return;
+      if (typingTarget !== target) stopWidgetTyping();
+      typingTarget = target;
+      io.to(target).emit('widget:typing', { userId, isTyping: true });
+    });
+    socket.on('disconnecting', stopWidgetTyping);
+
     // Notify connected support users once when a new anonymous visitor session
     // first reaches the widget. Reconnects and page updates do not re-notify.
     if (socket.isGuest) {

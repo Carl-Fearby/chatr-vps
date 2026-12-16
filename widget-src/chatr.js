@@ -705,6 +705,7 @@
       guestId:   state.guestId,
       token:     state.token,
       guestName: state.guestName,
+      phase: state.phase,
       messages:  state.messages.slice(-100),
       open:      state.open,
     });
@@ -1574,14 +1575,10 @@
       elInput.style.height = 'auto';
       elInput.style.height = Math.min(elInput.scrollHeight, 100) + 'px';
       elSend.disabled = !elInput.value.trim();
-      if (state.socket && state.supportAgentId) {
-        state.socket.emit('typing:start', { recipientId: state.supportAgentId });
-        clearTimeout(state._typingTimer);
-        state._typingTimer = setTimeout(function () {
-          if (state.socket) state.socket.emit('typing:stop', { recipientId: state.supportAgentId });
-        }, 2000);
-      }
+      visitorTyping();
     });
+    on(elInput, 'blur', stopVisitorTyping);
+    queueReceipts();
     on(elSend,'click', sendMessage);
     on(elAttach,'click', function () { elFileInput.click(); });
     on(elFileInput,'change', function () {
@@ -1594,26 +1591,139 @@
   }
 
   // ── Fetch message history when resuming a session ────────────────────────────
+  function resetDeletedSession() {
+    if (!state.token) return;
+    stopVisitorTyping();
+    if (state.socket) { state.socket.disconnect(); state.socket = null; }
+    clearInterval(state.contextTimer);
+    clearTimeout(state.engagementTimer);
+    clearTimeout(state.agentTimer);
+    state.contextTimer = state.engagementTimer = null;
+    state.engagementQueue = [];
+    state.pendingMessage = state.lastContextUrl = null;
+    state.socketReady = state.agentTyping = state.visitorTrackingStarted = false;
+    state.phase = 'intro';
+    state.guestId = state.guestName = state.token = null;
+    state.messages = [];
+    state.unread = 0;
+    store.clear();
+    try { localStorage.removeItem('chatr_visitor_key'); } catch (e) {}
+    elBody.innerHTML = '';
+    elInput.value = elFileInput.value = '';
+    elFooter.style.display = elEndBtn.style.display = 'none';
+    var dialog = document.getElementById('chatr-w-details-backdrop');
+    if (dialog) dialog.remove();
+    updateBadge();
+    if (state.open) renderIntro();
+    startAnonymousTracking();
+  }
+
+  // Only an explicit server result can invalidate cached history. A timeout,
+  // offline network or an older server must never discard a visitor's chat.
+  function checkSession() {
+    var token = state.token;
+    if (!token) return Promise.resolve(false);
+    return fetch(API_URL + '/api/widget/session-state', {
+      headers: { Authorization: 'Bearer ' + token }, cache: 'no-store',
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+      if (state.token !== token) return false;
+      if (data && (data.exists === false ||
+          (state.phase === 'chat' && data.hasConversation === false && data.hasMessages === false))) {
+        resetDeletedSession();
+        return false;
+      }
+      return true;
+    }).catch(function () { return state.token === token; });
+  }
+
+  function sendReceipts(messages, status) {
+    var token = state.token;
+    if (!token || !messages.length) return;
+    messages = messages.slice(-100);
+    fetch(API_URL + '/api/widget/receipts', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: messages.map(function (m) { return m.id; }), status: status }),
+    }).then(function (r) {
+      if (!r.ok || token !== state.token) return;
+      messages.forEach(function (m) { if (m.status !== 'read') m.status = status; });
+      persist();
+    }).catch(function () {});
+  }
+
+  var receiptTimer;
+  function queueReceipts() {
+    clearTimeout(receiptTimer);
+    receiptTimer = setTimeout(function () {
+      var delivered = [], read = [];
+      var visible = state.open && !document.hidden && document.hasFocus();
+      var bounds = elBody.getBoundingClientRect();
+      var inView = new Set();
+      if (visible) elBody.querySelectorAll('[data-msg-id]').forEach(function (el) {
+        var rect = el.getBoundingClientRect();
+        if (rect.bottom > Math.max(0, bounds.top) && rect.top < Math.min(innerHeight, bounds.bottom)) {
+          inView.add(el.getAttribute('data-msg-id'));
+        }
+      });
+      state.messages.forEach(function (msg) {
+        if (!msg.id || msg.senderId === state.guestId || msg.status === 'read') return;
+        if (inView.has(msg.id)) read.push(msg);
+        else if (msg.status !== 'delivered') delivered.push(msg);
+      });
+      sendReceipts(delivered, 'delivered');
+      sendReceipts(read, 'read');
+    }, 180);
+  }
+
+  function stopVisitorTyping() {
+    clearTimeout(state._typingTimer);
+    if (state.typingPulse && state.socket && state.socket.connected) {
+      state.socket.emit('widget:typing', { isTyping: false });
+    }
+    state.typingPulse = 0;
+  }
+  function visitorTyping() {
+    if (!elInput.value.trim() || !state.socketReady) return stopVisitorTyping();
+    if (!state.typingPulse || Date.now() - state.typingPulse >= 1000) {
+      state.socket.emit('widget:typing', { isTyping: true });
+      state.typingPulse = Date.now();
+    }
+    clearTimeout(state._typingTimer);
+    state._typingTimer = setTimeout(stopVisitorTyping, 2000);
+  }
+  function agentTyping(active) {
+    clearTimeout(state.agentTimer);
+    state.agentTyping = active;
+    if (!active) return hideTyping();
+    if (state.open) showTyping();
+    state.agentTimer = setTimeout(function () { agentTyping(false); }, 3500);
+  }
+
+  on(elBody, 'scroll', queueReceipts);
+  on(window, 'blur', stopVisitorTyping);
+  on(window, 'focus', queueReceipts);
+  on(document, 'visibilitychange', function () {
+    if (document.hidden) stopVisitorTyping();
+    else checkSession().then(function (ok) { if (ok) queueReceipts(); });
+  });
+  setInterval(function () {
+    if (state.token) checkSession().then(function (ok) { if (ok) queueReceipts(); });
+  }, 30000);
+
   function fetchHistory() {
+    var token = state.token;
     fetch(API_URL + '/api/widget/history', {
       headers: { 'Authorization': 'Bearer ' + state.token },
     })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
-      if (!data || !data.messages || !data.messages.length) return;
+      if (token !== state.token || !data || !Array.isArray(data.messages)) return;
       state.messages = data.messages.map(normaliseMsg);
+      if (data.messages.length) state.phase = 'chat';
+      persist();
+      queueReceipts();
+      if (state.open && state.phase === 'chat') renderChatPhase(true);
 
-      // A restored anonymous session may have server-side messages even though
-      // local storage still says "intro". Promote it to the real chat view so
-      // history cannot be rendered underneath the form.
-      if (state.phase === 'intro') {
-        state.phase = 'chat';
-        if (state.open) renderChatPhase(true);
-        return;
-      }
-      elBody.innerHTML = '';
-      state.messages.forEach(renderMessage);
-      scrollBottomHard();
     })
     .catch(function () {});
   }
@@ -1625,6 +1735,7 @@
     var isAttachment = Boolean(m.fileUrl) || msgType === 'image' || msgType === 'video' || msgType === 'audio' || msgType === 'file';
     return {
       id:           m.id,
+      status:       m.status,
       senderId:     m.senderId,
       content:      isAttachment ? resolveAssetUrl(rawContent) : rawContent,
       type:         msgType,
@@ -1639,6 +1750,7 @@
 
   // ── Send a message ───────────────────────────────────────────────────────────
   function sendMessage() {
+    stopVisitorTyping();
     var content = elInput.value.trim();
     if (!content || !state.supportAgentId) return;
 
@@ -1660,6 +1772,7 @@
     elStatusTxt.textContent = 'Online';
     elEndBtn.style.display = 'block';
 
+    state.socket.emit('widget:typing', { isTyping: false });
     state.socket.emit('typing:stop', { recipientId: state.supportAgentId });
 
     var tempMsg = {
@@ -1827,7 +1940,13 @@
       showDetailsRequestDialog();
     });
 
+    state.socket.on('widget:session-deleted', function (data) {
+      if (data.guestId === state.guestId) resetDeletedSession();
+    });
+    state.socket.on('widget:typing', function (data) { agentTyping(data.isTyping); });
     state.socket.on('disconnect', function () {
+      agentTyping(false);
+      stopVisitorTyping();
       state.socketReady = false;
       elStatusTxt.textContent = 'Reconnecting…';
     });
@@ -1839,25 +1958,8 @@
         return;
       }
       if (err.message && err.message.indexOf('Authentication error') !== -1) {
-        // Token expired or invalid — clear session and reset to intro
-        if (state.socket) { state.socket.disconnect(); state.socket = null; }
-        store.clear();
-        try { localStorage.removeItem('chatr_visitor_key'); } catch (e) { /* ignore */ }
-        state.phase     = 'intro';
-        state.token     = null;
-        state.guestId   = null;
-        state.guestName = null;
-        state.messages  = [];
-        state.visitorTrackingStarted = false;
-        elEndBtn.style.display = 'none';
-        elFooter.style.display = 'none';
-        elStatusTxt.textContent = 'Offline';
-        setTimeout(function () {
-          fetchSupportAgent(function () {
-            if (state.open) { elBody.innerHTML = ''; renderIntro(); }
-            startAnonymousTracking();
-          });
-        }, state.open ? 500 : 0);
+        if (/User not found|invalid token|expired/i.test(err.message)) resetDeletedSession();
+        else checkSession();
         return;
       }
       elStatusTxt.textContent = 'Connection error';
@@ -1916,17 +2018,19 @@
         openPanel();
       }
 
-      // Mark as read if panel is open
-      if (state.open && state.socket) {
-        state.socket.emit('message:read', { messageId: msg.id, senderId: state.supportAgentId });
-      }
+      queueReceipts();
     });
 
     // Message confirmed sent (server echo)
     state.socket.on('message:sent', function (data) {
       // Replace temp message with confirmed one
       var tempEl = elBody.querySelector('[data-msg-id^="temp_"]');
-      if (tempEl) tempEl.setAttribute('data-msg-id', data.id || '');
+      if (tempEl && data.id) {
+        var oldId = tempEl.getAttribute('data-msg-id');
+        var pending = state.messages.find(function (m) { return m.id === oldId; });
+        if (pending) { pending.id = data.id; persist(); }
+        tempEl.setAttribute('data-msg-id', data.id);
+      }
     });
 
     // Message edited by support agent — silently update content, no "edited" indicator
@@ -1990,27 +2094,16 @@
 
     // Typing indicator from support agent — server emits typing:status with { userId, isTyping }
     state.socket.on('typing:status', function (data) {
-      if (data.userId !== state.supportAgentId) return;
-      if (data.isTyping) {
-        state.agentTyping = true;
-        showTyping();
-      } else {
-        state.agentTyping = false;
-        hideTyping();
-      }
+      if (data.userId === state.supportAgentId) agentTyping(data.isTyping);
     });
 
     // Legacy event names — kept for compatibility
     state.socket.on('typing:start', function (data) {
-      if (data.userId !== state.supportAgentId) return;
-      state.agentTyping = true;
-      showTyping();
+      if (data.userId === state.supportAgentId) agentTyping(true);
     });
 
     state.socket.on('typing:stop', function (data) {
-      if (data.userId !== state.supportAgentId) return;
-      state.agentTyping = false;
-      hideTyping();
+      if (data.userId === state.supportAgentId) agentTyping(false);
     });
 
     // Presence updates
@@ -2081,13 +2174,15 @@
   }
 
   function closePanel() {
+    stopVisitorTyping();
     state.open = false;
     panel.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
     setLauncherState(false);
     persist(true);
     if (state.socket) {
-      state.socket.emit('typing:stop', { recipientId: state.supportAgentId });
+      state.socket.emit('widget:typing', { isTyping: false });
+    state.socket.emit('typing:stop', { recipientId: state.supportAgentId });
     }
   }
 
@@ -2147,34 +2242,24 @@
     if (e.key === 'Escape' && state.open && !lightboxEl.open) closePanel();
   });
 
-  // ── Auto-init if session exists ──────────────────────────────────────────────
-  if (state.phase === 'chat' && state.guestId) {
-    // Restored session — fetch agent info for the header, then silently reconnect
-    // socket so the badge updates if a message arrives while panel is closed
-    fetchSupportAgent(function () {
+  // Validate restored history before displaying it or reconnecting.
+  fetchSupportAgent(function () {
+    if (!state.guestId || !state.token) return startAnonymousTracking();
+    checkSession().then(function (valid) {
+      if (!valid) return;
       loadSocketIO(function () {
         connectSocket(null);
-        fetchHistory();
-        // Re-open the panel if it was open when the page was last closed/refreshed
         if (state.open) {
           panel.classList.add('open');
           btn.setAttribute('aria-expanded', 'true');
-          renderChatPhase(true);
+          setLauncherState(true);
+          if (state.phase === 'chat') renderChatPhase(true);
+          else renderIntro();
         }
+        if (state.phase === 'chat' || state.messages.length) fetchHistory();
       });
     });
-  } else if (state.guestId && state.token) {
-    // Restored anonymous visitor session — keep presence alive without opening chat.
-    fetchSupportAgent(function () {
-      loadSocketIO(function () {
-        connectSocket(null);
-        fetchHistory();
-      });
-    });
-  } else {
-    // No session — pre-fetch agent info silently so first open is fast
-    fetchSupportAgent(function () { startAnonymousTracking(); });
-  }
+  });
 
 })();
 

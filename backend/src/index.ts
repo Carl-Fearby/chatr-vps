@@ -86,7 +86,7 @@ const allowedOrigins = [
   ] : []),
 ];
 
-app.use(cors({
+const appCors = cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
     if (process.env.NODE_ENV !== 'production') return callback(null, true);
@@ -94,7 +94,19 @@ app.use(cors({
     callback(new Error(`CORS: origin ${origin} not allowed`));
   },
   credentials: true,
-}));
+});
+
+// The public widget router handles its own credential-free CORS and preflights.
+const widgetSites = new Set([
+  'https://renderrebels.co.uk',
+  'https://kineticaxisdigital.com',
+  'https://pacevenues.com',
+  'https://www.pacevenues.com',
+]);
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/widget/') && widgetSites.has(req.headers.origin || '')) return next();
+  return appCors(req, res, next);
+});
 app.use(express.json());
 
 // Health check (includes Redis status)
