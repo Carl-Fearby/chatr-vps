@@ -1383,3 +1383,18 @@ html.is-chrome .toast-warning {
 html.is-chrome .toast-newmessage {
   background: rgba(22, 101, 52, 0.95) !important;
 }
+
+/* iOS zooms on focus when an editable control renders below 16 CSS pixels.
+   The mobile floor also covers inputs with inline or component-specific styles. */
+@media (any-pointer: coarse) {
+  input:not(:is([type="button"], [type="submit"], [type="reset"], [type="image"],
+                [type="file"], [type="hidden"], [type="checkbox"], [type="radio"],
+                [type="range"], [type="color"])),
+  textarea,
+  select,
+  [contenteditable=""],
+  [contenteditable="true"],
+  [contenteditable="plaintext-only"] {
+    font-size: max(16px, 1rem, var(--field-font-size, 1em)) !important;
+  }
+}

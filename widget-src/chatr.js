@@ -380,6 +380,8 @@
       'border-radius:20px;padding:10px 14px;color:var(--cw-text);font-size:16px;',
       'outline:none;resize:none;max-height:100px;overflow-y:auto;scrollbar-width:none;font-family:inherit;line-height:1.4;transition:border-color .2s;',
     '}',
+    // Embedded host pages can apply smaller fonts to form controls.
+    '@media (any-pointer:coarse){#chatr-widget-panel .chatr-input,#chatr-widget-panel #chatr-w-input{font-size:max(16px,1rem,1em)!important}}',
     '#chatr-w-input::-webkit-scrollbar{display:none}',
     '#chatr-w-input:focus{border-color:' + ACCENT + '}',
     '#chatr-w-input::placeholder{color:var(--cw-text4)}',
