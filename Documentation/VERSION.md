@@ -4,6 +4,16 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.92 — 2026-12-16
+
+**Commit:** `b0b08da` — Notify the designated support account when a widget visitor first connects
+
+- Send an email and Web Push alerts independently of active support connections.
+- Add device opt-in and opt-out controls to Live Visitors.
+- Update widget and support UI tests for the current visitor flow.
+
+---
+
 ## v0.1.91 — 2026-12-15
 
 **Commit:** `5e67052` — Remove repeated Getting Started entry from the docs overview

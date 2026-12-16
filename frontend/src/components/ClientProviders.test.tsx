@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import ClientProviders from './ClientProviders';
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 
 jest.mock('@/contexts/ThemeContext', () => ({
   ThemeProvider: ({ children }: any) => <div data-testid="theme-provider">{children}</div>,
@@ -11,12 +12,14 @@ jest.mock('@/contexts/UserSettingsContext', () => ({
   UserSettingsProvider: ({ children }: any) => <div data-testid="user-settings-provider">{children}</div>,
 }));
 jest.mock('@/contexts/WebSocketContext', () => ({
+  useWebSocket: () => ({ socket: null }),
   WebSocketProvider: ({ children }: any) => <div data-testid="ws-provider">{children}</div>,
 }));
 jest.mock('@/contexts/PresenceContext', () => ({
   PresenceProvider: ({ children }: any) => <div data-testid="presence-provider">{children}</div>,
 }));
 jest.mock('@/contexts/ToastContext', () => ({
+  useToast: () => ({ showToast: jest.fn() }),
   ToastProvider: ({ children }: any) => <div data-testid="toast-provider">{children}</div>,
 }));
 jest.mock('@/contexts/PanelContext', () => ({

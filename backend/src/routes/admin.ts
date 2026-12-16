@@ -7,8 +7,10 @@ import { prisma } from '../lib/prisma';
 import { getPresence, getAllOnlineUserIds, getMultiplePresences } from '../lib/redis';
 import { deleteWidgetGuestData } from '../lib/widgetHousekeeping';
 import { resolveVisitorLocationAsync } from '../lib/visitorLocation';
+import visitorAlerts from './visitorAlerts';
 
 const router = Router();
+router.use('/visitor-alerts', visitorAlerts);
 
 let _adminIo: any = null;
 export function setAdminSocketIO(io: any) { _adminIo = io; }

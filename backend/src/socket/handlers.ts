@@ -2,6 +2,7 @@ import { Server, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../lib/prisma';
 import { generateAIReply } from '../services/openai';
+import { notifyVisitor } from '../services/visitorAlerts';
 import {
   setPresence,
   getPresence,
@@ -122,16 +123,24 @@ export function setupSocketHandlers(io: Server) {
           ? guest.widgetContext as Record<string, any> : {};
         if (!context.visitorNotifiedAt) {
           const notifiedAt = new Date().toISOString();
-          await prisma.user.update({ where: { id: userId }, data: { widgetContext: { ...context, visitorNotifiedAt: notifiedAt } } });
-          const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
-          const event = {
-            visitorId: userId,
-            name: guest?.displayName || 'Anonymous visitor',
-            contactEmail: guest?.contactEmail || null,
-            context: { ...context, visitorNotifiedAt: notifiedAt },
-            createdAt: new Date().toISOString(),
-          };
-          for (const support of supportUsers) io.to(`user:${support.id}`).emit('widget:visitor:new', event);
+          // Only one connection can claim a new guest, even across simultaneous tabs.
+          const claimed = await prisma.$executeRaw`
+            UPDATE "User"
+            SET "widgetContext" = COALESCE(NULLIF("widgetContext", 'null'::jsonb), '{}'::jsonb)
+              || jsonb_build_object('visitorNotifiedAt', ${notifiedAt}::text)
+            WHERE id = ${userId} AND "isGuest" AND "widgetContext"->>'visitorNotifiedAt' IS NULL`;
+          if (claimed) {
+            void notifyVisitor(userId).catch(() => console.error('Visitor alert lookup failed'));
+            const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+            const event = {
+              visitorId: userId,
+              name: guest?.displayName || 'Anonymous visitor',
+              contactEmail: guest?.contactEmail || null,
+              context: { ...context, visitorNotifiedAt: notifiedAt },
+              createdAt: new Date().toISOString(),
+            };
+            for (const support of supportUsers) io.to(`user:${support.id}`).emit('widget:visitor:new', event);
+          }
         }
       } catch (err) {
         console.error('❌ visitor notification error:', err);

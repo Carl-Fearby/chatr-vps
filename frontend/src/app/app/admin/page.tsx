@@ -6,6 +6,7 @@ import { useWebSocket } from '@/contexts/WebSocketContext';
 import { resolveAssetUrl } from '@/lib/imageUrl';
 import Lightbox, { type LightboxMediaType } from '@/components/Lightbox/Lightbox';
 import styles from './admin.module.css';
+import VisitorAlerts from './VisitorAlerts';
 
 interface WidgetContact {
   id: string;
@@ -515,6 +516,7 @@ export default function AdminPage() {
   if (!loading && contacts.length === 0) {
     return (
       <div className={styles.container}>
+        <VisitorAlerts token={token} />
         <div className={styles.emptyState}>
           <i className="fas fa-inbox" />
           <p className={styles.emptyTitle}>No live visitors yet</p>
@@ -526,6 +528,7 @@ export default function AdminPage() {
 
   return (
     <div className={styles.container}>
+      <VisitorAlerts token={token} />
       {metrics && <div className={styles.metricsBar}>
         <span><strong>{metrics.activeVisitors}</strong> active</span>
         <span><strong>{metrics.visitors}</strong> visitors</span>

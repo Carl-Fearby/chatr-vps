@@ -173,7 +173,7 @@ describe('AdminPage', () => {
   it('shows placeholder when no contact is selected', async () => {
     await act(async () => { render(<AdminPage />); });
     await waitFor(() => {
-      expect(screen.getByText('Select a contact to view their conversation')).toBeInTheDocument();
+      expect(screen.getByText('Select a contact to open the live chat')).toBeInTheDocument();
     });
   });
 });

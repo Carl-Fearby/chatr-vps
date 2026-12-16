@@ -29,6 +29,7 @@ describe('Widget Routes', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    setWidgetSocketIO(null);
     (redisModule.isTokenBlacklisted as jest.Mock).mockResolvedValue(false);
   });
 
@@ -342,6 +343,7 @@ describe('Widget Routes', () => {
     });
 
     it('should return empty messages when no support agent', async () => {
+      (prisma.message.findMany as jest.Mock).mockResolvedValue([]);
       const guestId = 'guest-no-agent';
       const token = guestToken(guestId);
 
@@ -354,7 +356,9 @@ describe('Widget Routes', () => {
         .expect(200);
 
       expect(response.body.messages).toEqual([]);
-      expect(prisma.message.findMany).not.toHaveBeenCalled();
+      expect(prisma.message.findMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({ OR: [{ senderId: guestId }, { recipientId: guestId }] }),
+      }));
     });
 
     it('should return 500 on database error', async () => {
@@ -672,13 +676,13 @@ describe('Widget Routes', () => {
         data: {
           senderId: guestId,
           recipientId: supportAgentId,
-          content: 'Visitor has left the chat.',
+          content: 'The visitor ended the chat.',
           type: 'system',
         },
       });
     });
 
-    it('should use "Guest" when displayName is null', async () => {
+    it('should record the end of a chat when displayName is null', async () => {
       const guestId = 'guest-no-name';
       const token = guestToken(guestId);
 
@@ -697,7 +701,7 @@ describe('Widget Routes', () => {
 
       expect(prisma.message.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
-          content: 'Guest has left the chat.',
+          content: 'The visitor ended the chat.',
         }),
       });
     });
@@ -713,6 +717,7 @@ describe('Widget Routes', () => {
         id: guestId, isGuest: true, displayName: 'SocketGuest',
       });
       (prisma.user.findFirst as jest.Mock).mockResolvedValue({ id: supportAgentId });
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([{ id: supportAgentId }]);
       (prisma.message.create as jest.Mock).mockResolvedValue({ id: 'sys-msg-socket' });
 
       const response = await request(app)
@@ -725,7 +730,8 @@ describe('Widget Routes', () => {
       expect(mockEmit).toHaveBeenCalledWith('guest:left', {
         guestId,
         guestName: 'SocketGuest',
-        message: 'SocketGuest has left the chat.',
+        messageId: 'sys-msg-socket',
+        message: 'The visitor ended the chat.',
       });
 
       setWidgetSocketIO(null as any);
