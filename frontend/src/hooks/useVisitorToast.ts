@@ -13,6 +13,7 @@ export function useVisitorToast() {
   useEffect(() => {
     if (!socket) return;
     const onVisitor = (visitor: { name?: string; context?: { pageTitle?: string; pageUrl?: string } }) => {
+      window.chatrVisitorAlerts?.('arrival').catch(() => console.warn('Mac visitor notification failed'));
       const name = visitor.name || 'Anonymous visitor';
       const page = visitor.context?.pageTitle || visitor.context?.pageUrl || 'your website';
       showToast(`${name} is viewing ${page}`, 'info', 8000, () => router.push('/app/admin'), 'View live visitor', 'New live visitor');

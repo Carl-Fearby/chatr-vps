@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { getApiBase } from '@/lib/api';
+import MacVisitorAlerts from './MacVisitorAlerts';
+import type { MacAlertBridge } from '@/lib/macVisitorAlerts';
 import styles from './admin.module.css';
 
 async function request(token: string, method = 'GET', device?: PushSubscription) {
@@ -16,6 +18,13 @@ async function request(token: string, method = 'GET', device?: PushSubscription)
 }
 
 export default function VisitorAlerts({ token }: { token: string | null }) {
+  const [bridge, setBridge] = useState<MacAlertBridge | null>();
+  useEffect(() => { setBridge(() => window.chatrVisitorAlerts ?? null); }, []);
+  if (!token || bridge === undefined) return null;
+  return bridge ? <MacVisitorAlerts bridge={bridge} /> : <BrowserVisitorAlerts token={token} />;
+}
+
+function BrowserVisitorAlerts({ token }: { token: string }) {
   const [key, setKey] = useState('');
   const [device, setDevice] = useState<PushSubscription | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,7 +39,10 @@ export default function VisitorAlerts({ token }: { token: string | null }) {
       const { publicKey } = await response.json();
       if (!active || !publicKey) return;
       if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
-        setMessage('Push unavailable. On iPhone or iPad, add Chatr to your Home Screen and open it there.');
+        const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        setMessage(ios ? 'Add Chatr to your Home Screen and open it there to enable push notifications.'
+          : 'This browser does not support push notifications.');
         return;
       }
       await navigator.serviceWorker.register('/sw.js');

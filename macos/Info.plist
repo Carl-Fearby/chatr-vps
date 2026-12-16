@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Chatr</string>
+  <key>CFBundleExecutable</key><string>Chatr</string>
+  <key>CFBundleIdentifier</key><string>online.chatr-app.mac</string>
+  <key>CFBundleIconFile</key><string>Chatr</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.2</string>
+  <key>CFBundleVersion</key><string>3</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSMicrophoneUsageDescription</key><string>Chatr uses your microphone for voice messages and calls.</string>
+  <key>NSCameraUsageDescription</key><string>Chatr uses your camera for video and photos.</string>
+</dict>
+</plist>

@@ -26,3 +26,22 @@ test('does not prompt on load, and registers and removes only the chosen device'
   expect(fetch).toHaveBeenCalledWith('/api/admin/visitor-alerts', expect.objectContaining({ method: 'DELETE' }));
   expect(device.unsubscribe).toHaveBeenCalledTimes(1);
 });
+
+test('uses macOS permissions, sends a test and disables native alerts without web push', async () => {
+  const bridge = jest.fn().mockResolvedValueOnce('undetermined').mockResolvedValueOnce('enabled')
+    .mockResolvedValueOnce('enabled').mockResolvedValueOnce('disabled');
+  window.chatrVisitorAlerts = bridge;
+  global.fetch = jest.fn();
+  try {
+    render(<VisitorAlerts token="support" />);
+    fireEvent.click(await screen.findByText('Enable Mac visitor alerts'));
+    fireEvent.click(await screen.findByText('Test notification'));
+    await screen.findByText('Test notification sent to macOS.');
+    fireEvent.click(screen.getByText('Turn off Mac visitor alerts'));
+    await screen.findByText('Enable Mac visitor alerts');
+    expect(bridge.mock.calls.flat()).toEqual(['status', 'enable', 'test', 'disable']);
+    expect(fetch).not.toHaveBeenCalled();
+  } finally {
+    delete window.chatrVisitorAlerts;
+  }
+});
