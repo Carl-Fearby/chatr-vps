@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.96 — 2026-12-16
+
+**Commit:** `c46dc39` — Highlight unread visitor conversations in the admin list.
+
+---
+
 ## v0.1.95 — 2026-12-16
 
 **Commit:** `876b639` — Show live widget drafts in admin chat and refresh widget controls and emails.

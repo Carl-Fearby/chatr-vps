@@ -18,6 +18,7 @@ interface WidgetContact {
   createdAt: string;
   hasConversation: boolean;
   totalMessages: number;
+  unreadCount?: number;
   online: boolean;
   widgetPanels?: Record<string, boolean | null>;
   status: 'online' | 'away' | 'offline';
@@ -368,7 +369,13 @@ export default function AdminPage() {
         },
       };
       setMessages((previous) => previous.some((item) => item.id === message.id) ? previous : [...previous, message]);
-      setContacts((previous) => previous.map((contact) => contact.id === selectedGuest ? { ...contact, hasConversation: true, totalMessages: contact.totalMessages + 1, ...(message.senderId === selectedGuest ? { conversationStatus: 'active' } : {}) } : contact));
+      setContacts((previous) => previous.map((contact) => contact.id === selectedGuest ? { ...contact, hasConversation: true, totalMessages: contact.totalMessages + 1, ...(message.senderId === selectedGuest ? { conversationStatus: 'active', unreadCount: 0 } : {}) } : contact));
+      if (message.senderId === selectedGuest && token) {
+        fetch(`${getApiBase()}/api/admin/widget-contacts/${selectedGuest}/read`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => undefined);
+      }
       setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
     };
     const onReceipts = (event: { guestId: string; messages: { id: string; status: Receipt }[] }) => {
@@ -381,6 +388,23 @@ export default function AdminPage() {
     socket.on('message:received', onMessage);
     socket.on('widget:receipts', onReceipts);
     return () => { socket.off('message:received', onMessage); socket.off('widget:receipts', onReceipts); };
+  }, [socket, selectedGuest, token]);
+
+  useEffect(() => {
+    if (!socket) return;
+    const onNewWidgetMessage = ({ guestId }: { guestId: string }) => {
+      if (!guestId || guestId === selectedGuest) return;
+      setContacts((previous) => previous.map((contact) => contact.id === guestId ? { ...contact, unreadCount: (contact.unreadCount ?? 0) + 1 } : contact));
+    };
+    const onUnread = ({ guestId, unreadCount }: { guestId: string; unreadCount: number }) => {
+      setContacts((previous) => previous.map((contact) => contact.id === guestId ? { ...contact, unreadCount } : contact));
+    };
+    socket.on('widget:message:new', onNewWidgetMessage);
+    socket.on('widget:unread', onUnread);
+    return () => {
+      socket.off('widget:message:new', onNewWidgetMessage);
+      socket.off('widget:unread', onUnread);
+    };
   }, [socket, selectedGuest]);
 
   useEffect(() => {
@@ -452,6 +476,7 @@ export default function AdminPage() {
       setMessages(data.messages);
       setVisitorEvents(data.events || []);
       setGuestInfo(data.guest);
+      setContacts((previous) => previous.map((contact) => contact.id === guestId ? { ...contact, unreadCount: 0 } : contact));
     } catch {
       setMessages([]);
       setVisitorEvents([]);
@@ -605,7 +630,7 @@ export default function AdminPage() {
             contacts.map((c) => (
               <div
                 key={c.id}
-                className={`${styles.card} ${selectedGuest === c.id ? styles.selected : ''}`}
+                className={`${styles.card} ${c.unreadCount ? styles.unread : ''} ${selectedGuest === c.id ? styles.selected : ''}`}
                 onClick={() => loadMessages(c.id)}
               >
                 {(() => {
@@ -651,6 +676,11 @@ export default function AdminPage() {
                 <div className={styles.cardHistory}>{c.pathHistory?.length || 0} page{c.pathHistory?.length === 1 ? '' : 's'} viewed{(c.mergedSessionCount || 1) > 1 ? ` · ${c.mergedSessionCount} sessions merged` : ''}</div>
                 <div className={styles.cardMeta}>
                   <span className={styles.badgeMuted}><WidgetPanelStatus panels={c.widgetPanels} /></span>
+                  {!!c.unreadCount && (
+                    <span className={styles.unreadBadge}>
+                      <i className="fas fa-circle" aria-hidden="true" /> {c.unreadCount} unread
+                    </span>
+                  )}
                   {c.hasConversation ? (
                     <span className={styles.badge}>{c.totalMessages} message{c.totalMessages !== 1 ? 's' : ''}</span>
                   ) : (

@@ -156,6 +156,15 @@
   border-color: var(--blue-500);
 }
 
+.card.unread {
+  border-color: var(--orange-500);
+  box-shadow: inset 3px 0 0 var(--orange-500);
+}
+
+.card.unread:hover {
+  border-color: var(--orange-500);
+}
+
 .card.selected {
   border-color: var(--blue-500);
   box-shadow: 0 0 0 1px var(--blue-500);
@@ -404,6 +413,22 @@
   color: var(--text-secondary);
   padding: 0.1rem 0.4rem;
   border-radius: 0.75rem;
+}
+
+.unreadBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: var(--orange-500);
+  color: #fff;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.75rem;
+}
+
+.unreadBadge i {
+  font-size: 0.4rem;
 }
 
 .cardPreview {

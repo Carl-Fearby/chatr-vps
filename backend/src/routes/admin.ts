@@ -67,6 +67,18 @@ async function requireSupport(req: Request, res: Response): Promise<boolean> {
   return true;
 }
 
+async function markWidgetGuestRead(guestId: string): Promise<number> {
+  const result = await prisma.message.updateMany({
+    where: { senderId: guestId, status: { not: 'read' }, deletedAt: null },
+    data: { status: 'read', readAt: new Date(), isRead: true },
+  });
+  const count = result?.count ?? 0;
+  if (count && _adminIo) {
+    _adminIo.to('widget:support').emit('widget:unread', { guestId, unreadCount: 0 });
+  }
+  return count;
+}
+
 // Support-only registered-user management.
 router.get('/users', authenticateToken, async (req: Request, res: Response) => {
   try {
@@ -197,6 +209,11 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
         orderBy: { createdAt: 'asc' },
         take: 1,
       },
+      receivedMessages: {
+        select: { createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+      },
       _count: {
         select: {
           sentMessages: true,
@@ -213,9 +230,33 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
   ]);
   const panels = panelStates(tabs);
   const cacheOnly = req.query.view === 'summary';
+  const guestIds = guests.map((g) => g.id);
+  const unreadRows = guestIds.length
+    ? (await prisma.message.findMany({
+        where: {
+          senderId: { in: guestIds },
+          status: { not: 'read' },
+          deletedAt: null,
+          type: { not: 'system' },
+          recipient: { isSupport: true },
+        },
+        select: { senderId: true, createdAt: true },
+      })) || []
+    : [];
+  const unreadByGuest = new Map<string, Date[]>();
+  for (const row of unreadRows) {
+    const createdAt = new Date(row.createdAt);
+    const list = unreadByGuest.get(row.senderId) || [];
+    list.push(createdAt);
+    unreadByGuest.set(row.senderId, list);
+  }
   const contacts = await Promise.all(guests.map(async (g) => {
     const totalMessages = g._count.sentMessages + g._count.receivedMessages;
     const firstMessage = g.sentMessages[0] || null;
+    const lastReply = g.receivedMessages?.[0]?.createdAt;
+    const lastReplyAt = lastReply ? new Date(lastReply).getTime() : 0;
+    const unreadCount = (unreadByGuest.get(g.id) || [])
+      .filter((createdAt) => createdAt.getTime() > lastReplyAt).length;
     const presence = presences.get(g.id);
     const context = (g.widgetContext && typeof g.widgetContext === 'object') ? g.widgetContext as Record<string, any> : {};
     const resolvedLocation = await resolveVisitorLocationAsync(context.ipAddress || null, {}, { cacheOnly });
@@ -231,6 +272,7 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
       createdAt: g.createdAt,
       hasConversation: totalMessages > 0,
       totalMessages,
+      unreadCount,
           currentPage: context.pageUrl || null,
           pageTitle: context.pageTitle || null,
           pathHistory: Array.isArray(context.pathHistory) ? context.pathHistory : [],
@@ -305,6 +347,7 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
         contactEmail: existing.contactEmail || contact.contactEmail,
         hasConversation: existing.hasConversation || contact.hasConversation,
         totalMessages: existing.totalMessages + contact.totalMessages,
+        unreadCount: (existing.unreadCount || 0) + (contact.unreadCount || 0),
         firstMessage: existing.firstMessage || contact.firstMessage,
         pathHistory: history,
         visitCount: existing.visitCount + contact.visitCount,
@@ -369,6 +412,8 @@ router.get('/widget-contacts/:guestId/messages', authenticateToken, async (req: 
     return res.status(404).json({ error: 'Guest not found' });
   }
 
+  await markWidgetGuestRead(guestId);
+
   const messages = await prisma.message.findMany({
     where: {
       OR: [{ senderId: guestId }, { recipientId: guestId }],
@@ -403,6 +448,23 @@ router.get('/widget-contacts/:guestId/messages', authenticateToken, async (req: 
   return res.json({ guest, messages, events });
   } catch (err) {
     console.error('Admin widget-contacts messages error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.post('/widget-contacts/:guestId/read', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    if (!(await requireSupport(req, res))) return;
+    const { guestId } = req.params as { guestId: string };
+    const guest = await prisma.user.findFirst({
+      where: { id: guestId, isGuest: true },
+      select: { id: true },
+    });
+    if (!guest) return res.status(404).json({ error: 'Guest not found' });
+    await markWidgetGuestRead(guestId);
+    return res.json({ success: true, unreadCount: 0 });
+  } catch (err) {
+    console.error('Admin mark widget thread read error:', err);
     return res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -543,6 +605,8 @@ router.post('/widget-contacts/:guestId/reply', authenticateToken, uploadReplyFil
         sender: { select: { displayName: true, profileImage: true, isGuest: true, isSupport: true } },
       },
     });
+
+    await markWidgetGuestRead(guestId);
 
     const guestContext = guest.widgetContext && typeof guest.widgetContext === 'object' ? guest.widgetContext as Record<string, any> : {};
     const nextGuestContext = { ...guestContext, conversationStatus: 'waiting', lastAgentReplyAt: new Date().toISOString() };

@@ -95,10 +95,44 @@ describe('Admin Routes', () => {
         contactEmail: 'visitor@example.com',
         hasConversation: true,
         totalMessages: 3,
+        unreadCount: 0,
       });
       expect(res.body[0].firstMessage).toMatchObject({
         content: 'Hello, I need help',
       });
+    });
+
+    it('counts visitor messages that have no later support reply as unread', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([mockGuest]);
+      (prisma.message.findMany as jest.Mock).mockResolvedValue([
+        { senderId: guestUserId, createdAt: new Date('2026-03-27T10:03:00Z') },
+      ]);
+
+      const res = await request(app)
+        .get('/api/admin/widget-contacts')
+        .set('Authorization', `Bearer ${supportToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body[0].unreadCount).toBe(1);
+    });
+
+    it('does not count visitor messages that a later support reply already answered', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([{
+        ...mockGuest,
+        receivedMessages: [{ createdAt: new Date('2026-03-27T10:04:00Z') }],
+      }]);
+      (prisma.message.findMany as jest.Mock).mockResolvedValue([
+        { senderId: guestUserId, createdAt: new Date('2026-03-27T10:03:00Z') },
+      ]);
+
+      const res = await request(app)
+        .get('/api/admin/widget-contacts')
+        .set('Authorization', `Bearer ${supportToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body[0].unreadCount).toBe(0);
     });
 
     it('returns the startup snapshot even when an IP has no cached location', async () => {
@@ -204,6 +238,40 @@ describe('Admin Routes', () => {
       expect(res.body.messages).toHaveLength(2);
       expect(res.body.messages[0].sender.isGuest).toBe(true);
       expect(res.body.messages[1].sender.isSupport).toBe(true);
+      expect(prisma.message.updateMany).toHaveBeenCalledWith({
+        where: { senderId: guestUserId, status: { not: 'read' }, deletedAt: null },
+        data: { status: 'read', readAt: expect.any(Date), isRead: true },
+      });
+    });
+  });
+
+  describe('POST /api/admin/widget-contacts/:guestId/read', () => {
+    it('marks visitor messages as read and returns an empty unread count', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue({ id: guestUserId, isGuest: true });
+      (prisma.message.updateMany as jest.Mock).mockResolvedValue({ count: 2 });
+
+      const res = await request(app)
+        .post(`/api/admin/widget-contacts/${guestUserId}/read`)
+        .set('Authorization', `Bearer ${supportToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ success: true, unreadCount: 0 });
+      expect(prisma.message.updateMany).toHaveBeenCalledWith({
+        where: { senderId: guestUserId, status: { not: 'read' }, deletedAt: null },
+        data: { status: 'read', readAt: expect.any(Date), isRead: true },
+      });
+    });
+
+    it('returns 404 when the guest does not exist', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue(null);
+
+      const res = await request(app)
+        .post('/api/admin/widget-contacts/nonexistent/read')
+        .set('Authorization', `Bearer ${supportToken}`);
+
+      expect(res.status).toBe(404);
     });
   });
 

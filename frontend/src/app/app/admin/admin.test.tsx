@@ -20,6 +20,7 @@ const mockContacts = [
     createdAt: '2026-03-27T10:00:00Z',
     hasConversation: true,
     totalMessages: 3,
+    unreadCount: 2,
     firstMessage: { content: 'Hi, I need help with billing', createdAt: '2026-03-27T10:01:00Z' },
   },
   {
@@ -113,8 +114,56 @@ describe('AdminPage', () => {
     });
     expect(screen.getByText('sarah@example.com')).toBeInTheDocument();
     expect(screen.getByText('3 messages')).toBeInTheDocument();
+    expect(screen.getByText('2 unread')).toBeInTheDocument();
     expect(screen.getByText('No conversation')).toBeInTheDocument();
     expect(screen.getByText('Hi, I need help with billing')).toBeInTheDocument();
+  });
+
+  it('highlights unread visitor cards and clears the cue after opening the chat', async () => {
+    await act(async () => { render(<AdminPage />); });
+    const badge = await screen.findByText('2 unread');
+    const card = badge.closest('div[class*="cardMeta"]')?.parentElement;
+    expect(card?.className).toMatch(/unread/);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open chat with Sarah' }));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('2 unread')).toBeNull();
+    });
+  });
+
+  it('increments unread count for a new message on an unselected visitor', async () => {
+    await act(async () => { render(<AdminPage />); });
+    expect(await screen.findByText('2 unread')).toBeVisible();
+    act(() => {
+      mockSocket.emit('widget:message:new', { id: 'msg-new', guestId: 'guest-1' });
+    });
+    expect(screen.getByText('3 unread')).toBeVisible();
+  });
+
+  it('marks a new visitor message as read while its chat is open', async () => {
+    await act(async () => { render(<AdminPage />); });
+    await waitFor(() => {
+      expect(screen.getByText('Sarah')).toBeInTheDocument();
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open chat with Sarah' }));
+    });
+    (global.fetch as jest.Mock).mockClear();
+    act(() => {
+      mockSocket.emit('message:received', {
+        id: 'msg-live', senderId: 'guest-1', recipientId: 'support-1',
+        content: 'New question', type: 'text', timestamp: '2026-03-27T10:05:00Z', senderIsGuest: true,
+      });
+    });
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/widget-contacts/guest-1/read'),
+        expect.objectContaining({ method: 'POST' })
+      );
+    });
   });
 
   it('shows a grouped anonymous visitor typing before selection and keeps open panels across sessions', async () => {
