@@ -59,9 +59,9 @@ function buildRawEmail(message: EmailMessage): string {
   ].join('\r\n');
 }
 
-async function sendViaSendmail(rawEmail: string): Promise<void> {
+async function sendViaSendmail(rawEmail: string, envelopeFrom: string): Promise<void> {
   await new Promise<void>((resolve, reject) => {
-    const child = spawn(SENDMAIL_PATH, ['-t', '-i']);
+    const child = spawn(SENDMAIL_PATH, ['-t', '-i', '-f', envelopeFrom]);
     let stderr = '';
     child.stderr.on('data', (chunk) => { stderr += chunk.toString(); });
     child.on('error', reject);
@@ -70,7 +70,7 @@ async function sendViaSendmail(rawEmail: string): Promise<void> {
   });
 }
 
-export async function sendEmail(message: EmailMessage): Promise<boolean> {
+export async function sendEmail(message: EmailMessage, envelopeFrom = MAIL_FROM_ADDRESS): Promise<boolean> {
   if (checkTestMode()) {
     console.log(`📧 [Email] Test mode — suppressed email to ${message.to}`);
     return true;
@@ -87,7 +87,7 @@ export async function sendEmail(message: EmailMessage): Promise<boolean> {
   }
 
   if (EMAIL_TRANSPORT === 'sendmail') {
-    await sendViaSendmail(rawEmail);
+    await sendViaSendmail(rawEmail, envelopeFrom);
     console.log(`✅ Email sent via local sendmail to ${message.to}`);
     return true;
   }

@@ -4,6 +4,15 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.93 — 2026-12-16
+
+**Commit:** `2c9cba8` — Allow a dedicated authenticated sender for visitor alerts
+
+- Align the sender and return address for visitor notifications.
+- Keep the configured general mail sender for all other notifications.
+
+---
+
 ## v0.1.92 — 2026-12-16
 
 **Commit:** `b0b08da` — Notify the designated support account when a widget visitor first connects

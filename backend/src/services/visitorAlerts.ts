@@ -70,12 +70,14 @@ export async function notifyVisitor(guestId: string) {
   if (!recipient?.email) return;
   const url = new URL('/app/admin', process.env.FRONTEND_URL || 'https://app.chatr-app.online');
   url.searchParams.set('guestId', guestId);
+  const sender = process.env.WIDGET_ALERT_FROM?.trim() || undefined;
   await Promise.all([
     sendEmail({
       to: recipient.email,
+      from: sender ? `Chatr <${sender}>` : undefined,
       subject: 'Chatr | New live visitor',
       text: 'A new visitor has connected to the chat widget.\n\nOpen Live Visitors in Chatr:\n' + url.href,
-    }).catch(() => console.error('Visitor email failed')),
+    }, sender).catch(() => console.error('Visitor email failed')),
     pushToDevices(recipient.id, guestId).catch(() => console.error('Visitor push lookup failed')),
   ]);
 }

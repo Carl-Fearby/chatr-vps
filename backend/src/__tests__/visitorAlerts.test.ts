@@ -16,6 +16,7 @@ const subscription = {
 beforeEach(() => {
   jest.clearAllMocks();
   process.env.WIDGET_ALERT_EMAIL = 'support@example.com';
+  process.env.WIDGET_ALERT_FROM = 'alerts@example.com';
   process.env.VAPID_PUBLIC_KEY = 'public';
   process.env.VAPID_PRIVATE_KEY = 'private';
   process.env.FRONTEND_URL = 'https://app.example.com';
@@ -31,7 +32,8 @@ test('delivers both channels without an active support socket', async () => {
   }));
   expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({
     to: 'support@example.com', text: expect.stringContaining('https://app.example.com/app/admin?guestId=guest'),
-  }));
+    from: 'Chatr <alerts@example.com>',
+  }), 'alerts@example.com');
   expect(webpush.sendNotification).toHaveBeenCalledWith(subscription, '{"guestId":"guest"}', expect.objectContaining({ TTL: 300 }));
 });
 
