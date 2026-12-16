@@ -1,5 +1,5 @@
 import geoip from 'geoip-lite';
-import { isIP } from 'node:net';
+import { isIP, SocketAddress } from 'node:net';
 import { redis } from './redis';
 
 type HeaderMap = Record<string, string | string[] | undefined>;
@@ -13,6 +13,15 @@ function header(headers: HeaderMap, name: string): string | null {
 export function getVisitorIp(headers: HeaderMap, fallbackIp?: string | null): string | null {
   const forwarded = header(headers, 'x-forwarded-for');
   return (forwarded ? forwarded.split(',')[0].trim() : fallbackIp) || null;
+}
+
+// Compare on one address family so IPv4 and its IPv6-mapped form match.
+export function canonicalIp(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const address = value.trim();
+  const family = isIP(address);
+  if (!family) return null;
+  return new SocketAddress({ family: 'ipv6', address: family === 4 ? `::ffff:${address}` : address }).address;
 }
 
 export function resolveVisitorLocation(ip: string | null, headers: HeaderMap = {}) {

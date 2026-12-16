@@ -15,6 +15,7 @@ const mockContacts = [
   {
     id: 'guest-1',
     name: 'Sarah',
+    location: { ipAddress: '192.0.2.10', matchesViewerIp: true },
     contactEmail: 'sarah@example.com',
     createdAt: '2026-03-27T10:00:00Z',
     hasConversation: true,
@@ -24,6 +25,7 @@ const mockContacts = [
   {
     id: 'guest-2',
     name: 'Anonymous',
+    location: { ipAddress: '192.0.2.11', matchesViewerIp: false },
     widgetPanels: { 'guest-2': false, 'older-session': false },
     contactEmail: null,
     createdAt: '2026-03-27T11:00:00Z',
@@ -135,6 +137,16 @@ describe('AdminPage', () => {
     expect(screen.queryByText('Visitor is typing…')).toBeNull();
     act(() => { mockSocket.emit('widget:panel', { guestId: 'older-session', open: false }); });
     expect(screen.getAllByText('Widget closed')).toHaveLength(2);
+  });
+
+  it('marks the displayed IP only for a contact sharing the viewer’s address', async () => {
+    await act(async () => { render(<AdminPage />); });
+    fireEvent.click(await screen.findByRole('button', { name: 'Open chat with Sarah' }));
+    const warning = await screen.findByRole('img', { name: 'This visitor shares your IP address' });
+    expect(warning.parentElement).toHaveTextContent('192.0.2.10');
+    fireEvent.click(screen.getByRole('button', { name: 'Open chat with Anonymous' }));
+    expect(await screen.findByText('192.0.2.11')).toBeVisible();
+    expect(screen.queryByRole('img', { name: 'This visitor shares your IP address' })).toBeNull();
   });
 
   it('clicking a contact calls the messages endpoint', async () => {

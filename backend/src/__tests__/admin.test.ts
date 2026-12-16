@@ -100,6 +100,21 @@ describe('Admin Routes', () => {
       });
     });
 
+    it.each([
+      ['192.0.2.10, 10.0.0.1', '::ffff:c000:20a', true],
+      ['2001:db8::8', '2001:0DB8:0:0:0:0:0:8', true],
+      ['192.0.2.10', '192.0.2.11', false],
+      ['unknown', 'unknown', false],
+      ['192.0.2.10', null, false],
+    ])('compares the viewer IP %s with visitor IP %s', async (viewer, visitor, expected) => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([{ ...mockGuest, widgetContext: { ipAddress: visitor } }]);
+      const res = await request(app).get('/api/admin/widget-contacts')
+        .set('Authorization', `Bearer ${supportToken}`).set('X-Forwarded-For', String(viewer));
+      expect(res.status).toBe(200);
+      expect(res.body[0].location).toMatchObject({ ipAddress: visitor, matchesViewerIp: expected });
+    });
+
     it('should query only guest users', async () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
       (prisma.user.findMany as jest.Mock).mockResolvedValue([]);

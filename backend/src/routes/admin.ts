@@ -7,7 +7,7 @@ import { prisma } from '../lib/prisma';
 import { panelStates } from '../socket/widgetPanels';
 import { getMultiplePresences } from '../lib/redis';
 import { deleteWidgetGuestData } from '../lib/widgetHousekeeping';
-import { resolveVisitorLocationAsync } from '../lib/visitorLocation';
+import { canonicalIp, getVisitorIp, resolveVisitorLocationAsync } from '../lib/visitorLocation';
 import visitorAlerts from './visitorAlerts';
 
 const router = Router();
@@ -177,6 +177,8 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
   try {
   if (!(await requireSupport(req, res))) return;
 
+  const viewerIp = canonicalIp(getVisitorIp(req.headers, req.ip));
+  res.set('Cache-Control', 'private, no-store');
   const guests = await prisma.user.findMany({
     where: { isGuest: true },
     select: {
@@ -252,6 +254,7 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
           visitCount: Number(context.visitCount || 1),
           location: {
             ipAddress: context.ipAddress || null,
+            matchesViewerIp: viewerIp !== null && viewerIp === canonicalIp(context.ipAddress),
             countryCode: resolvedLocation.countryCode || context.countryCode || null,
             country: resolvedLocation.country || context.country || null,
             region: resolvedLocation.region || context.region || null,
