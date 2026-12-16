@@ -944,33 +944,3 @@
   opacity: 0.7;
   margin: 0.35rem 0 0;
 }
-
-.alertBar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.8rem;
-  padding: 0.45rem 0.65rem;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-}
-.alertBar button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 0.75rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: #075cc9;
-  color: white;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.alertBar button[aria-pressed="true"] {
-  background: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-}
-.alertBar button:disabled { opacity: 0.65; }

@@ -8,6 +8,7 @@ import { usePanels } from '@/contexts/PanelContext';
 import { useLog } from '@/contexts/LogContext';
 import { version } from '@/version';
 import { db } from '@/lib/db';
+import VisitorAlerts from '@/app/app/admin/VisitorAlerts';
 import StorageChart from './StorageChart';
 import ProfileImageUploader from '@/components/image-manip/ProfileImageUploader/ProfileImageUploader';
 import CoverImageUploader from '@/components/image-manip/CoverImageUploader/CoverImageUploader';
@@ -64,6 +65,8 @@ export default function SettingsPanel() {
   const { openPanel, closeTopPanel } = usePanels();
   const { logs } = useLog();
   const [userId] = useState<string>(getCurrentUserId);
+
+  const [token] = useState(() => typeof window === 'undefined' ? null : localStorage.getItem('token'));
 
   const isDark = theme === 'dark';
 
@@ -155,6 +158,7 @@ export default function SettingsPanel() {
               />
             }
           />
+          <VisitorAlerts token={token} />
         </SettingsSection>
 
         {/* ── Privacy ── */}

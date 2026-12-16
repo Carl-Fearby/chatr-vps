@@ -15,31 +15,32 @@ test('does not prompt on load, and registers and removes only the chosen device'
   global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ publicKey: 'key' }) });
 
   render(<VisitorAlerts token="support" />);
-  const enable = await screen.findByText('Enable visitor alerts');
+  const enable = await screen.findByText('Enable visitor notifications');
   expect(requestPermission).not.toHaveBeenCalled();
   fireEvent.click(enable);
-  const disable = await screen.findByText('Turn off visitor alerts');
+  const disable = await screen.findByText('Turn off visitor notifications');
   expect(pushManager.subscribe).toHaveBeenCalledWith({ userVisibleOnly: true, applicationServerKey: 'key' });
   expect(fetch).toHaveBeenCalledWith('/api/admin/visitor-alerts', expect.objectContaining({ method: 'POST', body: JSON.stringify(device) }));
   fireEvent.click(disable);
-  await screen.findByText('Enable visitor alerts');
+  await screen.findByText('Enable visitor notifications');
   expect(fetch).toHaveBeenCalledWith('/api/admin/visitor-alerts', expect.objectContaining({ method: 'DELETE' }));
   expect(device.unsubscribe).toHaveBeenCalledTimes(1);
 });
 
-test('uses macOS permissions, sends a test and disables native alerts without web push', async () => {
+test('enables and disables native notifications with a single control', async () => {
   const bridge = jest.fn().mockResolvedValueOnce('undetermined').mockResolvedValueOnce('enabled')
-    .mockResolvedValueOnce('enabled').mockResolvedValueOnce('disabled');
+    .mockResolvedValueOnce('disabled');
   window.chatrVisitorAlerts = bridge;
   global.fetch = jest.fn();
   try {
     render(<VisitorAlerts token="support" />);
-    fireEvent.click(await screen.findByText('Enable Mac alerts'));
-    fireEvent.click(await screen.findByText('Test notification'));
-    await screen.findByText('Test notification sent to macOS.');
-    fireEvent.click(screen.getByText('Turn off Mac alerts'));
-    await screen.findByText('Enable Mac alerts');
-    expect(bridge.mock.calls.flat()).toEqual(['status', 'enable', 'test', 'disable']);
+    fireEvent.click(await screen.findByText('Enable notifications'));
+    const disable = await screen.findByText('Turn off notifications');
+    expect(screen.queryByRole('button', { name: 'Test notification' })).toBeNull();
+    expect(screen.queryByText(/including with its window closed/)).toBeNull();
+    fireEvent.click(disable);
+    await screen.findByText('Enable notifications');
+    expect(bridge.mock.calls.flat()).toEqual(['status', 'enable', 'disable']);
     expect(fetch).not.toHaveBeenCalled();
   } finally {
     delete window.chatrVisitorAlerts;

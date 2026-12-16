@@ -8,7 +8,6 @@ import Lightbox, { type LightboxMediaType } from '@/components/Lightbox/Lightbox
 import styles from './admin.module.css';
 import { ChatStatus, WidgetPanelStatus, type Receipt } from './ChatStatus';
 import { useVisitorChat } from './useVisitorChat';
-import VisitorAlerts from './VisitorAlerts';
 import VisitorIpAddress from './VisitorIpAddress';
 
 interface WidgetContact {
@@ -566,7 +565,6 @@ export default function AdminPage() {
   if (!loading && contacts.length === 0) {
     return (
       <div className={styles.container}>
-        <VisitorAlerts token={token} />
         <div className={styles.emptyState}>
           <i className="fas fa-inbox" />
           <p className={styles.emptyTitle}>No live visitors yet</p>
@@ -578,7 +576,6 @@ export default function AdminPage() {
 
   return (
     <div className={styles.container}>
-      <VisitorAlerts token={token} />
       {metrics && !loading && <div className={styles.metricsBar}>
         <span><strong>{contacts.filter(c => c.online || c.status === 'away').length}</strong> active</span>
         <span><strong>{metrics.visitors}</strong> visitors</span>

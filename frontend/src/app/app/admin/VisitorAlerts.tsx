@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { getApiBase } from '@/lib/api';
 import MacVisitorAlerts from './MacVisitorAlerts';
 import type { MacAlertBridge } from '@/lib/macVisitorAlerts';
-import styles from './admin.module.css';
+import styles from '@/components/settings/SettingsPanel.module.css';
 
 async function request(token: string, method = 'GET', device?: PushSubscription) {
   const response = await fetch(getApiBase() + '/api/admin/visitor-alerts', {
@@ -92,12 +92,12 @@ function BrowserVisitorAlerts({ token }: { token: string }) {
 
   if (!key && !message) return null;
   return (
-    <div className={styles.alertBar}>
+    <div className={styles.notificationRow}>
       {key && <button type="button" disabled={busy} onClick={toggle} aria-pressed={!!device}>
         <i className={device ? 'fas fa-bell' : 'far fa-bell'} aria-hidden="true" />
-        {busy ? 'Updating…' : device ? 'Turn off visitor alerts' : 'Enable visitor alerts'}
+        {busy ? 'Updating…' : device ? 'Turn off visitor notifications' : 'Enable visitor notifications'}
       </button>}
-      <span role="status">{message || (device ? 'Push enabled on this device' : 'Get notified even when Chatr is closed')}</span>
+      {message && <span role="status">{message}</span>}
     </div>
   );
 }

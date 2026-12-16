@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import SettingsPanel from './SettingsPanel';
 
@@ -91,6 +91,20 @@ describe('SettingsPanel', () => {
     render(<SettingsPanel />);
     expect(screen.getByText('Messaging')).toBeInTheDocument();
     expect(screen.getByText('Ghost typing')).toBeInTheDocument();
+  });
+
+  it('shows the current Mac notification preference under Messaging without prompting', async () => {
+    const bridge = jest.fn().mockResolvedValue('enabled');
+    window.chatrVisitorAlerts = bridge;
+    try {
+      render(<SettingsPanel />);
+      const messaging = screen.getByRole('heading', { name: 'Messaging' }).closest('section')!;
+      const control = await within(messaging).findByRole('button', { name: 'Turn off notifications' });
+      expect(control).toHaveAttribute('aria-pressed', 'true');
+      expect(bridge.mock.calls).toEqual([['status']]);
+    } finally {
+      delete window.chatrVisitorAlerts;
+    }
   });
 
   it('renders Privacy section', () => {
