@@ -39,7 +39,7 @@ describe('Contact Routes', () => {
       to: expect.any(String),
       replyTo: 'John Doe <john@example.com>',
       subject: expect.stringContaining('John Doe'),
-      html: expect.stringContaining('John Doe'),
+      html: expect.stringMatching(/bgcolor="#0c2445"[\s\S]*John Doe/),
       text: expect.stringContaining('John Doe'),
     }));
   });

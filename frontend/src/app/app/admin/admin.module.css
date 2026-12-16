@@ -645,6 +645,16 @@
   word-break: break-word;
 }
 
+.msgDraft {
+  opacity: 0.8;
+  border-style: dashed;
+  background: rgba(11, 33, 59, 0.35);
+}
+
+.msgDraftContent {
+  white-space: pre-wrap;
+}
+
 .attachmentLink {
   display: block;
   padding: 0;

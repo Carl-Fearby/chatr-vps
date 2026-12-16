@@ -139,6 +139,34 @@ describe('AdminPage', () => {
     expect(screen.getAllByText('Widget closed')).toHaveLength(2);
   });
 
+  it('shows live draft text from the widget and clears it when typing stops', async () => {
+    await act(async () => { render(<AdminPage />); });
+    await waitFor(() => {
+      expect(screen.getByText('Anonymous')).toBeInTheDocument();
+    });
+    act(() => {
+      mockSocket.emit('widget:typing', { userId: 'guest-2', isTyping: true, text: 'Can you help with my order' });
+    });
+    expect(screen.queryByText('Can you help with my order')).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open chat with Anonymous' }));
+    });
+    expect(await screen.findByText('Can you help with my order')).toBeVisible();
+    expect(screen.getByText('Draft')).toBeVisible();
+
+    act(() => {
+      mockSocket.emit('widget:typing', { userId: 'guest-2', isTyping: true, text: 'Can you help with my order?' });
+    });
+    expect(screen.getByText('Can you help with my order?')).toBeVisible();
+    expect(screen.queryByText('Can you help with my order')).toBeNull();
+
+    act(() => {
+      mockSocket.emit('widget:typing', { userId: 'guest-2', isTyping: false });
+    });
+    expect(screen.queryByText('Can you help with my order?')).toBeNull();
+  });
+
   it('marks matching visitors in the list before selection and beside their IP in the details', async () => {
     const label = { name: 'This visitor shares your IP address' };
     await act(async () => { render(<AdminPage />); });

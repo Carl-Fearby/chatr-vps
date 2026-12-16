@@ -4,6 +4,7 @@ import type { Receipt } from './ChatStatus';
 
 export function useVisitorChat(socket: Socket | null, guestId: string | null) {
   const [typingVisitors, setTypingVisitors] = useState<ReadonlySet<string>>(() => new Set());
+  const [typingDrafts, setTypingDrafts] = useState<Record<string, string>>({});
   // A socket receipt can beat the HTTP reply or history response.
   const [receipts, setReceipts] = useState<Record<string, Receipt>>({});
   const stopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -36,17 +37,35 @@ export function useVisitorChat(socket: Socket | null, guestId: string | null) {
         next.delete(id);
         return next;
       });
+      setTypingDrafts(previous => {
+        if (!(id in previous)) return previous;
+        const next = { ...previous };
+        delete next[id];
+        return next;
+      });
     }
-    function onTyping({ userId, isTyping }: { userId: string; isTyping: boolean }) {
+    function onTyping({ userId, isTyping, text }: { userId: string; isTyping: boolean; text?: string }) {
       if (!isTyping) return clearVisitor(userId);
       clearTimeout(timers.get(userId));
       timers.set(userId, setTimeout(() => clearVisitor(userId), 3500));
       setTypingVisitors(previous => previous.has(userId) ? previous : new Set([...previous, userId]));
+      if (typeof text === 'string') {
+        setTypingDrafts(previous => {
+          if (!text) {
+            if (!(userId in previous)) return previous;
+            const next = { ...previous };
+            delete next[userId];
+            return next;
+          }
+          return previous[userId] === text ? previous : { ...previous, [userId]: text };
+        });
+      }
     }
     function clearAll() {
       timers.forEach(timer => clearTimeout(timer));
       timers.clear();
       setTypingVisitors(new Set());
+      setTypingDrafts({});
     }
     socket?.on('widget:typing', onTyping);
     socket?.on('disconnect', clearAll);
@@ -79,5 +98,5 @@ export function useVisitorChat(socket: Socket | null, guestId: string | null) {
     };
   }, [socket, guestId, stop]);
 
-  return { typingVisitors, receipts, input, stop };
+  return { typingVisitors, typingDrafts, receipts, input, stop };
 }

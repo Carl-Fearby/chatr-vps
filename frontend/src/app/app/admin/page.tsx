@@ -223,6 +223,19 @@ export default function AdminPage() {
   const isVisitorTyping = (contact: WidgetContact) =>
     chat.typingVisitors.has(contact.id) || Object.keys(contact.widgetPanels ?? {}).some(id => chat.typingVisitors.has(id));
   const selectedContact = contacts.find((contact) => contact.id === selectedGuest) || null;
+  const visitorDraft = (contact: WidgetContact) => {
+    const ids = [contact.id, ...Object.keys(contact.widgetPanels ?? {})];
+    for (const id of ids) {
+      const draft = chat.typingDrafts[id];
+      if (draft) return draft;
+    }
+    return '';
+  };
+  const selectedDraft = selectedContact ? visitorDraft(selectedContact) : '';
+
+  useEffect(() => {
+    if (selectedDraft) messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' });
+  }, [selectedDraft]);
 
   useEffect(() => {
     if (!cannedRepliesOpen) return;
@@ -723,6 +736,12 @@ export default function AdminPage() {
                 {messages.length === 0 ? <div className={styles.empty}>No messages yet — send the first message.</div> : messages.map((m) => <div key={m.id} className={`${styles.msg} ${m.type === 'system' ? styles.msgSystem : m.sender.isGuest ? styles.msgGuest : styles.msgAgent}`}><div className={styles.msgSender}>{m.sender.displayName}</div><div className={styles.msgContent}><MessageContent message={m} onOpenAttachment={setLightbox} /></div><div className={styles.msgTime}>{formatDate(m.createdAt)}
                   {!m.sender.isGuest && m.type !== 'system' && <> · <ChatStatus status={m.status === 'read' ? 'read' : chat.receipts[m.id] || m.status || 'sent'} /></>}
                 </div></div>)}
+                {selectedDraft && (
+                  <div className={`${styles.msg} ${styles.msgGuest} ${styles.msgDraft}`} aria-label="Visitor draft message">
+                    <div className={styles.msgSender}>Draft</div>
+                    <div className={`${styles.msgContent} ${styles.msgDraftContent}`}>{selectedDraft}</div>
+                  </div>
+                )}
                 <div ref={messagesEndRef} />
               </div>
               {((selectedContact ? selectedContact.conversationStatus === 'resolved' : guestInfo?.widgetContext?.conversationStatus === 'resolved')) && <div className={styles.endedNotice}><i className="fas fa-check-circle" /> Visitor ended this chat</div>}

@@ -701,6 +701,49 @@ describe('Socket Handlers', () => {
     });
   });
 
+  describe('Widget typing drafts', () => {
+    it('forwards visitor draft text to support', async () => {
+      const { io, events } = await connectSocket({ isGuest: true, isSupport: false, data: {} });
+      io.to.mockClear();
+      io._toEmit.mockClear();
+
+      events['widget:typing']({ isTyping: true, text: 'Hello support' });
+
+      expect(io.to).toHaveBeenCalledWith('widget:support');
+      expect(io._toEmit).toHaveBeenCalledWith('widget:typing', {
+        userId: 'user-1', isTyping: true, text: 'Hello support',
+      });
+    });
+
+    it('caps visitor draft text and clears it when typing stops', async () => {
+      const { io, events } = await connectSocket({ isGuest: true, isSupport: false, data: {} });
+      io.to.mockClear();
+      io._toEmit.mockClear();
+
+      events['widget:typing']({ isTyping: true, text: 'x'.repeat(1200) });
+      expect(io._toEmit).toHaveBeenCalledWith('widget:typing', expect.objectContaining({
+        text: 'x'.repeat(1000),
+      }));
+
+      io._toEmit.mockClear();
+      events['widget:typing']({ isTyping: false });
+      expect(io.to).toHaveBeenCalledWith('widget:support');
+      expect(io._toEmit).toHaveBeenCalledWith('widget:typing', { userId: 'user-1', isTyping: false });
+    });
+
+    it('never sends support draft text to a visitor', async () => {
+      const { io, events } = await connectSocket({ isGuest: false, isSupport: true });
+      io.to.mockClear();
+      io._toEmit.mockClear();
+
+      events['widget:typing']({ guestId: 'guest-2', isTyping: true, text: 'Agent draft' });
+
+      expect(io.to).toHaveBeenCalledWith('widget:guest:guest-2');
+      expect(io._toEmit).toHaveBeenCalledWith('widget:typing', { userId: 'user-1', isTyping: true });
+      expect(io._toEmit).not.toHaveBeenCalledWith('widget:typing', expect.objectContaining({ text: 'Agent draft' }));
+    });
+  });
+
   // ─── Read Receipts ────────────────────────────────────────────────────────────
 
   describe('Read Receipts', () => {

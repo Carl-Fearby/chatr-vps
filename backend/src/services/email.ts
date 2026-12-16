@@ -4,13 +4,13 @@ import path from 'path';
 import { randomUUID } from 'crypto';
 import { spawn } from 'child_process';
 import { isTestMode } from '../lib/testMode';
+import { emailLayout, emailButton, emailCode, emailNotice, escapeEmailHtml } from './emailLayout';
 const MAIL_FROM_ADDRESS = process.env.MAIL_FROM_ADDRESS || 'noreply@chatr-app.online';
 const MAIL_FROM_NAME = process.env.MAIL_FROM_NAME || 'Chatr';
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 const EMAIL_TRANSPORT = process.env.EMAIL_TRANSPORT || (process.env.NODE_ENV === 'production' ? 'sendmail' : 'local');
 const EMAIL_OUTBOX_DIR = process.env.EMAIL_OUTBOX_DIR || path.join(process.cwd(), '.local-mail');
 const SENDMAIL_PATH = process.env.SENDMAIL_PATH || '/usr/sbin/sendmail';
-const EMAIL_LOGO_URL = process.env.EMAIL_LOGO_URL || 'https://chatr-app.online/images/logo-horizontal.png';
 
 export interface EmailMessage {
   to: string;
@@ -96,264 +96,33 @@ export async function sendEmail(message: EmailMessage, envelopeFrom = MAIL_FROM_
 }
 
 export function getVerificationEmailHtml(code: string, userId: string): string {
-  const verificationLink = `${FRONTEND_URL}/verify?code=${code}&userId=${userId}`;
-
-  return `
-<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      line-height: 1.6;
-      color: #333;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-    .container {
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 20px;
-      text-align: center;
-      border: 1px solid #e2e8f0;
-    }
-    .content {
-      background: linear-gradient(135deg, #06152d 0%, #123c6b 55%, #06204a 100%);
-      color: #ffffff;
-      border-radius: 8px;
-      padding: 16px;
-      margin-top: 8px;
-    }
-    .logo {
-      margin-bottom: 12px;
-    }
-    .code-box {
-      background: #06152d;
-      border: 2px solid #ffffff;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin: 12px 0;
-      font-size: 26px;
-      font-weight: bold;
-      letter-spacing: 4px;
-      color: #38f0e4;
-      white-space: nowrap;
-    }
-    .button {
-      display: inline-block;
-      background: #18b6ff;
-      color: #041225;
-      padding: 12px 30px;
-      border-radius: 6px;
-      text-decoration: none;
-      margin: 20px 0;
-      font-weight: 600;
-    }
-    .footer {
-      margin-top: 30px;
-      color: #b6d0ef;
-      font-size: 14px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="content">
-      <div class="logo">
-        <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
-      </div>
-      <h1>Welcome to ${MAIL_FROM_NAME}!</h1>
-      <p>Thank you for registering. To complete your registration, please verify your email address using the code below:</p>
-      
-      <div class="code-box">${code}</div>
-      
-      <p>Or click the button below to verify automatically:</p>
-      
-      <a href="${verificationLink}" class="button">Verify Email</a>
-      
-      <div class="footer">
-        <p>This code will expire in 15 minutes.</p>
-        <p>If you didn't create an account, please ignore this email.</p>
-      </div>
-    </div>
-  </div>
-</body>
-</html>
-  `.trim();
+  const link = `${FRONTEND_URL}/verify?code=${encodeURIComponent(code)}&userId=${encodeURIComponent(userId)}`;
+  return emailLayout(`Welcome to ${MAIL_FROM_NAME}!`, `
+    <p>To complete your registration, enter this verification code:</p>
+    ${emailCode(code)}
+    <p>Or use the button below to verify your email address.</p>
+    ${emailButton(link, 'Verify Email')}`,
+    `<p>This code will expire in 15 minutes.</p><p>If you didn't create an account, please ignore this email.</p>`);
 }
 
 export function getLoginVerificationEmailHtml(code: string, username: string): string {
-  return `
-<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      line-height: 1.6;
-      color: #333;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-    .container {
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 20px;
-      text-align: center;
-      border: 1px solid #e2e8f0;
-    }
-    .content {
-      background: linear-gradient(135deg, #06152d 0%, #123c6b 55%, #06204a 100%);
-      color: #ffffff;
-      border-radius: 8px;
-      padding: 16px;
-      margin-top: 8px;
-    }
-    .logo {
-      margin-bottom: 12px;
-    }
-    .code-box {
-      background: #06152d;
-      border: 2px solid #ffffff;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin: 12px 0;
-      font-size: 26px;
-      font-weight: bold;
-      letter-spacing: 4px;
-      color: #38f0e4;
-      white-space: nowrap;
-    }
-    .warning {
-      background: rgba(255, 255, 255, 0.15);
-      border-left: 4px solid #ffffff;
-      padding: 12px;
-      margin: 20px 0;
-      text-align: left;
-      color: #ffffff;
-    }
-    .footer {
-      margin-top: 30px;
-      color: #b6d0ef;
-      font-size: 14px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="content">
-      <div class="logo">
-        <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
-      </div>
-      <h1>Login Verification</h1>
-      <p>Hello ${username},</p>
-      <p>We received a login attempt for your account. Please use the code below to complete your login:</p>
-      
-      <div class="code-box">${code}</div>
-      
-      <div class="warning">
-        <strong>⚠️ Security Notice:</strong><br>
-        If you didn't attempt to log in, please secure your account immediately.
-      </div>
-      
-      <div class="footer">
-        <p>This code will expire in 15 minutes.</p>
-        <p>Login requested from your device. If this wasn't you, please change your password immediately.</p>
-      </div>
-    </div>
-  </div>
-</body>
-</html>
-  `.trim();
+  return emailLayout('Login Verification', `
+    <p>Hello ${escapeEmailHtml(username)},</p>
+    <p>Enter this code to finish signing in. It expires in 15 minutes.</p>
+    ${emailCode(code)}
+    ${emailNotice("If you didn't try to sign in, change your password immediately. Never share this code.")}`);
 }
 
 export function getPasswordResetEmailHtml(code: string, username: string, email: string): string {
-  const resetLink = `${FRONTEND_URL}/reset-password?code=${code}&email=${encodeURIComponent(email)}`;
-
-  return `
-<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      line-height: 1.6;
-      color: #333;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-    .container {
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 20px;
-      text-align: center;
-      border: 1px solid #e2e8f0;
-    }
-    .content {
-      background: linear-gradient(135deg, #06152d 0%, #123c6b 55%, #06204a 100%);
-      color: #ffffff;
-      border-radius: 8px;
-      padding: 16px;
-      margin-top: 8px;
-    }
-    .logo {
-      margin-bottom: 12px;
-    }
-    .button {
-      display: inline-block;
-      background: #ffffff;
-      color: #38f0e4;
-      padding: 12px 30px;
-      border-radius: 6px;
-      text-decoration: none;
-      margin: 20px 0;
-      font-weight: 600;
-    }
-    .warning {
-      background: rgba(255, 255, 255, 0.15);
-      border-left: 4px solid #ffffff;
-      padding: 12px;
-      margin: 20px 0;
-      text-align: left;
-      color: #ffffff;
-    }
-    .footer {
-      margin-top: 30px;
-      color: #b6d0ef;
-      font-size: 14px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="content">
-      <div class="logo">
-        <img src="${EMAIL_LOGO_URL}" alt="${MAIL_FROM_NAME}" style="display: block; margin: 0 auto; max-width: 240px; height: auto;">
-      </div>
-      <h1>Password Reset Request</h1>
-      <p>Hello ${username},</p>
-      <p>We received a request to reset your password. Use the button below to continue:</p>
-
-      <a href="${resetLink}" class="button">Reset Password</a>
-
-      <div class="warning">
-        <strong>⚠️ Security Notice:</strong><br>
-        If you didn't request a password reset, please ignore this email. Your password will remain unchanged.
-      </div>
-
-      <div class="footer">
-        <p>This link will expire in 15 minutes.</p>
-        <p>If the button doesn't work, copy and paste this URL into your browser:</p>
-        <p>${resetLink}</p>
-      </div>
-    </div>
-  </div>
-</body>
-</html>
-  `.trim();
+  const link = `${FRONTEND_URL}/reset-password?code=${encodeURIComponent(code)}&email=${encodeURIComponent(email)}`;
+  const safeLink = escapeEmailHtml(link);
+  return emailLayout('Password Reset Request', `
+    <p>Hello ${escapeEmailHtml(username)},</p>
+    <p>Use the button below to reset your password. This link expires in 15 minutes.</p>
+    ${emailButton(link, 'Reset Password')}
+    ${emailNotice("If you didn't request a password reset, please ignore this email. Your password will remain unchanged.")}`,
+    `<p>If the button doesn't work, copy this link into your browser:</p>
+     <a style="color:#78e9ff;word-break:break-all" href="${safeLink}">${safeLink}</a>`);
 }
 
 function checkTestMode() { return isTestMode(); }

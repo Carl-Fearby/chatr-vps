@@ -123,7 +123,7 @@ export function setupSocketHandlers(io: Server) {
       if (typingTarget) io.to(typingTarget).emit('widget:typing', { userId, isTyping: false });
       typingTarget = undefined;
     };
-    socket.on('widget:typing', (data: { guestId?: string; isTyping: boolean }) => {
+    socket.on('widget:typing', (data: { guestId?: string; isTyping: boolean; text?: string }) => {
       if (typeof data?.isTyping !== 'boolean') return;
       if (!data.isTyping) return stopWidgetTyping();
       const target = socket.isGuest ? 'widget:support'
@@ -132,7 +132,11 @@ export function setupSocketHandlers(io: Server) {
       if (!target) return;
       if (typingTarget !== target) stopWidgetTyping();
       typingTarget = target;
-      io.to(target).emit('widget:typing', { userId, isTyping: true });
+      // Draft text only travels from the visitor widget to support. Support
+      // typing events go to the widget without text.
+      io.to(target).emit('widget:typing', socket.isGuest
+        ? { userId, isTyping: true, text: typeof data.text === 'string' ? data.text.slice(0, 1000) : '' }
+        : { userId, isTyping: true });
     });
     socket.on('disconnecting', stopWidgetTyping);
 

@@ -330,7 +330,7 @@
     '.chatr-label{color:var(--cw-text3);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}',
     '.chatr-input{',
       'background:var(--cw-input-bg);border:1px solid var(--cw-border2);',
-      'border-radius:8px;padding:10px 12px;color:var(--cw-text);font-size:14px;',
+      'border-radius:8px;padding:10px 12px;color:var(--cw-text);font-size:16px;',
       'outline:none;transition:border-color .2s;width:100%;box-sizing:border-box;font-family:inherit;resize:none;',
     '}',
     '.chatr-input:focus{border-color:' + ACCENT + '}',
@@ -373,7 +373,7 @@
     '#chatr-w-footer{padding:10px 12px;border-top:1px solid var(--cw-border);background:var(--cw-bg);display:flex;gap:8px;align-items:center;flex-shrink:0}',
     '#chatr-w-input{',
       'flex:1;background:var(--cw-input-bg);border:1px solid var(--cw-border2);',
-      'border-radius:20px;padding:10px 14px;color:var(--cw-text);font-size:14px;',
+      'border-radius:20px;padding:10px 14px;color:var(--cw-text);font-size:16px;',
       'outline:none;resize:none;max-height:100px;overflow-y:auto;scrollbar-width:none;font-family:inherit;line-height:1.4;transition:border-color .2s;',
     '}',
     '#chatr-w-input::-webkit-scrollbar{display:none}',
@@ -1682,15 +1682,29 @@
   function stopVisitorTyping() {
     clearTimeout(state._typingTimer);
     state._typingTimer = null;
+    clearTimeout(state._draftTimer);
+    state._draftTimer = null;
     if (state.typingPulse && state.socket && state.socket.connected) {
       state.socket.emit('widget:typing', { isTyping: false });
     }
     state.typingPulse = 0;
+    state.draftText = '';
   }
-  function emitVisitorTyping() {
-    if (state.socketReady && (!state.typingPulse || Date.now() - state.typingPulse >= 1000)) {
-      state.socket.emit('widget:typing', { isTyping: true });
-      state.typingPulse = Date.now();
+  function sendVisitorDraft() {
+    state._draftTimer = null;
+    if (!state.socketReady || !state.socket || !state.socket.connected || !state.draftText) return;
+    state.typingPulse = Date.now();
+    state.socket.emit('widget:typing', { isTyping: true, text: state.draftText.slice(0, 1000) });
+  }
+  function emitVisitorTyping(text) {
+    state.draftText = text;
+    if (!state.socketReady || !state.socket || !state.socket.connected) return;
+    var wait = 250 - (Date.now() - state.typingPulse);
+    if (!state.typingPulse || wait <= 0) {
+      clearTimeout(state._draftTimer);
+      sendVisitorDraft();
+    } else if (!state._draftTimer) {
+      state._draftTimer = setTimeout(sendVisitorDraft, wait);
     }
   }
   function bindVisitorTyping(field) {
@@ -1698,7 +1712,7 @@
       if (!field.value.trim()) return stopVisitorTyping();
       clearTimeout(state._typingTimer);
       state._typingTimer = setTimeout(stopVisitorTyping, 2000);
-      emitVisitorTyping();
+      emitVisitorTyping(field.value);
     });
     on(field, 'blur', stopVisitorTyping);
   }
