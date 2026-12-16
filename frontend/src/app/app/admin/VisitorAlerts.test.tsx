@@ -34,11 +34,11 @@ test('uses macOS permissions, sends a test and disables native alerts without we
   global.fetch = jest.fn();
   try {
     render(<VisitorAlerts token="support" />);
-    fireEvent.click(await screen.findByText('Enable Mac visitor alerts'));
+    fireEvent.click(await screen.findByText('Enable Mac alerts'));
     fireEvent.click(await screen.findByText('Test notification'));
     await screen.findByText('Test notification sent to macOS.');
-    fireEvent.click(screen.getByText('Turn off Mac visitor alerts'));
-    await screen.findByText('Enable Mac visitor alerts');
+    fireEvent.click(screen.getByText('Turn off Mac alerts'));
+    await screen.findByText('Enable Mac alerts');
     expect(bridge.mock.calls.flat()).toEqual(['status', 'enable', 'test', 'disable']);
     expect(fetch).not.toHaveBeenCalled();
   } finally {

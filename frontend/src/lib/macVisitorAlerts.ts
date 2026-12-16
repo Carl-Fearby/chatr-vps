@@ -4,5 +4,6 @@ export type MacAlertBridge = (command: 'status' | 'enable' | 'disable' | 'arriva
 declare global {
   interface Window {
     chatrVisitorAlerts?: MacAlertBridge;
+    chatrMessageAlert?: (notice: { id: string; guestId?: string }) => Promise<MacAlertState>;
   }
 }

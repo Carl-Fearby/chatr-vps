@@ -13,7 +13,7 @@ const bridge = (state: MacAlertState) => fn(async (action: string): Promise<MacA
 export const FirstUse: Story = {
   args: { bridge: bridge('undetermined') },
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Enable Mac visitor alerts' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Enable Mac alerts' }));
     await expect(args.bridge).toHaveBeenCalledWith('enable');
     await expect(canvas.getByRole('button', { name: 'Test notification' })).toBeVisible();
   },

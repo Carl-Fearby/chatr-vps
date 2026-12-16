@@ -15,7 +15,8 @@ for (const host of ['app.chatr-app.online', 'example.org']) {
     if (host === 'app.chatr-app.online') {
       assert.equal(await window.chatrVisitorAlerts('status'), 'enabled');
       await window.chatrVisitorAlerts('arrival');
-      assert.deepEqual(calls, ['status', 'arrival']);
+      await window.chatrMessageAlert({ id: 'm1', guestId: 'g1', content: 'private' });
+      assert.deepEqual(JSON.parse(JSON.stringify(calls)), ['status', 'arrival', { command: 'message', id: 'm1', guestId: 'g1' }]);
     } else {
       assert.equal(window.chatrVisitorAlerts, undefined);
     }

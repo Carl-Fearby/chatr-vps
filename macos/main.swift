@@ -64,8 +64,9 @@ final class Chatr: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
                                replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
         let origin = message.frameInfo.securityOrigin
+        let notice = message.body as? [String: String]
         guard message.frameInfo.isMainFrame, origin.protocol == "https", origin.host == home.host,
-              origin.port == 0 || origin.port == 443, let command = message.body as? String else {
+              origin.port == 0 || origin.port == 443, let command = (message.body as? String) ?? notice?["command"] else {
             replyHandler(nil, "Unsupported notification request")
             return
         }
@@ -82,6 +83,18 @@ final class Chatr: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
                     unseen = 0
                     NSApp.dockTile.badgeLabel = nil
                     notifications.removeDeliveredNotifications(withIdentifiers: [visitorAlert])
+                case "message":
+                    guard let id = notice?["id"], !id.isEmpty, id.count <= 128,
+                          let guest = notice?["guestId"], guest.count <= 128 else {
+                        replyHandler(nil, "Invalid message notification")
+                        return
+                    }
+                    let state = await permissionState()
+                    if state == "enabled" || state == "quiet" {
+                        try await presentMessage(id: id, guest: guest)
+                    }
+                    replyHandler(state, nil)
+                    return
                 case "arrival", "test":
                     let state = await permissionState()
                     if state == "enabled" || state == "quiet" {
@@ -99,6 +112,36 @@ final class Chatr: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
                 replyHandler(nil, "macOS could not update visitor alerts")
             }
         }
+    }
+
+    private func presentMessage(id: String, guest: String, test: Bool = false) async throws {
+        let content = UNMutableNotificationContent()
+        content.title = test ? "Chatr message notification test" : guest.isEmpty ? "New Chatr message" : "New visitor message"
+        content.body = test ? "Incoming message alerts are enabled on this Mac." :
+            guest.isEmpty ? "Open Chats to read your message." : "Open Live Visitors to reply."
+        content.sound = .default
+        content.userInfo = ["guestId": guest]
+        try await notifications.add(UNNotificationRequest(identifier: "message-" + id, content: content, trigger: nil))
+    }
+
+    // Exercise the installed bundle's real notification permission and delivery, without opening a chat.
+    private func checkMessageDelivery() async {
+        let state = await permissionState()
+        print("Mac notification permission:", state)
+        guard state == "enabled" || state == "quiet" else { exit(2) }
+        let id = UUID().uuidString
+        do {
+            try await presentMessage(id: id, guest: "", test: true)
+            for _ in 0..<20 {
+                if await notifications.deliveredNotifications().contains(where: { $0.request.identifier == "message-" + id }) {
+                    print("macOS Notification Center delivered the message test")
+                    exit(0)
+                }
+                try await Task.sleep(for: .milliseconds(250))
+            }
+            print("macOS accepted the test request; delivery was not confirmed")
+        } catch { print("Message test failed:", error.localizedDescription) }
+        exit(1)
     }
 
     private func presentVisitorAlert(test: Bool) async throws {
@@ -122,20 +165,40 @@ final class Chatr: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             didReceive response: UNNotificationResponse) async {
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
-        await showVisitors()
+        let content = response.notification.request.content
+        if let guest = content.userInfo["guestId"] as? String {
+            await showMessage(guest: guest)
+        } else {
+            await showVisitors()
+        }
     }
 
-    @objc private func showVisitors() {
+    private func showMessage(guest: String) {
+        var target = URLComponents(url: home.appendingPathComponent(guest.isEmpty ? "app" : "app/admin"),
+                                   resolvingAgainstBaseURL: false)!
+        if !guest.isEmpty { target.queryItems = [URLQueryItem(name: "guestId", value: guest)] }
+        showPage(target.url!)
+    }
+
+    @objc private func showVisitors() { showPage(home.appendingPathComponent("app/admin")) }
+
+    private func showPage(_ target: URL) {
         NSApp.unhide(nil)
         window.deminiaturize(nil)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        if web.url?.path != "/app/admin" {
-            web.load(URLRequest(url: home.appendingPathComponent("app/admin")))
+        if web.url != target {
+            web.load(URLRequest(url: target))
         }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if CommandLine.arguments.contains("--test-message-notification") {
+            notifications.delegate = self
+            UserDefaults.standard.register(defaults: ["visitorAlertsEnabled": true])
+            Task { await checkMessageDelivery() }
+            return
+        }
         let bar = NSMenu()
         func menu(_ name: String, _ items: [(String, Selector, String)]) {
             let group = bar.addItem(withTitle: name, action: nil, keyEquivalent: "")
@@ -242,6 +305,6 @@ final class Chatr: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDe
 
 let app = NSApplication.shared
 let delegate = Chatr()
-app.setActivationPolicy(.regular)
+app.setActivationPolicy(CommandLine.arguments.contains("--test-message-notification") ? .accessory : .regular)
 app.delegate = delegate
 app.run()

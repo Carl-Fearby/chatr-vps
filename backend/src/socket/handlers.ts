@@ -515,6 +515,10 @@ export function setupSocketHandlers(io: Server) {
             data: { widgetContext: nextContext },
           });
           const supportUsers = await prisma.user.findMany({ where: { isSupport: true, isGuest: false }, select: { id: true } });
+          if (supportUsers.some(support => support.id === message.recipientId) &&
+              message.senderId === userId && message.type !== 'system') {
+            io.to('widget:support').emit('widget:message:new', { id: message.id, guestId: userId });
+          }
           for (const support of supportUsers) {
             io.to(`user:${support.id}`).emit('widget:visitor:context', { visitorId: userId, context: nextContext });
           }

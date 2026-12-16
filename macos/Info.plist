@@ -7,8 +7,8 @@
   <key>CFBundleIdentifier</key><string>online.chatr-app.mac</string>
   <key>CFBundleIconFile</key><string>Chatr</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.2</string>
-  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleShortVersionString</key><string>1.3</string>
+  <key>CFBundleVersion</key><string>4</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSMicrophoneUsageDescription</key><string>Chatr uses your microphone for voice messages and calls.</string>
   <key>NSCameraUsageDescription</key><string>Chatr uses your camera for video and photos.</string>

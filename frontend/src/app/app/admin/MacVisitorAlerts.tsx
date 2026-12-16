@@ -5,11 +5,11 @@ import type { MacAlertBridge, MacAlertState } from '@/lib/macVisitorAlerts';
 import styles from './admin.module.css';
 
 const descriptions: Record<MacAlertState, string> = {
-  undetermined: 'Get visitor notifications while Chatr is running on this Mac.',
-  enabled: 'Mac visitor alerts are on, including when the Chatr window is closed.',
+  undetermined: 'Get visitor and message notifications while Chatr is running on this Mac.',
+  enabled: 'New visitors and incoming messages notify you while Chatr is running, including with its window closed.',
   quiet: 'Alerts are on. To see banners, choose a banner style for Chatr in System Settings → Notifications.',
   denied: 'Allow notifications for Chatr in System Settings → Notifications.',
-  disabled: 'Visitor alerts are turned off on this Mac.',
+  disabled: 'Visitor and message alerts are turned off on this Mac.',
 };
 
 export default function MacVisitorAlerts({ bridge }: { bridge: MacAlertBridge }) {
@@ -52,7 +52,7 @@ export default function MacVisitorAlerts({ bridge }: { bridge: MacAlertBridge })
         <button type="button" disabled={busy} onClick={() => update('status')}>Check Mac permissions</button>
       ) : (
         <button type="button" disabled={busy} aria-pressed={enabled} onClick={() => update(enabled ? 'disable' : 'enable')}>
-          {enabled ? 'Turn off Mac visitor alerts' : 'Enable Mac visitor alerts'}
+          {enabled ? 'Turn off Mac alerts' : 'Enable Mac alerts'}
         </button>
       )}
       {enabled && <button type="button" disabled={busy} onClick={() => update('test')}>Test notification</button>}

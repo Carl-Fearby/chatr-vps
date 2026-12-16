@@ -3,12 +3,19 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useWebSocket } from '@/contexts/WebSocketContext';
+import { listenForMacMessages } from '@/lib/macMessageAlerts';
 import { useToast } from '@/contexts/ToastContext';
 
 export function useVisitorToast() {
   const { socket } = useWebSocket();
   const { showToast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!socket || !window.chatrMessageAlert) return;
+    const userId = JSON.parse(localStorage.getItem('user') || 'null')?.id;
+    if (userId) return listenForMacMessages(socket, userId, window.chatrMessageAlert);
+  }, [socket]);
 
   useEffect(() => {
     if (!socket) return;

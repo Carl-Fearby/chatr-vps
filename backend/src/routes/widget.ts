@@ -763,6 +763,7 @@ router.post('/upload', authenticateToken as any, widgetUpload.single('file') as 
     });
 
     if (_widgetIo) {
+      if (guestUser?.isGuest) _widgetIo.to('widget:support').emit('widget:message:new', { id: message.id, guestId });
       _widgetIo.to(`user:${agent.id}`).emit('message:received', {
         id: message.id,
         senderId: message.senderId,
@@ -859,7 +860,7 @@ router.post('/offline-message', async (req: Request, res: Response) => {
       data: { participantA: guestUser.id, participantB: agent.id, initiatorId: guestUser.id, status: 'accepted' },
     });
 
-    await prisma.message.create({
+    const incoming = await prisma.message.create({
       data: {
         senderId: guestUser.id,
         recipientId: agent.id,
@@ -869,6 +870,7 @@ router.post('/offline-message', async (req: Request, res: Response) => {
     });
 
     if (_widgetIo) {
+      _widgetIo.to('widget:support').emit('widget:message:new', { id: incoming.id, guestId: guestUser.id });
       _widgetIo.to(`user:${agent.id}`).emit('widget:offline-message', {
         guestId: guestUser.id,
         guestName: guestUser.displayName,
