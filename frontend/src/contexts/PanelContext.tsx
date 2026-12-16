@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useRef, useEffect, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useRef, useLayoutEffect, useCallback, ReactNode } from 'react';
 
 export interface ActionSubmenuItem {
   icon: string;
@@ -48,16 +48,23 @@ interface PanelContextType {
 
 const PanelContext = createContext<PanelContextType | undefined>(undefined);
 
-export function PanelProvider({ children }: { children: ReactNode }) {
+export function PanelProvider({ children, pathname }: { children: ReactNode; pathname?: string | null }) {
   const [panels, setPanels] = useState<Panel[]>([]);
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
-  useEffect(() => {
+  // Panels belong to a page. Reset before paint without remounting call or chat providers.
+  const previousPath = useRef(pathname);
+  useLayoutEffect(() => {
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname;
+      setPanels([]);
+    }
+    const timers = timersRef.current;
     return () => {
-      timersRef.current.forEach(t => clearTimeout(t));
-      timersRef.current.clear();
+      timers.forEach(t => clearTimeout(t));
+      timers.clear();
     };
-  }, []);
+  }, [pathname]);
 
   const safeTimeout = useCallback((fn: () => void, ms: number) => {
     const id = setTimeout(() => {

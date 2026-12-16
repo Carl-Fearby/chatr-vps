@@ -36,6 +36,10 @@
   margin-top: 20px;
 }
 
+:global(body):has(.header) {
+  --chatr-header-height: var(--title-bar-height, 56px);
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -43,8 +47,9 @@
   padding: 0.5rem 1rem;
   flex-shrink: 0;
   position: relative;
-  z-index: 100000;
-  min-height: 56px;
+  /* Keep the page below the panel backdrop (9998) and its title bar. */
+  z-index: 9997;
+  height: var(--chatr-header-height, 56px);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }

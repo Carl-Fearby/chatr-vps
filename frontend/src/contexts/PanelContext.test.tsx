@@ -7,6 +7,35 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 describe('PanelContext', () => {
+  it('clears the chat stack on navigation to Live Visitors and cancels old close timers', () => {
+    jest.useFakeTimers();
+    try {
+      let pathname = '/app';
+      const { result, rerender } = renderHook(() => usePanels(), {
+        wrapper: ({ children }) => <PanelProvider pathname={pathname}>{children}</PanelProvider>,
+      });
+      act(() => result.current.openPanel('chat-alex', <div />, 'Alex Morgan'));
+      act(() => result.current.openPanel('profile', <div />));
+      rerender();
+      expect(result.current.panels).toHaveLength(2);
+      act(() => result.current.closeTopPanel());
+
+      pathname = '/app/admin';
+      rerender();
+      expect(result.current.panels).toEqual([]);
+      expect(result.current.effectiveMaxLevel).toBe(-1);
+
+      act(() => result.current.openPanel('visitor', <div />));
+      act(() => jest.advanceTimersByTime(300));
+      expect(result.current.panels.map(panel => panel.id)).toEqual(['visitor']);
+      pathname = '/app';
+      rerender();
+      expect(result.current.panels).toEqual([]);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('should start with no panels', () => {
     const { result } = renderHook(() => usePanels(), { wrapper });
     expect(result.current.panels).toEqual([]);

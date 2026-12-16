@@ -826,6 +826,11 @@
   max-width: 70%;
 }
 
+/* The direct chat title already identifies the sender. Keep group labels. */
+:global([data-direct-chat]) .senderName {
+  display: none;
+}
+
 .senderName {
   font-size: 11px;
   font-weight: 600;

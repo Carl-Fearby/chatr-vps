@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { LogProvider } from '@/contexts/LogContext';
 import { UserSettingsProvider } from '@/contexts/UserSettingsContext';
@@ -39,6 +40,8 @@ function isTransientNetworkError(...args: unknown[]): boolean {
 }
 
 export default function ClientProviders({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
   useEffect(() => {
     const isChrome = /Chrome/.test(navigator.userAgent) && /Google Inc/.test(navigator.vendor);
     if (isChrome) {
@@ -80,7 +83,7 @@ export default function ClientProviders({ children }: { children: ReactNode }) {
         <PresenceProvider>
         <ToastProvider>
           <VisitorToastBridge />
-          <PanelProvider>
+          <PanelProvider pathname={pathname}>
             <ConfirmationProvider>
               <FriendsProvider>
               <CallProvider>

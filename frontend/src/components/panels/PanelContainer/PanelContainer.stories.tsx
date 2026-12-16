@@ -1,3 +1,4 @@
+import { expect, waitFor } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { PanelProvider, usePanels } from '@/contexts/PanelContext';
@@ -340,5 +341,25 @@ export const CloseAll: Story = {
       );
     }
     return <Demo />;
+  },
+};
+
+export const DirectChatHeader: Story = {
+  render: function ChatLauncher() {
+    const { openPanel } = usePanels();
+    return (
+      <button onClick={() => openPanel(
+        'chat-alex', <p>Welcome Carl!</p>, 'Alex Morgan', 'left', 'Online',
+        undefined, true, [{ icon: 'fas fa-phone', label: 'Call', onClick: () => {} }],
+      )}>Open conversation</button>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open conversation' }));
+    const header = canvas.getByText('Alex Morgan').closest('.auth-panel-header');
+    await waitFor(() => {
+      expect(header?.closest('[data-direct-chat]')).toBeVisible();
+      expect(header?.getBoundingClientRect().height).toBe(56);
+    });
   },
 };

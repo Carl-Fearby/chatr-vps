@@ -216,6 +216,7 @@ function Panel({ id, title, children, level, effectiveMaxLevel, isClosing, title
       {/* Panel */}
       <div
         className="auth-panel"
+        data-direct-chat={id.startsWith('chat-') || undefined}
         data-fullwidth={fullWidth ? 'true' : undefined}
         style={{
           zIndex,

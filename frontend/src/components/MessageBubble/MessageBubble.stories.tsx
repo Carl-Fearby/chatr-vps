@@ -273,3 +273,12 @@ function AudioWaveformStory() {
 export const AudioMessage: Story = {
   render: () => <AudioWaveformStory />,
 };
+
+export const DirectChat: Story = {
+  render: () => (
+    <div data-direct-chat>
+      <header className="auth-panel-header">Alice</header>
+      <Wrapper messages={[receivedBase]} />
+    </div>
+  ),
+};

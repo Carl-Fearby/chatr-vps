@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import ClientProviders from './ClientProviders';
-jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+jest.mock('next/navigation', () => ({ usePathname: () => '/app', useRouter: () => ({ push: jest.fn() }) }));
 
 jest.mock('@/contexts/ThemeContext', () => ({
   ThemeProvider: ({ children }: any) => <div data-testid="theme-provider">{children}</div>,
@@ -23,7 +23,7 @@ jest.mock('@/contexts/ToastContext', () => ({
   ToastProvider: ({ children }: any) => <div data-testid="toast-provider">{children}</div>,
 }));
 jest.mock('@/contexts/PanelContext', () => ({
-  PanelProvider: ({ children }: any) => <div data-testid="panel-provider">{children}</div>,
+  PanelProvider: ({ children, pathname }: any) => <div data-testid="panel-provider" data-path={pathname}>{children}</div>,
 }));
 jest.mock('@/contexts/ConfirmationContext', () => ({
   ConfirmationProvider: ({ children }: any) => <div data-testid="confirmation-provider">{children}</div>,
@@ -78,7 +78,7 @@ describe('ClientProviders', () => {
     expect(screen.getByTestId('ws-provider')).toBeInTheDocument();
     expect(screen.getByTestId('presence-provider')).toBeInTheDocument();
     expect(screen.getByTestId('toast-provider')).toBeInTheDocument();
-    expect(screen.getByTestId('panel-provider')).toBeInTheDocument();
+    expect(screen.getByTestId('panel-provider')).toHaveAttribute('data-path', '/app');
     expect(screen.getByTestId('confirmation-provider')).toBeInTheDocument();
     expect(screen.getByTestId('friends-provider')).toBeInTheDocument();
     expect(screen.getByTestId('call-provider')).toBeInTheDocument();

@@ -1,7 +1,7 @@
 /* Toast Notifications */
 .toast-container {
   position: fixed;
-  top: calc(1rem + env(safe-area-inset-top));
+  top: calc(env(safe-area-inset-top, 0px) + var(--chatr-header-height, 0px) + 1rem);
   left: 50%;
   transform: translateX(-50%);
   z-index: 10000;
@@ -81,6 +81,8 @@
 }
 
 .toast-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
   flex: 1;
   font-size: 0.875rem;
   line-height: 1.5;

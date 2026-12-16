@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.94 — 2026-12-16
+
+**Commit:** `548b81e` — Clear panels on navigation, align chat headers and keep visitor alerts visible
+
+---
+
 ## v0.1.93 — 2026-12-16
 
 **Commit:** `2c9cba8` — Allow a dedicated authenticated sender for visitor alerts
