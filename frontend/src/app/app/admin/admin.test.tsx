@@ -139,14 +139,37 @@ describe('AdminPage', () => {
     expect(screen.getAllByText('Widget closed')).toHaveLength(2);
   });
 
-  it('marks the displayed IP only for a contact sharing the viewer’s address', async () => {
+  it('marks matching visitors in the list before selection and beside their IP in the details', async () => {
+    const label = { name: 'This visitor shares your IP address' };
     await act(async () => { render(<AdminPage />); });
-    fireEvent.click(await screen.findByRole('button', { name: 'Open chat with Sarah' }));
-    const warning = await screen.findByRole('img', { name: 'This visitor shares your IP address' });
-    expect(warning.parentElement).toHaveTextContent('192.0.2.10');
+    const listWarning = await screen.findByRole('img', label);
+    expect(listWarning.parentElement).toContainElement(screen.getByText('Sarah'));
+    fireEvent.click(screen.getByRole('button', { name: 'Open chat with Sarah' }));
+    expect(await screen.findByText('192.0.2.10')).toContainElement(screen.getAllByRole('img', label)[1]);
     fireEvent.click(screen.getByRole('button', { name: 'Open chat with Anonymous' }));
     expect(await screen.findByText('192.0.2.11')).toBeVisible();
-    expect(screen.queryByRole('img', { name: 'This visitor shares your IP address' })).toBeNull();
+    expect(screen.getAllByRole('img', label)).toEqual([listWarning]);
+  });
+
+  it('waits for the latest startup snapshot and keeps visitors during a failed refresh', async () => {
+    const replies: ((value: ReturnType<typeof mockResponse>) => void)[] = [];
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn((url: RequestInfo | URL, options?: RequestInit) => String(url).includes('/widget-contacts')
+      ? new Promise<ReturnType<typeof mockResponse>>(resolve => replies.push(resolve))
+      : originalFetch(url, options)) as unknown as typeof fetch;
+    await act(async () => { render(<AdminPage />); });
+    expect(global.fetch).toHaveBeenCalledWith('/api/admin/widget-contacts?view=summary', expect.anything());
+    act(() => { mockSocket.emit('socket:ready'); });
+    await act(async () => { replies[0](mockResponse([])); });
+    expect(screen.getByText('Loading contacts…')).toBeVisible();
+    expect(screen.queryByText('active')).toBeNull();
+    expect(screen.queryByText('No live visitors yet')).toBeNull();
+    await act(async () => { replies[1](mockResponse([{ ...mockContacts[0], online: true }])); });
+    expect(screen.getByText('Sarah')).toBeVisible();
+    expect(screen.getByText('active')).toHaveTextContent('1 active');
+    act(() => { mockSocket.emit('widget:visitor:new'); });
+    await act(async () => { replies[2](mockResponse({}, 503)); });
+    expect(screen.getByText('Sarah')).toBeVisible();
   });
 
   it('clicking a contact calls the messages endpoint', async () => {

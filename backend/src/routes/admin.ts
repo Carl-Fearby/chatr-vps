@@ -212,12 +212,13 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
     _adminIo?.in?.('widget:guests').fetchSockets() ?? [],
   ]);
   const panels = panelStates(tabs);
+  const cacheOnly = req.query.view === 'summary';
   const contacts = await Promise.all(guests.map(async (g) => {
     const totalMessages = g._count.sentMessages + g._count.receivedMessages;
     const firstMessage = g.sentMessages[0] || null;
     const presence = presences.get(g.id);
     const context = (g.widgetContext && typeof g.widgetContext === 'object') ? g.widgetContext as Record<string, any> : {};
-    const resolvedLocation = await resolveVisitorLocationAsync(context.ipAddress || null, {});
+    const resolvedLocation = await resolveVisitorLocationAsync(context.ipAddress || null, {}, { cacheOnly });
 
     return {
       id: g.id,
@@ -280,9 +281,9 @@ router.get('/widget-contacts', authenticateToken, async (req: Request, res: Resp
     // widget session. New widgets provide visitorKey; older local sessions use
     // the server-side browser fingerprint as a backwards-compatible fallback.
     const grouped = new Map<string, any>();
-    for (const contact of contacts) {
-      const context = (guests.find((guest) => guest.id === contact.id)?.widgetContext && typeof guests.find((guest) => guest.id === contact.id)?.widgetContext === 'object')
-        ? guests.find((guest) => guest.id === contact.id)?.widgetContext as Record<string, any> : {};
+    for (const [index, contact] of contacts.entries()) {
+      const stored = guests[index].widgetContext;
+      const context = stored && typeof stored === 'object' ? stored as Record<string, any> : {};
       const fingerprint = [context.ipAddress, contact.userAgent, contact.screen, contact.language].filter(Boolean).join('|');
       const key = contact.contactEmail ? contact.id : (context.visitorKey || fingerprint || contact.id);
       const existing = grouped.get(key);

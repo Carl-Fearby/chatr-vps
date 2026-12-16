@@ -56,7 +56,7 @@ function isPublicIp(ip: string | null): boolean {
 const GEO_CACHE_TTL = 7 * 24 * 60 * 60;
 
 /** Resolve public IPs with a cached server-side provider result, falling back locally. */
-export async function resolveVisitorLocationAsync(ip: string | null, headers: HeaderMap = {}) {
+export async function resolveVisitorLocationAsync(ip: string | null, headers: HeaderMap = {}, { cacheOnly = false } = {}) {
   const local = resolveVisitorLocation(ip, headers);
   if (!isPublicIp(ip)) return local;
 
@@ -64,6 +64,8 @@ export async function resolveVisitorLocationAsync(ip: string | null, headers: He
   try {
     const cached = await redis.get(cacheKey);
     if (cached) return { ...local, ...JSON.parse(cached), ipAddress: ip };
+
+    if (cacheOnly) return local;
 
     const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip || '')}`, {
       signal: AbortSignal.timeout(2500),

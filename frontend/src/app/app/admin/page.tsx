@@ -282,35 +282,37 @@ export default function AdminPage() {
   }
 
   const fetchContacts = useCallback(async () => {
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
     const updates = new Map<string, boolean | null>();
     pendingPanelUpdates.current = updates;
     try {
       if (!contactsLoadedRef.current) setLoading(true);
-      const res = await fetch(`${getApiBase()}/api/admin/widget-contacts`, {
+      const query = contactsLoadedRef.current ? '' : '?view=summary';
+      const res = await fetch(`${getApiBase()}/api/admin/widget-contacts${query}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.status === 403) {
-        setError('Support access required');
-        return;
-      }
-      if (!res.ok) {
+      if (pendingPanelUpdates.current !== updates) return;
+      if (res.status === 401 || res.status === 403) {
+        contactsLoadedRef.current = false;
         setContacts([]);
+        setError(res.status === 403 ? 'Support access required' : 'Sign in to see live visitors');
         return;
       }
+      if (!res.ok) throw new Error('Contact request failed');
       const data = await res.json();
       if (pendingPanelUpdates.current !== updates) return;
       setContacts(data.map((contact: WidgetContact) => applyPanelUpdates(contact, updates)));
+      contactsLoadedRef.current = true;
       setError(null);
     } catch {
-      setContacts([]);
+      if (pendingPanelUpdates.current === updates && !contactsLoadedRef.current) {
+        setError('Could not load live visitors. Retrying…');
+      }
     } finally {
-      if (pendingPanelUpdates.current === updates) pendingPanelUpdates.current = null;
-      contactsLoadedRef.current = true;
-      setLoading(false);
+      if (pendingPanelUpdates.current === updates) {
+        pendingPanelUpdates.current = null;
+        setLoading(false);
+      }
     }
   }, [token]);
 
@@ -326,7 +328,10 @@ export default function AdminPage() {
     if (!token) return;
     fetchContacts();
     const timer = window.setInterval(fetchContacts, 10000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      pendingPanelUpdates.current = null;
+    };
   }, [token, fetchContacts]);
 
   useEffect(() => {
@@ -412,9 +417,11 @@ export default function AdminPage() {
     socket.on('widget:panel', onPanel);
     socket.on('widget:visitor:context', onVisitorContext);
     socket.on('widget:visitor:new', fetchContacts);
+    socket.on('socket:ready', fetchContacts);
     return () => {
       socket.off('widget:visitor:context', onVisitorContext);
       socket.off('widget:visitor:new', fetchContacts);
+      socket.off('socket:ready', fetchContacts);
       socket.off('widget:panel', onPanel);
     };
   }, [socket, fetchContacts]);
@@ -572,7 +579,7 @@ export default function AdminPage() {
   return (
     <div className={styles.container}>
       <VisitorAlerts token={token} />
-      {metrics && <div className={styles.metricsBar}>
+      {metrics && !loading && <div className={styles.metricsBar}>
         <span><strong>{contacts.filter(c => c.online || c.status === 'away').length}</strong> active</span>
         <span><strong>{metrics.visitors}</strong> visitors</span>
         <span><strong>{metrics.pageViews}</strong> page views</span>
@@ -597,6 +604,7 @@ export default function AdminPage() {
                 <div className={styles.cardTop}>
                   <div className={styles.cardNameRow}>
                     <div className={styles.cardName}>{c.name || 'Anonymous'}</div>
+                    <VisitorIpAddress matchesViewerIp={c.location?.matchesViewerIp} />
                     <button
                       type="button"
                       className={`${styles.chatBubble} ${c.hasConversation ? styles.chatBubbleActive : ''}`}

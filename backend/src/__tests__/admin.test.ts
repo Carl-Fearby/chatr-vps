@@ -6,13 +6,14 @@ import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@/generated/prisma/client';
 
 jest.mock('../lib/redis', () => ({
+  redis: { get: jest.fn().mockResolvedValue('{}') },
   checkRateLimit: jest.fn().mockResolvedValue({ allowed: true, remaining: 999, retryAfter: 0 }),
   isTokenBlacklisted: jest.fn().mockResolvedValue(false),
   getPresence: jest.fn().mockResolvedValue(null),
 }));
 
 import adminRouter from '../routes/admin';
-import { isTokenBlacklisted } from '../lib/redis';
+import { isTokenBlacklisted, redis } from '../lib/redis';
 
 const prisma = new PrismaClient();
 
@@ -98,6 +99,22 @@ describe('Admin Routes', () => {
       expect(res.body[0].firstMessage).toMatchObject({
         content: 'Hello, I need help',
       });
+    });
+
+    it('returns the startup snapshot even when an IP has no cached location', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findMany as jest.Mock).mockResolvedValue([{ ...mockGuest, widgetContext: { ipAddress: '192.0.2.10' } }]);
+      (redis.get as jest.Mock).mockResolvedValueOnce(null);
+      const provider = jest.spyOn(global, 'fetch').mockRejectedValue(new Error('unavailable'));
+      try {
+        const res = await request(app).get('/api/admin/widget-contacts?view=summary')
+          .set('Authorization', `Bearer ${supportToken}`).set('X-Forwarded-For', '192.0.2.10');
+        expect(res.status).toBe(200);
+        expect(res.body[0].location.matchesViewerIp).toBe(true);
+        expect(provider).not.toHaveBeenCalled();
+      } finally {
+        provider.mockRestore();
+      }
     });
 
     it.each([

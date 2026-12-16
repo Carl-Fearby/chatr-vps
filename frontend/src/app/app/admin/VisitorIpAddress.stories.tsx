@@ -7,3 +7,6 @@ type Story = StoryObj<typeof meta>;
 
 export const SharedAddress: Story = { args: { address: '192.0.2.10', matchesViewerIp: true } };
 export const DifferentAddress: Story = { args: { address: '192.0.2.11', matchesViewerIp: false } };
+
+export const ChatListWarning: Story = { args: { matchesViewerIp: true } };
+export const ChatListWithoutWarning: Story = { args: { matchesViewerIp: false } };
