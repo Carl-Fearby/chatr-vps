@@ -4,6 +4,12 @@ All notable changes to Chatr are documented here. New entries are auto-generated
 
 ---
 
+## v0.1.97 — 2026-12-16
+
+**Commit:** `ae69b57` — Keep visitor drafts visible after an admin refresh.
+
+---
+
 ## v0.1.96 — 2026-12-16
 
 **Commit:** `c46dc39` — Highlight unread visitor conversations in the admin list.

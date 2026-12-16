@@ -34,6 +34,7 @@ jest.mock('../socket/rpcHandlers', () => ({
 }));
 
 import { setupSocketHandlers } from '../socket/handlers';
+import { clearWidgetDraft, getWidgetDraft } from '../socket/widgetDrafts';
 
 const redis = require('../lib/redis');
 const convo = require('../lib/conversation');
@@ -713,6 +714,8 @@ describe('Socket Handlers', () => {
       expect(io._toEmit).toHaveBeenCalledWith('widget:typing', {
         userId: 'user-1', isTyping: true, text: 'Hello support',
       });
+      expect(getWidgetDraft('user-1')).toBe('Hello support');
+      clearWidgetDraft('user-1');
     });
 
     it('caps visitor draft text and clears it when typing stops', async () => {
@@ -729,6 +732,7 @@ describe('Socket Handlers', () => {
       events['widget:typing']({ isTyping: false });
       expect(io.to).toHaveBeenCalledWith('widget:support');
       expect(io._toEmit).toHaveBeenCalledWith('widget:typing', { userId: 'user-1', isTyping: false });
+      expect(getWidgetDraft('user-1')).toBeNull();
     });
 
     it('never sends support draft text to a visitor', async () => {
@@ -741,6 +745,7 @@ describe('Socket Handlers', () => {
       expect(io.to).toHaveBeenCalledWith('widget:guest:guest-2');
       expect(io._toEmit).toHaveBeenCalledWith('widget:typing', { userId: 'user-1', isTyping: true });
       expect(io._toEmit).not.toHaveBeenCalledWith('widget:typing', expect.objectContaining({ text: 'Agent draft' }));
+      expect(getWidgetDraft('user-1')).toBeNull();
     });
   });
 

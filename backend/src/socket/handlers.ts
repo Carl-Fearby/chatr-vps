@@ -24,6 +24,7 @@ import {
 } from '../lib/conversation';
 import { registerWidgetPanel } from './widgetPanels';
 import { registerRPCHandlers } from './rpcHandlers';
+import { clearWidgetDraft, setWidgetDraft } from './widgetDrafts';
 import { getVisitorIp, resolveVisitorLocationAsync } from '../lib/visitorLocation';
 
 interface AuthenticatedSocket extends Socket {
@@ -120,6 +121,7 @@ export function setupSocketHandlers(io: Server) {
     }
     let typingTarget: string | undefined;
     const stopWidgetTyping = () => {
+      if (socket.isGuest) clearWidgetDraft(userId);
       if (typingTarget) io.to(typingTarget).emit('widget:typing', { userId, isTyping: false });
       typingTarget = undefined;
     };
@@ -132,10 +134,12 @@ export function setupSocketHandlers(io: Server) {
       if (!target) return;
       if (typingTarget !== target) stopWidgetTyping();
       typingTarget = target;
+      const draftText = typeof data.text === 'string' ? data.text.slice(0, 1000) : '';
+      if (socket.isGuest) setWidgetDraft(userId, draftText);
       // Draft text only travels from the visitor widget to support. Support
       // typing events go to the widget without text.
       io.to(target).emit('widget:typing', socket.isGuest
-        ? { userId, isTyping: true, text: typeof data.text === 'string' ? data.text.slice(0, 1000) : '' }
+        ? { userId, isTyping: true, text: draftText }
         : { userId, isTyping: true });
     });
     socket.on('disconnecting', stopWidgetTyping);
@@ -511,6 +515,7 @@ export function setupSocketHandlers(io: Server) {
         }
 
         if (socket.isGuest) {
+          clearWidgetDraft(userId);
           const guest = await prisma.user.findUnique({ where: { id: userId }, select: { widgetContext: true } });
           const context = guest?.widgetContext && typeof guest.widgetContext === 'object' ? guest.widgetContext as Record<string, any> : {};
           const nextContext = { ...context, conversationStatus: 'active', conversationReopenedAt: new Date().toISOString() };
@@ -1554,6 +1559,7 @@ export function setupSocketHandlers(io: Server) {
 
     socket.on('disconnect', async () => {
       console.log(`🔌 User disconnected: ${username} (${socket.id})`);
+      if (socket.isGuest) clearWidgetDraft(userId);
 
       try {
         // End any active/ringing calls for this user

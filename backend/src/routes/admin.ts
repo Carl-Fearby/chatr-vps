@@ -8,6 +8,7 @@ import { panelStates } from '../socket/widgetPanels';
 import { getMultiplePresences } from '../lib/redis';
 import { deleteWidgetGuestData } from '../lib/widgetHousekeeping';
 import { canonicalIp, getVisitorIp, resolveVisitorLocationAsync } from '../lib/visitorLocation';
+import { getWidgetDraft } from '../socket/widgetDrafts';
 import visitorAlerts from './visitorAlerts';
 
 const router = Router();
@@ -445,7 +446,7 @@ router.get('/widget-contacts/:guestId/messages', authenticateToken, async (req: 
       })
     : [];
 
-  return res.json({ guest, messages, events });
+  return res.json({ guest, messages, events, draft: getWidgetDraft(guestId) });
   } catch (err) {
     console.error('Admin widget-contacts messages error:', err);
     return res.status(500).json({ error: 'Internal server error' });

@@ -71,6 +71,14 @@ interface AttachmentPreview {
   mediaType: LightboxMediaType;
 }
 
+function updateGuestQuery(guestId: string | null) {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  if (guestId) url.searchParams.set('guestId', guestId);
+  else url.searchParams.delete('guestId');
+  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+}
+
 function attachmentMediaType(message: MessageDetail): LightboxMediaType {
   const { type, fileType, fileUrl, content } = message;
   const mime = (fileType || '').toLowerCase();
@@ -466,6 +474,7 @@ export default function AdminPage() {
     if (!token) return;
     if (guestId !== selectedGuest) { setReplyText(''); clearReplyFile(); }
     setSelectedGuest(guestId);
+    updateGuestQuery(guestId);
     setMessagesLoading(true);
     try {
       const res = await fetch(`${getApiBase()}/api/admin/widget-contacts/${guestId}/messages`, {
@@ -476,6 +485,7 @@ export default function AdminPage() {
       setMessages(data.messages);
       setVisitorEvents(data.events || []);
       setGuestInfo(data.guest);
+      if (typeof data.draft === 'string' && data.draft) chat.seedDraft(guestId, data.draft);
       setContacts((previous) => previous.map((contact) => contact.id === guestId ? { ...contact, unreadCount: 0 } : contact));
     } catch {
       setMessages([]);
@@ -483,7 +493,7 @@ export default function AdminPage() {
     } finally {
       setMessagesLoading(false);
     }
-  }, [token, selectedGuest]);
+  }, [token, selectedGuest, chat.seedDraft]);
 
   // Allow the normal Chats list to deep-link directly to a visitor here.
   // The contacts request may finish after the route loads, so wait for both.
@@ -505,6 +515,7 @@ export default function AdminPage() {
       setSelectedGuest(null);
       setMessages([]);
       setGuestInfo(null);
+      updateGuestQuery(null);
     }
   };
 

@@ -9,6 +9,7 @@ export function useVisitorChat(socket: Socket | null, guestId: string | null) {
   const [receipts, setReceipts] = useState<Record<string, Receipt>>({});
   const stopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPulse = useRef(0);
+  const typingTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const stop = useCallback(() => {
     if (stopTimer.current) clearTimeout(stopTimer.current);
     if (lastPulse.current && socket?.connected) socket.emit('widget:typing', { guestId, isTyping: false });
@@ -26,40 +27,52 @@ export function useVisitorChat(socket: Socket | null, guestId: string | null) {
     stopTimer.current = setTimeout(stop, 2000);
   }
 
-  useEffect(() => {
-    const timers = new Map<string, ReturnType<typeof setTimeout>>();
-    function clearVisitor(id: string) {
-      clearTimeout(timers.get(id));
-      timers.delete(id);
-      setTypingVisitors(previous => {
-        if (!previous.has(id)) return previous;
-        const next = new Set(previous);
-        next.delete(id);
-        return next;
-      });
+  const clearVisitor = useCallback((id: string) => {
+    const timers = typingTimers.current;
+    clearTimeout(timers.get(id));
+    timers.delete(id);
+    setTypingVisitors(previous => {
+      if (!previous.has(id)) return previous;
+      const next = new Set(previous);
+      next.delete(id);
+      return next;
+    });
+    setTypingDrafts(previous => {
+      if (!(id in previous)) return previous;
+      const next = { ...previous };
+      delete next[id];
+      return next;
+    });
+  }, []);
+
+  const markTyping = useCallback((userId: string, text?: string) => {
+    const timers = typingTimers.current;
+    clearTimeout(timers.get(userId));
+    timers.set(userId, setTimeout(() => clearVisitor(userId), 3500));
+    setTypingVisitors(previous => previous.has(userId) ? previous : new Set([...previous, userId]));
+    if (typeof text === 'string') {
       setTypingDrafts(previous => {
-        if (!(id in previous)) return previous;
-        const next = { ...previous };
-        delete next[id];
-        return next;
+        if (!text) {
+          if (!(userId in previous)) return previous;
+          const next = { ...previous };
+          delete next[userId];
+          return next;
+        }
+        return previous[userId] === text ? previous : { ...previous, [userId]: text };
       });
     }
+  }, [clearVisitor]);
+
+  const seedDraft = useCallback((userId: string, text: string) => {
+    if (!userId || !text) return;
+    markTyping(userId, text);
+  }, [markTyping]);
+
+  useEffect(() => {
+    const timers = typingTimers.current;
     function onTyping({ userId, isTyping, text }: { userId: string; isTyping: boolean; text?: string }) {
       if (!isTyping) return clearVisitor(userId);
-      clearTimeout(timers.get(userId));
-      timers.set(userId, setTimeout(() => clearVisitor(userId), 3500));
-      setTypingVisitors(previous => previous.has(userId) ? previous : new Set([...previous, userId]));
-      if (typeof text === 'string') {
-        setTypingDrafts(previous => {
-          if (!text) {
-            if (!(userId in previous)) return previous;
-            const next = { ...previous };
-            delete next[userId];
-            return next;
-          }
-          return previous[userId] === text ? previous : { ...previous, [userId]: text };
-        });
-      }
+      markTyping(userId, text);
     }
     function clearAll() {
       timers.forEach(timer => clearTimeout(timer));
@@ -74,7 +87,7 @@ export function useVisitorChat(socket: Socket | null, guestId: string | null) {
       socket?.off('disconnect', clearAll);
       clearAll();
     };
-  }, [socket]);
+  }, [socket, clearVisitor, markTyping]);
 
   useEffect(() => {
     setReceipts({});
@@ -98,5 +111,5 @@ export function useVisitorChat(socket: Socket | null, guestId: string | null) {
     };
   }, [socket, guestId, stop]);
 
-  return { typingVisitors, typingDrafts, receipts, input, stop };
+  return { typingVisitors, typingDrafts, receipts, input, stop, seedDraft };
 }

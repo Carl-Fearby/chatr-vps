@@ -65,6 +65,7 @@ function mockResponse(body: unknown, status = 200) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  window.history.replaceState({}, '', '/');
 
   Storage.prototype.getItem = jest.fn((key: string) => {
     if (key === 'token') return 'test-token';
@@ -264,7 +265,24 @@ describe('AdminPage', () => {
         expect.stringContaining('/widget-contacts/guest-1/messages'),
         expect.anything()
       );
+      expect(window.location.search).toContain('guestId=guest-1');
     });
+  });
+
+  it('restores the open chat and shows an active draft after refresh', async () => {
+    window.history.replaceState({}, '', '/app/admin?guestId=guest-1');
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn(async (url: RequestInfo | URL, options?: RequestInit) => {
+      if (String(url).includes('/messages')) {
+        return mockResponse({ ...mockMessages, draft: 'Half typed message' });
+      }
+      return originalFetch(url, options);
+    }) as unknown as typeof fetch;
+
+    await act(async () => { render(<AdminPage />); });
+
+    expect(await screen.findByText('Half typed message')).toBeVisible();
+    expect(screen.getByText('Draft')).toBeVisible();
   });
 
   it('renders messages after selecting a contact', async () => {

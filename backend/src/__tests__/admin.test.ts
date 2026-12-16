@@ -14,6 +14,7 @@ jest.mock('../lib/redis', () => ({
 
 import adminRouter from '../routes/admin';
 import { isTokenBlacklisted, redis } from '../lib/redis';
+import { clearWidgetDraft, setWidgetDraft } from '../socket/widgetDrafts';
 
 const prisma = new PrismaClient();
 
@@ -242,6 +243,25 @@ describe('Admin Routes', () => {
         where: { senderId: guestUserId, status: { not: 'read' }, deletedAt: null },
         data: { status: 'read', readAt: expect.any(Date), isRead: true },
       });
+    });
+
+    it('returns the active visitor draft with the conversation', async () => {
+      const guest = { id: guestUserId, displayName: 'Test Visitor', contactEmail: 'visitor@example.com' };
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({ isSupport: true });
+      (prisma.user.findFirst as jest.Mock).mockResolvedValue(guest);
+      (prisma.message.findMany as jest.Mock).mockResolvedValue([]);
+      setWidgetDraft(guestUserId, 'Typing a reply');
+
+      try {
+        const res = await request(app)
+          .get(`/api/admin/widget-contacts/${guestUserId}/messages`)
+          .set('Authorization', `Bearer ${supportToken}`);
+
+        expect(res.status).toBe(200);
+        expect(res.body.draft).toBe('Typing a reply');
+      } finally {
+        clearWidgetDraft(guestUserId);
+      }
     });
   });
 
